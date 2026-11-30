@@ -62,7 +62,8 @@ html,body{margin:0;padding:0;background:#000}
 .vp-note{margin:0 16px 12px;background:rgba(168,134,42,.07);border:1px solid rgba(168,134,42,.35);border-radius:12px;padding:11px 13px;font-size:12.5px;color:#8a6d1a;line-height:1.7}
 .vp-sr-row{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
 .vp-sr-photo{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:var(--gold);background:linear-gradient(135deg,#f0ead9,#e9e1cb);border:2px solid #e4ddc9;flex-shrink:0;position:relative}
-.vp-sr-photo.vp-vip{border:3px solid var(--purple);box-shadow:0 0 14px rgba(155,93,229,.45)}
+.vp-sr-photo.vp-vip{border:3px solid var(--gold);box-shadow:0 0 14px rgba(212,175,55,.45)}
+.vp-sr-photo.vp-sir{border:3px solid var(--purple);box-shadow:0 0 14px rgba(155,93,229,.5)}
 .vp-stars{color:var(--gold);font-size:12.5px}
 .vp-steps{display:flex;gap:6px;padding:8px 20px 14px}
 .vp-steps i{flex:1;height:4px;border-radius:99px;background:#e6dfcb}
@@ -253,6 +254,76 @@ const BASE = {
   'شيري أريزو 5': 620000,
   'فيات تيبو': 640000
 };
+const CAR_DATA = {
+  "تويوتا": ["كورولا", "ياريس", "كامري", "أفالون", "راف 4", "RAV4", "فورتشنر", "لاند كروزر", "برادو", "هايلوكس", "بريوس", "C-HR", "راش", "أفينزا", "إنوفا"],
+  "نيسان": ["صني", "سنترا", "قشقاي", "إكستريل", "جوك", "باترول", "ألتيما", "فيرسا", "مورانو", "نافارا"],
+  "هوندا": ["سيفيك", "أكورد", "سيتي", "CR-V", "HR-V", "بايلوت", "جاز"],
+  "مازدا": ["مازدا 3", "مازدا 6", "CX-3", "CX-30", "CX-5", "CX-9", "MX-5"],
+  "ميتسوبيشي": ["لانسر", "أتراج", "باجيرو", "أوتلاندر", "إكليبس كروس", "إكسباندر", "مونتيرو سبورت"],
+  "سوزوكي": ["ألتو", "سويفت", "ديزاير", "سيليريو", "بالينو", "أرتيجا", "فيتارا", "إس-بريشو", "جيمني", "إسكودو"],
+  "سوبارو": ["إمبريزا", "فورستر", "XV", "ليجاسي", "آوتباك"],
+  "لكزس": ["ES", "IS", "LS", "NX", "RX", "LX", "GX", "UX"],
+  "إيسوزو": ["D-Max", "MU-X"],
+  "هيونداي": ["إلنترا", "أكسنت", "فيرنا", "سوناتا", "توسان", "سانتافي", "كونا", "كريتا", "باليساد", "i10", "i20", "H1", "فيلوستر", "أزيرا"],
+  "كيا": ["سيراتو", "ريو", "بيكانتو", "سبورتاج", "سورينتو", "سيلتوس", "K5", "كارنيفال", "سول", "ستينجر", "تيلورايد"],
+  "جينيسيس": ["G70", "G80", "G90", "GV70", "GV80"],
+  "مرسيدس": ["A 180", "A 200", "C 180", "C 200", "C 300", "E 200", "E 300", "E 350", "S 450", "S 500", "CLA 200", "GLA 200", "GLC 300", "GLE 450", "GLS 450", "G 500", "AMG GT"],
+  "بي إم دبليو": ["116i", "118i", "316i", "318i", "320i", "330i", "520i", "530i", "740Li", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "Z4"],
+  "أودي": ["A3", "A4", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8", "TT", "e-tron"],
+  "فولكس فاجن": ["جولف", "بولو", "جيتا", "باسات", "تيجوان", "طوارق", "تيرامونت", "T-Roc", "ID.4"],
+  "بورش": ["كايين", "ماكان", "باناميرا", "911", "تايكان", "718 بوكستر"],
+  "أوبل": ["أسترا", "كورسا", "إنسيجنيا", "موكا", "كروس لاند", "جراند لاند"],
+  "شيفروليه": ["أوبترا", "أفيو", "كروز", "ماليبو", "لانوس", "إيكونوكس", "ترافيرس", "تاهو", "سيلفرادو", "كابتيفا", "جرووف"],
+  "فورد": ["فيوزيون", "فوكس", "فييستا", "إيكوسبورت", "كوجا", "إكسبلورر", "F-150", "موستانج", "إيدج", "إكسبيديشن"],
+  "جيب": ["رينيجيد", "كومباس", "شيروكي", "جراند شيروكي", "رانجلر"],
+  "دودج": ["تشالنجر", "تشارجر", "دورانجو"],
+  "كاديلاك": ["إسكاليد", "CTS", "CT5", "XT4", "XT5"],
+  "GMC": ["يوكون", "سييرا", "أكاديا", "تيرين"],
+  "كرايسلر": ["300C", "باسيفيكا"],
+  "لينكولن": ["نافيغيتور", "أفيياتور", "كورسير"],
+  "تسلا": ["موديل 3", "موديل Y", "موديل S", "موديل X"],
+  "رينو": ["لوجان", "سانديرو", "ستيب واي", "ميجان", "فلوينس", "داستر", "كابتور", "كوليوس", "تاليسمان", "كليو"],
+  "بيجو": ["301", "208", "2008", "308", "3008", "508", "5008", "بارتنر"],
+  "سيتروين": ["C3", "C4", "C5", "C5 Aircross", "C-Elysée", "بيرلنجو"],
+  "DS": ["DS3", "DS4", "DS7"],
+  "فيات": ["تيبو", "بونتو", "500", "500X", "دوبلو", "فيورينو", "فولباك"],
+  "ألفا روميو": ["جوليتا", "جوليا", "ستيلفيو"],
+  "فيراري": ["روما", "488", "SF90", "296 GTB", "بورتوفينو"],
+  "لامبورجيني": ["هوراكان", "أفينتادور", "أوروس", "ريفويلتو"],
+  "مازيراتي": ["جيبلي", "كواتروبورتي", "ليفانتي", "جران توريزمو"],
+  "لاند روفر": ["ديفندر", "ديسكفري", "ديسكفري سبورت", "رينج روفر", "رينج روفر سبورت", "إيفوك", "فيلار"],
+  "جاكوار": ["XE", "XF", "F-Pace", "E-Pace", "F-Type"],
+  "ميني": ["كوبر", "كوبر S", "كونتريمان", "كلوبمان"],
+  "بنتلي": ["كونتيننتال GT", "بنتايجا", "فلاينج سبير"],
+  "رولز رويس": ["جوست", "فانتوم", "كولينان", "سبكتر"],
+  "أستون مارتن": ["DB11", "فانتاج", "DBX"],
+  "مكلارين": ["570S", "720S", "GT", "أرتورا"],
+  "فولفو": ["S60", "S90", "XC40", "XC60", "XC90"],
+  "سكودا": ["أوكتافيا", "فابيا", "سوبرب", "كاميك", "كاروك", "كودياك"],
+  "سيات": ["إبيزا", "ليون", "أرونا", "أتيكا"],
+  "داسيا": ["دوكر", "سانديرو", "داستر", "جوجر"],
+  "سانج يونج": ["تيفولي", "كوراندو", "ريكستون"],
+  "شيري": ["أريزو 5", "أريزو 6", "أريزو 8", "تيجو 2", "تيجو 3", "تيجو 4", "تيجو 7", "تيجو 8"],
+  "MG": ["MG 4", "MG 5", "MG 6", "ZS", "HS", "RX5", "RX8", "GT", "MG One", "ويل"],
+  "جيلي": ["إمجراند", "إمجراند GT", "كولراي", "أزكارا", "أوكافانجو", "بينيو", "ستار راي"],
+  "هافال": ["جوليان", "جوليان برو", "H6", "دارجو", "H9"],
+  "شانجان": ["ألسفين", "إيدو", "CS35 Plus", "CS55", "CS75", "CS95", "يوني-K", "يوني-T", "هنتر"],
+  "جاك": ["S2", "S3", "S4", "J7", "M4"],
+  "BYD": ["F3", "سونج بلس", "هان", "تانج", "أتو 3", "دولفين", "سيل"],
+  "دونج فينج": ["شاين", "A30", "AX7", "E70"],
+  "جريت وول": ["وينجل 5", "وينجل 7", "باور", "بول كينج كونج"],
+  "إكسيد": ["LX", "TXL", "VX"],
+  "أومودا": ["C5", "E5"],
+  "جايكو": ["J7"],
+  "فاو": ["B70", "T55", "T77", "T90"],
+  "بروتون": ["ساجا", "بريف"],
+  "لادا": ["جرانتا", "فيستا", "نيفا"],
+  "تاتا": ["نيكسون", "هارير", "سفاري", "بنش"],
+  "لوسيد": ["إير"],
+  "رام": ["1500", "2500"],
+  "ماركة أخرى": []
+};
+const CAR_MAKES = Object.keys(CAR_DATA);
 const BRANDS = Object.keys(BASE);
 function suggestPrice(key, year, km, fabrika, modValue) {
   let p = BASE[key] || 700000;
@@ -310,7 +381,7 @@ function saveDB(db) {
 
 /* ---------- cloud (Supabase) ---------- */
 const SUPA_URL = 'https://tgqsvfwcivfgwimrmygm.supabase.co';
-const SUPA_KEY = 'sb_publishable_FkD0l9cceac45Xsc2optTA_D_mEDoc-';
+const SUPA_KEY = '__SUPABASE_ANON_KEY__';
 const LK_URL = '__LIVEKIT_URL__'; // wss://... من مشروع LiveKit — فاضي يعني البث لسه مش مفعّل
 const sb = window.supabase && SUPA_URL.indexOf('https://') == 0 ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
 const phoneMail = ph => ph.replace(/[^\d]/g, '') + '@velor.car';
@@ -338,7 +409,9 @@ const rowToPost = r => ({
   photos: r.photos && r.photos.length ? r.photos : undefined,
   inspected: r.inspected || 'none',
   showroom_id: r.showroom_id || undefined,
-  user_id: r.user_id || undefined
+  user_id: r.user_id || undefined,
+  gov: r.gov || '',
+  sir: !!r.seller_sir
 });
 async function fetchServerPosts(uid) {
   if (!sb) return [];
@@ -352,6 +425,33 @@ async function fetchServerPosts(uid) {
     mine: !!uid && r.user_id == uid
   }));
 }
+const SIR_MIN = 1000000; // حد سيارات Sir بالجنيه — عدّل الرقم ده لو التعريف اتأكد بقيمة مختلفة
+const GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'مطروح', 'شمال سيناء', 'جنوب سيناء', 'الوادي الجديد'];
+const notify = async (uid, title, body, kind) => {
+  if (!sb || !uid) return;
+  try {
+    await sb.from('notifications').insert({
+      user_id: uid,
+      title,
+      body,
+      kind: kind || 'info'
+    });
+  } catch (e) {}
+};
+const audit = async (actor, action, entity, entityId, meta) => {
+  if (!sb || !actor) return;
+  try {
+    await sb.from('audit_log').insert({
+      actor_id: actor.id,
+      actor_name: ((actor.title ? actor.title + ' ' : '') + actor.first_name + ' ' + actor.last_name).trim(),
+      action,
+      entity,
+      entity_id: entityId,
+      meta: meta || ''
+    });
+  } catch (e) {}
+};
+const numPrice = s => parseFloat(String(s || '').replace(/[^\d.]/g, '')) || 0;
 
 /* ---------- i18n ---------- */
 const AR = {
@@ -436,6 +536,88 @@ const AR = {
   person: 'شخص عادي',
   msg: 'مراسلة',
   egp: 'جنيه',
+  fBrand: 'الماركة',
+  fGov: 'المحافظة',
+  fYear: 'موديل من سنة',
+  fMax: 'أقصى سعر',
+  fAll: 'الكل',
+  fClear: 'مسح الفلاتر',
+  editPost: 'تعديل الإعلان',
+  saveEdit: 'حفظ التعديلات',
+  editDone: 'تم حفظ التعديلات ✓',
+  notifs: 'الإشعارات',
+  notifsSub: 'تحديثات طلباتك ورسائل النظام',
+  noNotifs: 'لا توجد إشعارات بعد',
+  newNotifs: 'جديد',
+  complaints: 'الشكاوى والدعم',
+  complaintsSub: 'ابعت شكواك أو استفسارك للإدارة وتابع حالته من هنا',
+  compSubj: 'موضوع الشكوى',
+  compBody: 'اكتب التفاصيل…',
+  compSend: 'إرسال الشكوى',
+  compSent: 'وصلت شكواك للإدارة ✓',
+  compMine: 'شكاويّ السابقة',
+  compOpen: 'قيد المراجعة',
+  compDone: 'تمت المعالجة',
+  reqComplaint: 'شكوى',
+  auditLog: 'سجل العمليات',
+  noAudit: 'لا توجد عمليات مسجلة بعد',
+  docsSub: 'مستنداتك ومستندات إعلاناتك في مكان واحد',
+  docsLic: 'صورة الرخصة',
+  docsNone: 'لا توجد مستندات محفوظة بعد',
+  docsId: 'بطاقة الرقم القومي',
+  docsIdOk: 'مرفوعة ✓',
+  docsIdNo: 'غير مرفوعة',
+  docsChassis: 'رقم الشاسيه محفوظ ✓',
+  fairAvg: 'متوسط أسعار نفس الماركة المعروضة على المنصة',
+  fairAds: 'إعلان',
+  fairNote: 'تقدير مبدئي من إعلانات المنصة الحالية — مش تقييم رسمي',
+  fairDev: 'مؤشر السعر العادل الكامل قيد التطوير',
+  inspWarranty: 'الكشف في مراكزنا المتعاقدة عليه ضمان من المركز على نتيجة الكشف ✓',
+  inspWarrantyShort: 'ضمان من المركز على نتيجة الكشف',
+  inspBtn: 'اطلب فحص فني',
+  inspTitle: 'طلب فحص فني',
+  inspPick: 'اختار مركز الفحص المتعاقد مع VELOR',
+  inspSend: 'إرسال الطلب',
+  inspSent: 'اتبعت طلب الفحص ✓',
+  inspNone: 'لسه مفيش مراكز فحص متعاقدة — الإدارة بتحهزها',
+  inspMine: 'طلبات الفحص اللي طلبتها',
+  inspIncoming: 'طلبات فحص على إعلاناتي',
+  inspCenterJobs: 'طلبات واردة لمركزي',
+  inspAccept: 'قبول',
+  inspDeliver: 'تسليم التقرير',
+  inspReportPh: 'اكتب نتيجة الفحص بالتفصيل…',
+  inspPassed: 'اجتاز الفحص ✓',
+  inspNotes: 'اجتاز بملاحظات ⚠',
+  inspCanceled: 'ملغي',
+  inspCancel: 'إلغاء',
+  inspPending: 'بانتظار المركز',
+  inspAccepted: 'المركز قبل الطلب',
+  inspDoneSt: 'التقرير جاهز',
+  inspOnCar: 'تقرير فحص VELOR',
+  inspBy: 'بواسطة',
+  inspReported: 'تم تسليم التقرير ✓',
+  inspCanceledMsg: 'تم إلغاء الطلب',
+  inspAcceptedMsg: 'تم قبول الطلب ✓',
+  centerAdd: 'إضافة مركز فحص',
+  centerName: 'اسم المركز',
+  centerAddr: 'العنوان',
+  centerPhone: 'هاتف المركز',
+  centerOwnerPh: 'رقم هاتف حساب المركز (اختياري)',
+  centerAdded: 'تمت إضافة المركز ✓',
+  centersEmpty: 'لسه مفيش مراكز فحص متعاقدة — الإدارة بتضيفها من هنا',
+  sirCars: 'سيارات معارض Sir الفارهة',
+  sirMin: 'قسم Sir للسيارات فوق مليون جنيه من معارض Sir المعتمدة',
+  sirNoCars: 'لا توجد سيارات Sir معروضة حاليًا',
+  grantSir: 'منح Sir',
+  revokeSir: 'إلغاء Sir',
+  nbBook: 'طلب معاينة جديد على إعلانك',
+  nbMsg: 'رسالة جديدة',
+  nbInsp: 'طلب فحص جديد على إعلانك',
+  nbInspC: 'طلب فحص وارد لمركزك',
+  nbComp: 'تمت معالجة طلبك من الإدارة',
+  nbInspUpd: 'تحديث على طلب الفحص',
+  nbReport: 'تقرير الفحص جاهز',
+  govPh: 'اختار المحافظة',
   vipRooms: 'معارض VIP',
   normalRooms: 'المعارض',
   vipLock: 'دخول قسم VIP يتطلب دفع مبلغ لمرة واحدة أو شراء سيارات بأكثر من مليون جنيه، لحماية بيانات هذه المعارض.',
@@ -554,7 +736,7 @@ const AR = {
   noPosts: 'لا توجد منشورات بعد',
   localNote: 'حسابك ومنشوراتك محفوظة على قاعدة بيانات مشروعك في Supabase.',
   sirTitle: 'VELOR Sir',
-  sirSub: 'لبيع وشراء السيارات الفارهة التي تتخطى 7 مليون جنيه',
+  sirSub: 'لبيع وشراء السيارات الفارهة التي تتخطى 1,000,000 جنيه',
   sirFee: 'رسوم التقديم تُحدد عند الإطلاق، والحساب يُراجع قبل القبول.',
   sirInspect: 'الكشف في مراكز VELOR فقط، مع إمكانية إرسال فريق VELOR لمكان السيارة واستلام التقرير بالبريد.',
   sirApply: 'تقديم طلب انضمام',
@@ -576,6 +758,10 @@ const AR = {
   capture: 'التقاط 5 صور',
   captured: 'عرض تجريبي — التقاط الصور وحفظ المسودة يعمل في النسخة المفعّلة',
   expired: 'انتهى البث، EXPIRED بعد 24 ساعة',
+  carMake: 'الماركة',
+  carModel: 'الموديل',
+  otherMakePh: 'اكتب الماركة',
+  otherModelPh: 'اكتب الموديل',
   results: 'نتيجة',
   noRes: 'لا توجد نتائج',
   loading: 'جارٍ التحميل…',
@@ -690,6 +876,88 @@ const EN = {
   person: 'Individual',
   msg: 'Message',
   egp: 'EGP',
+  fBrand: 'Brand',
+  fGov: 'Governorate',
+  fYear: 'Model from year',
+  fMax: 'Max price',
+  fAll: 'All',
+  fClear: 'Clear filters',
+  editPost: 'Edit ad',
+  saveEdit: 'Save changes',
+  editDone: 'Changes saved ✓',
+  notifs: 'Notifications',
+  notifsSub: 'Updates on your requests and system messages',
+  noNotifs: 'No notifications yet',
+  newNotifs: 'new',
+  complaints: 'Complaints & support',
+  complaintsSub: 'Send your complaint or question to admin and track it here',
+  compSubj: 'Complaint subject',
+  compBody: 'Write the details…',
+  compSend: 'Send complaint',
+  compSent: 'Your complaint reached admin ✓',
+  compMine: 'My previous complaints',
+  compOpen: 'Under review',
+  compDone: 'Resolved',
+  reqComplaint: 'Complaint',
+  auditLog: 'Audit log',
+  noAudit: 'No recorded actions yet',
+  docsSub: 'Your documents and your ads documents in one place',
+  docsLic: 'License photo',
+  docsNone: 'No saved documents yet',
+  docsId: 'National ID card',
+  docsIdOk: 'Uploaded ✓',
+  docsIdNo: 'Not uploaded',
+  docsChassis: 'Chassis number saved ✓',
+  fairAvg: 'Average asking prices for the same brand on the platform',
+  fairAds: 'ads',
+  fairNote: 'Initial estimate from current platform listings — not an official appraisal',
+  fairDev: 'The full fair-price index is under development',
+  inspWarranty: 'Inspection at our partner centers carries a center warranty on the result',
+  inspWarrantyShort: 'Center warranty on the inspection result',
+  inspBtn: 'Request technical inspection',
+  inspTitle: 'Technical inspection request',
+  inspPick: 'Choose a VELOR partner inspection center',
+  inspSend: 'Send request',
+  inspSent: 'Inspection request sent ✓',
+  inspNone: 'No partner inspection centers yet — admin is setting them up',
+  inspMine: 'My inspection requests',
+  inspIncoming: 'Inspection requests on my ads',
+  inspCenterJobs: 'Incoming requests for my center',
+  inspAccept: 'Accept',
+  inspDeliver: 'Deliver report',
+  inspReportPh: 'Write the inspection result in detail…',
+  inspPassed: 'Passed ✓',
+  inspNotes: 'Passed with notes ⚠',
+  inspCanceled: 'Canceled',
+  inspCancel: 'Cancel',
+  inspPending: 'Waiting for the center',
+  inspAccepted: 'Center accepted',
+  inspDoneSt: 'Report ready',
+  inspOnCar: 'VELOR inspection report',
+  inspBy: 'by',
+  inspReported: 'Report delivered ✓',
+  inspCanceledMsg: 'Request canceled',
+  inspAcceptedMsg: 'Request accepted ✓',
+  centerAdd: 'Add inspection center',
+  centerName: 'Center name',
+  centerAddr: 'Address',
+  centerPhone: 'Center phone',
+  centerOwnerPh: 'Center account phone (optional)',
+  centerAdded: 'Center added ✓',
+  centersEmpty: 'No partner inspection centers yet — admin adds them here',
+  sirCars: 'Luxury cars from Sir showrooms',
+  sirMin: 'The Sir section is for cars above one million EGP from approved Sir showrooms',
+  sirNoCars: 'No Sir cars listed right now',
+  grantSir: 'Grant Sir',
+  revokeSir: 'Revoke Sir',
+  nbBook: 'New viewing request on your ad',
+  nbMsg: 'New message',
+  nbInsp: 'New inspection request on your ad',
+  nbInspC: 'New inspection request for your center',
+  nbComp: 'Your request was handled by admin',
+  nbInspUpd: 'Inspection request update',
+  nbReport: 'Inspection report is ready',
+  govPh: 'Choose governorate',
   vipRooms: 'VIP Showrooms',
   normalRooms: 'Showrooms',
   vipLock: 'VIP section needs a one-time fee or purchases over 1M EGP, to protect these showrooms’ data.',
@@ -808,7 +1076,7 @@ const EN = {
   noPosts: 'No posts yet',
   localNote: 'Your account and posts are stored in your own Supabase project.',
   sirTitle: 'VELOR Sir',
-  sirSub: 'For luxury cars over 7 million EGP',
+  sirSub: 'For luxury cars over 1,000,000 EGP',
   sirFee: 'Application fee set at launch; accounts are reviewed before approval.',
   sirInspect: 'Inspection only at VELOR centers, with a VELOR team sent to the car and the report delivered by mail.',
   sirApply: 'Apply for membership',
@@ -830,6 +1098,10 @@ const EN = {
   capture: 'Capture 5 photos',
   captured: 'Demo — photo capture and draft saving work in the enabled version',
   expired: 'Stream ended, EXPIRED after 24h',
+  carMake: 'Make',
+  carModel: 'Model',
+  otherMakePh: 'Type the make',
+  otherModelPh: 'Type the model',
   results: 'results',
   noRes: 'No results',
   loading: 'Loading…',
@@ -1029,8 +1301,13 @@ function PostCard({
       fontSize: 15.5
     }
   }, p.seller), /*#__PURE__*/React.createElement("span", {
-    className: "vp-tag-seller"
-  }, p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-tag-seller",
+    style: p.sir ? {
+      color: '#fff',
+      background: 'var(--purple)',
+      borderColor: 'var(--purple)'
+    } : undefined
+  }, p.sir ? 'Sir' : p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("div", {
     className: "vp-stars"
   }, "★ ", p.rating)), /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
@@ -2249,10 +2526,17 @@ function Sir({
   toast,
   t,
   db,
-  setDb
+  setDb,
+  openChat,
+  openPost
 }) {
   const [ph, setPh] = useState('');
   const [mail, setMail] = useState('');
+  useEffect(() => {
+    if (sb && db.posts.length == 0) fetchServerPosts().then(ps => setDb({
+      posts: ps
+    }));
+  }, []);
   const apply = async () => {
     if (!ph) {
       toast(t.needData);
@@ -2276,6 +2560,7 @@ function Sir({
     });
     toast(t.sirSent);
   };
+  const cars = db.posts.filter(p => p.sir && numPrice(p.price) >= SIR_MIN);
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2284,10 +2569,10 @@ function Sir({
     className: "vp-icon-btn",
     onClick: () => go('login')
   }, "→"), /*#__PURE__*/React.createElement("b", {
-    className: "vp-gold-text",
     style: {
       fontSize: 17,
-      letterSpacing: '.15em'
+      letterSpacing: '.15em',
+      color: 'var(--purple)'
     }
   }, t.sirTitle), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -2300,14 +2585,14 @@ function Sir({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      height: 190,
+      height: 150,
       borderRadius: 18,
       overflow: 'hidden',
-      marginBottom: 16,
-      border: '1px solid rgba(212,175,55,.35)'
+      marginBottom: 14,
+      border: '1px solid rgba(138,77,219,.45)'
     }
   }, /*#__PURE__*/React.createElement(Art, {
-    color: "#1a1a1e",
+    color: "#2a1a3e",
     i: 99
   })), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -2316,6 +2601,32 @@ function Sir({
       textAlign: 'center'
     }
   }, t.sirSub), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      margin: '14px 0'
+    }
+  }, t.sirMin), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '4px 2px'
+    }
+  }, t.sirCars), cars.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.sirNoCars), cars.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-feed-grid"
+  }, cars.map(p => /*#__PURE__*/React.createElement(PostCard, {
+    key: p.id,
+    p: p,
+    toast: toast,
+    t: t,
+    openChat: openChat,
+    db: db,
+    setDb: setDb,
+    onOpen: x => openPost && openPost(x, 'sir')
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "vp-note",
     style: {
       margin: '16px 0 10px'
@@ -2408,7 +2719,23 @@ function Search({
   openPost
 }) {
   const [q, setQ] = useState('');
-  const res = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !q || (p.brand + p.model).includes(q));
+  const [fBrand, setFBrand] = useState('');
+  const [fGov, setFGov] = useState('');
+  const [fYear, setFYear] = useState('');
+  const [fMax, setFMax] = useState('');
+  const fs = {
+    flex: 1,
+    minWidth: '45%',
+    padding: '11px 12px',
+    borderRadius: 12,
+    border: '1px solid var(--line)',
+    background: 'var(--card2)',
+    fontFamily: 'inherit',
+    fontSize: 14,
+    color: 'var(--white)'
+  };
+  const res = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !q || (p.brand + ' ' + p.model).includes(q)).filter(p => !fBrand || (p.brand + ' ' + p.model).includes(fBrand)).filter(p => !fGov || p.gov == fGov).filter(p => !fYear || p.year >= (parseInt(fYear) || 0)).filter(p => !fMax || numPrice(p.price) <= numPrice(fMax));
+  const hasF = !!(fBrand || fGov || fYear || fMax);
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2427,7 +2754,7 @@ function Search({
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-field",
     style: {
-      margin: '2px 16px 12px'
+      margin: '2px 16px 10px'
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
@@ -2442,6 +2769,39 @@ function Search({
     value: q,
     onChange: e => setQ(e.target.value)
   })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      padding: '0 16px 10px',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    style: fs,
+    placeholder: t.fBrand,
+    value: fBrand,
+    onChange: e => setFBrand(e.target.value)
+  }), /*#__PURE__*/React.createElement("select", {
+    style: fs,
+    value: fGov,
+    onChange: e => setFGov(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t.fGov, ": ", t.fAll), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }, g))), /*#__PURE__*/React.createElement("input", {
+    style: fs,
+    placeholder: t.fYear,
+    inputMode: "numeric",
+    value: fYear,
+    onChange: e => setFYear(e.target.value)
+  }), /*#__PURE__*/React.createElement("input", {
+    style: fs,
+    placeholder: t.fMax,
+    inputMode: "numeric",
+    value: fMax,
+    onChange: e => setFMax(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-section",
@@ -2454,15 +2814,21 @@ function Search({
       color: 'var(--gray)',
       fontWeight: 400
     }
-  }, res.length, " ", t.results), q && /*#__PURE__*/React.createElement("span", {
+  }, res.length, " ", t.results), (q || hasF) && /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 13,
       color: 'var(--gold)',
       cursor: 'pointer',
       fontWeight: 400
     },
-    onClick: () => setQ('')
-  }, t.clear)), res.length ? /*#__PURE__*/React.createElement("div", {
+    onClick: () => {
+      setQ('');
+      setFBrand('');
+      setFGov('');
+      setFYear('');
+      setFMax('');
+    }
+  }, t.fClear)), res.length ? /*#__PURE__*/React.createElement("div", {
     className: "vp-feed-grid"
   }, res.map(p => /*#__PURE__*/React.createElement(PostCard, {
     key: p.id,
@@ -2490,8 +2856,25 @@ function CarDetails({
   openChat,
   p,
   back,
-  openSeller
+  openSeller,
+  onInsp
 }) {
+  const [insp, setInsp] = useState(null);
+  useEffect(() => {
+    (async () => {
+      if (!sb || !p.user_id) return;
+      try {
+        const {
+          data
+        } = await sb.from('inspection_requests').select('*').eq('post_id', p.id).eq('status', 'done').order('updated_at', {
+          ascending: false
+        }).limit(1);
+        if (data && data[0]) setInsp(data[0]);
+      } catch (e) {}
+    })();
+  }, [p.id]);
+  const peers = db.posts.filter(x => x.brand == p.brand && x.id != p.id);
+  const avg = peers.length ? Math.round(peers.reduce((a, x) => a + numPrice(x.price), 0) / peers.length) : 0;
   const real = !!(sb && p.user_id && db.profile);
   const mine = !!(db.profile && p.user_id == db.profile.id);
   const [busy, setBusy] = useState(false);
@@ -2521,6 +2904,7 @@ function CarDetails({
       toast(t.reqFail);
       return;
     }
+    notify(p.user_id, t.nbBook, bn + ' — ' + p.brand + ' ' + p.model, 'booking');
     toast(t.booked);
     go('bookings');
   };
@@ -2543,7 +2927,10 @@ function CarDetails({
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
   }, /*#__PURE__*/React.createElement(PostCard, {
-    p: p,
+    p: insp ? {
+      ...p,
+      inspected: undefined
+    } : p,
     toast: toast,
     t: t,
     openChat: openChat,
@@ -2582,11 +2969,45 @@ function CarDetails({
     className: "vp-btn vp-btn-gold",
     disabled: busy,
     onClick: book
-  }, t.bookBtn), real && !mine && /*#__PURE__*/React.createElement("div", {
+  }, t.bookBtn), real && !mine && onInsp && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    onClick: () => onInsp(p)
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.wrench,
+    w: 18
+  }), " ", t.inspBtn), real && !mine && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
   }, t.bookingsSub), p.user_id && !real && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.loginFirst))));
+  }, t.loginFirst), insp && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'var(--green)'
+    }
+  }, "🛠 ", t.inspOnCar, " — ", /*#__PURE__*/React.createElement("b", null, insp.center_name), ": ", insp.result == 'passed' ? t.inspPassed : t.inspNotes, /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5
+    }
+  }, insp.report), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--green)'
+    }
+  }, "🛡 ", t.inspWarrantyShort)), p.user_id && (peers.length > 0 && avg > 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.fairAvg, ": ", /*#__PURE__*/React.createElement("b", {
+    dir: "ltr"
+  }, avg.toLocaleString('en'), " ", t.egp), " (", peers.length, " ", t.fairAds, ")", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)'
+    }
+  }, t.fairNote)) : /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      fontSize: 12.5
+    }
+  }, t.fairDev)))));
 }
 function SellerPage({
   go,
@@ -2756,6 +3177,10 @@ function Bookings({
   db
 }) {
   const [rows, setRows] = useState(null);
+  const [insp, setInsp] = useState(null);
+  const [reportFor, setReportFor] = useState(null);
+  const [reportTxt, setReportTxt] = useState('');
+  const [reportRes, setReportRes] = useState('passed');
   const load = async () => {
     if (!sb || !db.profile) return;
     const me = db.profile.id;
@@ -2768,6 +3193,36 @@ function Bookings({
       ...r,
       incoming: false
     }))].sort((x, y) => x.created_at < y.created_at ? 1 : -1));
+    try {
+      const ia = await sb.from('inspection_requests').select('*').eq('buyer_id', me);
+      const ib = await sb.from('inspection_requests').select('*').eq('seller_id', me);
+      const cs = await sb.from('inspection_centers').select('id').eq('owner_id', me);
+      const cids = (cs.data || []).map(c => c.id);
+      let ic = [];
+      if (cids.length) {
+        const r3 = await sb.from('inspection_requests').select('*').in('center_id', cids);
+        ic = (r3.data || []).map(r => ({
+          ...r,
+          role: 'center'
+        }));
+      }
+      const seen = {};
+      const all = [...ic, ...(ib.data || []).map(r => ({
+        ...r,
+        role: 'seller'
+      })), ...(ia.data || []).map(r => ({
+        ...r,
+        role: 'buyer'
+      }))].filter(r => {
+        const k = r.id + r.role;
+        if (seen[k]) return false;
+        seen[k] = true;
+        return true;
+      }).sort((x, y) => x.created_at < y.created_at ? 1 : -1);
+      setInsp(all);
+    } catch (e) {
+      setInsp([]);
+    }
   };
   useEffect(() => {
     load();
@@ -2788,6 +3243,53 @@ function Bookings({
     confirmed: t.bkConfirmed,
     canceled: t.bkCanceled
   })[x] || x;
+  const ist = x => ({
+    pending: t.inspPending,
+    accepted: t.inspAccepted,
+    done: t.inspDoneSt,
+    canceled: t.inspCanceled
+  })[x] || x;
+  const irSet = async (r, status, msg) => {
+    const u = await sb.from('inspection_requests').update({
+      status,
+      updated_at: new Date().toISOString()
+    }).eq('id', r.id);
+    if (u.error) {
+      toast(t.reqFail);
+      return;
+    }
+    if (status == 'accepted') {
+      notify(r.buyer_id, t.nbInspUpd, r.post_title + ' — ' + t.inspAccepted, 'inspection');
+    }
+    if (status == 'canceled') {
+      notify(r.buyer_id, t.nbInspUpd, r.post_title + ' — ' + t.inspCanceled, 'inspection');
+      if (r.seller_id != db.profile.id) notify(r.seller_id, t.nbInspUpd, r.post_title + ' — ' + t.inspCanceled, 'inspection');
+    }
+    toast(msg);
+    load();
+  };
+  const deliver = async r => {
+    if (!reportTxt.trim()) {
+      toast(t.needData);
+      return;
+    }
+    const u = await sb.from('inspection_requests').update({
+      status: 'done',
+      result: reportRes,
+      report: reportTxt.trim(),
+      updated_at: new Date().toISOString()
+    }).eq('id', r.id);
+    if (u.error) {
+      toast(t.reqFail);
+      return;
+    }
+    notify(r.buyer_id, t.nbReport, r.post_title + ' — ' + r.center_name, 'inspection');
+    notify(r.seller_id, t.nbReport, r.post_title + ' — ' + r.center_name, 'inspection');
+    setReportFor(null);
+    setReportTxt('');
+    toast(t.inspReported);
+    load();
+  };
   const card = r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
     style: {
@@ -2826,8 +3328,103 @@ function Bookings({
     },
     onClick: () => set(r.id, 'canceled', t.bkCanceledMsg)
   }, t.bkCancel)));
+  const irCard = r => /*#__PURE__*/React.createElement("div", {
+    key: r.id + r.role,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", null, r.post_title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0',
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, r.center_name, " • ", ist(r.status)), r.status == 'done' && r.report && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0',
+      fontSize: 12.5,
+      color: r.result == 'passed' ? 'var(--green)' : '#b06f0e'
+    }
+  }, r.result == 'passed' ? t.inspPassed : t.inspNotes, " — ", r.report), r.status == 'pending' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 6
+    }
+  }, r.role == 'center' && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => irSet(r, 'accepted', t.inspAcceptedMsg)
+  }, t.inspAccept), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => irSet(r, 'canceled', t.inspCanceledMsg)
+  }, t.inspCancel)), r.status == 'accepted' && r.role == 'center' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, reportFor == r.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: reportRes,
+    onChange: e => setReportRes(e.target.value),
+    style: {
+      flex: 1,
+      border: 'none',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      fontSize: 14,
+      color: 'var(--white)',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "passed"
+  }, t.inspPassed), /*#__PURE__*/React.createElement("option", {
+    value: "notes"
+  }, t.inspNotes))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.inspReportPh,
+    value: reportTxt,
+    onChange: e => setReportTxt(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      padding: '9px 16px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => deliver(r)
+  }, t.inspDeliver)) : /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => {
+      setReportFor(r.id);
+      setReportTxt('');
+      setReportRes('passed');
+    }
+  }, t.inspDeliver)));
   const inc = (rows || []).filter(r => r.incoming);
   const mine = (rows || []).filter(r => !r.incoming);
+  const iCenter = (insp || []).filter(r => r.role == 'center');
+  const iInc = (insp || []).filter(r => r.role == 'seller');
+  const iMine = (insp || []).filter(r => r.role == 'buyer');
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2853,7 +3450,7 @@ function Bookings({
     className: "vp-note"
   }, t.bookingsSub), !rows ? /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.loading) : rows.length == 0 ? /*#__PURE__*/React.createElement("div", {
+  }, t.loading) : rows.length == 0 && (insp || []).length == 0 ? /*#__PURE__*/React.createElement("div", {
     className: "vp-note",
     style: {
       textAlign: 'center'
@@ -2862,7 +3459,13 @@ function Bookings({
     className: "vp-section-h"
   }, t.inBookings), inc.map(card)), mine.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "vp-section-h"
-  }, t.myBookings), mine.map(card)))));
+  }, t.myBookings), mine.map(card))), iCenter.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section-h"
+  }, t.inspCenterJobs), iCenter.map(irCard)), iInc.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section-h"
+  }, t.inspIncoming), iInc.map(irCard)), iMine.length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section-h"
+  }, t.inspMine), iMine.map(irCard))));
 }
 function Showrooms({
   go,
@@ -2891,6 +3494,7 @@ function Showrooms({
         stars: 0,
         gov: r.gov || '',
         vip: !!r.vip,
+        sir: !!r.sir,
         cars: []
       })));
     })();
@@ -2904,7 +3508,7 @@ function Showrooms({
       go('room');
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-sr-photo" + (r.vip ? ' vp-vip' : '')
+    className: "vp-sr-photo" + (r.sir ? ' vp-sir' : r.vip ? ' vp-vip' : '')
   }, r.letter), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1
@@ -2913,7 +3517,13 @@ function Showrooms({
     style: {
       fontSize: 16
     }
-  }, r.name), r.stars > 0 && /*#__PURE__*/React.createElement("div", {
+  }, r.name), " ", r.sir && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 12,
+      fontWeight: 800
+    }
+  }, "Sir"), r.stars > 0 && /*#__PURE__*/React.createElement("div", {
     className: "vp-stars"
   }, '★'.repeat(r.stars), '☆'.repeat(5 - r.stars)), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -3053,7 +3663,7 @@ function Showroom({
       padding: '8px 0 4px'
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-sr-photo" + (room.vip ? ' vp-vip' : ''),
+    className: "vp-sr-photo" + (room.sir ? ' vp-sir' : room.vip ? ' vp-vip' : ''),
     style: {
       width: 96,
       height: 96,
@@ -3065,9 +3675,14 @@ function Showroom({
       marginTop: 10,
       fontSize: 20
     }
-  }, room.name, " ", room.vip && /*#__PURE__*/React.createElement("span", {
+  }, room.name, " ", room.sir && /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--purple)',
+      fontSize: 13
+    }
+  }, "Sir"), room.vip && !room.sir && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)',
       fontSize: 13
     }
   }, "VIP")), room.stars > 0 && /*#__PURE__*/React.createElement("div", {
@@ -3488,6 +4103,7 @@ function AddRoom({
       toast(t.reqFail);
       return;
     }
+    audit(db.profile, 'add_showroom', 'showrooms', name.trim(), gov.trim());
     toast(t.roomAdded);
     setName('');
     setGov('');
@@ -3502,6 +4118,22 @@ function AddRoom({
       return;
     }
     toast(t.roomDelDone);
+    load();
+  };
+  const sirT = async r => {
+    if (!sb) return;
+    const nv = !r.sir;
+    const {
+      error
+    } = await sb.from('showrooms').update({
+      sir: nv
+    }).eq('id', r.id);
+    if (error) {
+      toast(t.reqFail);
+      return;
+    }
+    audit(db.profile, nv ? 'grant_sir' : 'revoke_sir', 'showrooms', r.id, r.name);
+    toast((nv ? t.grantSir : t.revokeSir) + ' ✓');
     load();
   };
   return /*#__PURE__*/React.createElement("div", {
@@ -3569,13 +4201,28 @@ function AddRoom({
     style: {
       fontSize: 15
     }
-  }, r.name), /*#__PURE__*/React.createElement("p", {
+  }, r.name), " ", r.sir && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 11,
+      fontWeight: 800
+    }
+  }, "Sir"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
       color: 'var(--gray)',
       marginTop: 3
     }
-  }, r.gov || '—')), /*#__PURE__*/React.createElement("div", {
+  }, r.gov || '—')), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      width: 'auto',
+      padding: '7px 12px',
+      fontSize: 12,
+      color: r.sir ? '#e74c3c' : 'var(--purple)'
+    },
+    onClick: () => sirT(r)
+  }, r.sir ? t.revokeSir : t.grantSir), /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     style: {
       width: 36,
@@ -3598,10 +4245,14 @@ function AddPost({
 }) {
   const [wz, setWz] = useState(0);
   const [photos, setPhotos] = useState(Array(8).fill(null));
-  const [brand, setBrand] = useState(BRANDS[0]);
+  const [make, setMake] = useState(CAR_MAKES[0]);
+  const [model, setModel] = useState(CAR_DATA[CAR_MAKES[0]][0]);
+  const [customMake, setCustomMake] = useState('');
+  const [customModel, setCustomModel] = useState('');
   const [year, setYear] = useState('2022');
   const [km, setKm] = useState('');
   const [lic, setLic] = useState('');
+  const [gov, setGov] = useState('');
   const [fab, setFab] = useState(true);
   const [painted, setPainted] = useState('');
   const [mod, setMod] = useState(false);
@@ -3615,7 +4266,9 @@ function AddPost({
   const licRef = useRef(null);
   const [licOk, setLicOk] = useState(false);
   const [licData, setLicData] = useState(null);
-  const suggested = suggestPrice(brand, parseInt(year) || 2022, parseInt(km.replace(/[^\d]/g, '')) || 0, fab, parseInt(modValue.replace(/[^\d]/g, '')) || 0);
+  const brand = make == 'ماركة أخرى' ? customMake.trim() || make : make;
+  const modelF = make == 'ماركة أخرى' ? customModel.trim() : model;
+  const suggested = suggestPrice(findBase(brand, modelF) || brand + ' ' + modelF, parseInt(year) || 2022, parseInt(km.replace(/[^\d]/g, '')) || 0, fab, parseInt(modValue.replace(/[^\d]/g, '')) || 0);
   const asked = parseInt(price.replace(/[^\d]/g, '')) || 0;
   const over = asked - suggested;
   const photoCount = photos.filter(Boolean).length;
@@ -3633,7 +4286,7 @@ function AddPost({
       toast(t.needPhotos);
       return;
     }
-    if (wz == 1 && (!km || !desc)) {
+    if (wz == 1 && (!km || !desc || !modelF)) {
       toast(t.needData);
       return;
     }
@@ -3663,7 +4316,7 @@ function AddPost({
         }
         urls.push(SUPA_URL + '/storage/v1/object/public/post-photos/' + path);
       }
-      const rr = await sb.from('showrooms').select('id,name').eq('owner_id', uid).limit(1);
+      const rr = await sb.from('showrooms').select('id,name,sir').eq('owner_id', uid).limit(1);
       const roomRow = rr.data && rr.data[0] ? rr.data[0] : null;
       const seller = roomRow ? roomRow.name : ((db.account.nick ? db.account.nick + ' ' : '') + (db.account.first + ' ' + db.account.last).trim()).trim();
       const row = {
@@ -3671,15 +4324,17 @@ function AddPost({
         seller_name: seller,
         seller_kind: roomRow ? 'dealer' : 'person',
         showroom_id: roomRow ? roomRow.id : null,
+        seller_sir: !!(roomRow && roomRow.sir),
         seller_title: db.account.nick,
-        brand: brand.split(' ')[0],
-        model: brand.split(' ').slice(1).join(' ') || '',
+        brand,
+        model: modelF,
         year: parseInt(year) || 2022,
         km: km || '0',
         price: finalAsked.toLocaleString('en'),
         description: desc,
         inspected: inspVal,
-        photos: urls
+        photos: urls,
+        gov
       };
       const ins = await sb.from('posts').insert(row).select().single();
       setPubBusy(false);
@@ -3720,8 +4375,8 @@ function AddPost({
     }
     const np = {
       id: 'u' + Date.now(),
-      brand: brand.split(' ')[0],
-      model: brand.split(' ').slice(1).join(' ') || '',
+      brand,
+      model: modelF,
       year: parseInt(year) || 2022,
       price: finalAsked.toLocaleString('en'),
       km: km || '0',
@@ -3792,16 +4447,43 @@ function AddPost({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("select", {
-    value: brand,
-    onChange: e => setBrand(e.target.value)
-  }, BRANDS.map(b => /*#__PURE__*/React.createElement("option", {
+    value: make,
+    onChange: e => {
+      setMake(e.target.value);
+      setModel((CAR_DATA[e.target.value] || [])[0] || '');
+    }
+  }, CAR_MAKES.map(b => /*#__PURE__*/React.createElement("option", {
     key: b
   }, b))), /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--gray)',
       fontSize: 12
     }
-  }, t.brand)), /*#__PURE__*/React.createElement("div", {
+  }, t.brand)), make == 'ماركة أخرى' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.otherMakePh,
+    value: customMake,
+    onChange: e => setCustomMake(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.otherModelPh,
+    value: customModel,
+    onChange: e => setCustomModel(e.target.value)
+  }))) : /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: model,
+    onChange: e => setModel(e.target.value)
+  }, (CAR_DATA[make] || []).map(m => /*#__PURE__*/React.createElement("option", {
+    key: m
+  }, m))), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, t.carModel)), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("select", {
     value: year,
@@ -3816,6 +4498,25 @@ function AddPost({
       fontSize: 12
     }
   }, t.modelYear)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: gov,
+    onChange: e => setGov(e.target.value),
+    style: {
+      flex: 1,
+      border: 'none',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      fontSize: 15,
+      color: gov ? 'var(--white)' : 'var(--gray)',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t.govPh), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }, g)))), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("input", {
     placeholder: t.km,
@@ -3865,29 +4566,7 @@ function AddPost({
     inputMode: "numeric",
     value: modValue,
     onChange: e => setModValue(e.target.value)
-  })), (parseInt(km.replace(/[^\d]/g, '')) || 0) > 10 ? /*#__PURE__*/React.createElement("div", {
-    className: "vp-field"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      flex: 1,
-      color: 'var(--gray)',
-      fontSize: 14
-    }
-  }, t.inspQ), [['velor', t.inspVelor], ['none', t.inspNone]].map(pair => /*#__PURE__*/React.createElement("span", {
-    key: pair[0],
-    className: "vp-chip" + (insp == pair[0] ? ' vp-on' : ''),
-    onClick: () => setInsp(pair[0])
-  }, pair[1]))) : /*#__PURE__*/React.createElement("div", {
-    className: "vp-field"
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      flex: 1,
-      color: 'var(--gray)',
-      fontSize: 14
-    }
-  }, t.inspQ), /*#__PURE__*/React.createElement("span", {
-    className: "vp-chip vp-on"
-  }, t.inspZero)), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("input", {
     placeholder: t.notes,
@@ -4222,6 +4901,7 @@ function Chat({
         toast(t.reqFail);
         return;
       }
+      notify(chatMeta.recipient, t.nbMsg, myName + ': ' + body.slice(0, 80), 'message');
       load();
       return;
     }
@@ -4323,9 +5003,75 @@ function Chat({
 }
 function Centers({
   go,
-  t
+  toast,
+  t,
+  db
 }) {
-  const centers = [['مركز VELOR للفحص — القاهرة', 'المعادي، شارع 9'], ['مركز VELOR للفحص — الجيزة', 'فيصل الرئيسي'], ['مركز VELOR للفحص — أسيوط', 'شارع الجمهورية']];
+  const [rows, setRows] = useState(null);
+  const [name, setName] = useState('');
+  const [gov, setGov] = useState('');
+  const [addr, setAddr] = useState('');
+  const [phone, setPhone] = useState('');
+  const [ownPh, setOwnPh] = useState('');
+  const [busy, setBusy] = useState(false);
+  const isAdmin = !!(db.profile && db.profile.role == 'admin');
+  const load = async () => {
+    if (!sb) {
+      setRows([]);
+      return;
+    }
+    const {
+      data
+    } = await sb.from('inspection_centers').select('*').order('created_at', {
+      ascending: false
+    });
+    setRows(data || []);
+  };
+  useEffect(() => {
+    load();
+  }, []);
+  const add = async () => {
+    if (!sb || !isAdmin) {
+      toast(t.needAcc);
+      return;
+    }
+    if (!name.trim()) {
+      toast(t.needRoomData);
+      return;
+    }
+    setBusy(true);
+    let ownerId = null;
+    if (ownPh.trim()) {
+      const pr = await sb.from('profiles').select('id').eq('phone', ownPh.trim()).limit(1);
+      const owner = pr.data && pr.data[0];
+      if (!owner) {
+        setBusy(false);
+        toast(t.ownerNotFound);
+        return;
+      }
+      ownerId = owner.id;
+    }
+    const r = await sb.from('inspection_centers').insert({
+      name: name.trim(),
+      gov: gov.trim(),
+      address: addr.trim(),
+      phone: phone.trim(),
+      owner_id: ownerId
+    });
+    setBusy(false);
+    if (r.error) {
+      toast(t.reqFail);
+      return;
+    }
+    audit(db.profile, 'add_center', 'inspection_centers', name.trim(), gov.trim());
+    toast(t.centerAdded);
+    setName('');
+    setGov('');
+    setAddr('');
+    setPhone('');
+    setOwnPh('');
+    load();
+  };
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -4345,8 +5091,15 @@ function Centers({
     className: "vp-scroll"
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.centersNote), centers.map(c => /*#__PURE__*/React.createElement("div", {
-    key: c[0],
+  }, t.centersNote), rows === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), rows && rows.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.centersEmpty), rows && rows.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c.id,
     className: "vp-ctrl-row"
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-ci"
@@ -4361,18 +5114,79 @@ function Centers({
     style: {
       fontSize: 15
     }
-  }, c[0]), /*#__PURE__*/React.createElement("p", {
+  }, c.name), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 12,
       color: 'var(--gray)',
       marginTop: 3
     }
-  }, c[1]))))));
+  }, c.gov, c.address ? ' — ' + c.address : '', c.phone ? ' • ' : '', /*#__PURE__*/React.createElement("span", {
+    dir: "ltr"
+  }, c.phone || ''))))), isAdmin && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '14px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '6px 2px'
+    }
+  }, t.centerAdd), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.centerName,
+    value: name,
+    onChange: e => setName(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: gov,
+    onChange: e => setGov(e.target.value),
+    style: {
+      flex: 1,
+      border: 'none',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      fontSize: 15,
+      color: gov ? 'var(--white)' : 'var(--gray)',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t.govPh), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }, g)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.centerAddr,
+    value: addr,
+    onChange: e => setAddr(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.centerPhone,
+    inputMode: "tel",
+    value: phone,
+    onChange: e => setPhone(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.centerOwnerPh,
+    inputMode: "tel",
+    value: ownPh,
+    onChange: e => setOwnPh(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: busy,
+    onClick: add
+  }, t.centerAdd))));
 }
 /* ---------- control center ---------- */
 function AdminPanel({
   t,
-  toast
+  toast,
+  profile
 }) {
   const [rows, setRows] = useState(null);
   const [all, setAll] = useState(null);
@@ -4413,6 +5227,8 @@ function AdminPanel({
     await sb.from('profiles').update({
       status: st
     }).eq('id', id);
+    audit(profile, st == 'approved' ? 'approve_account' : 'reject_account', 'profiles', id, '');
+    notify(id, st == 'approved' ? 'تم قبول حسابك ✓' : 'مراجعة الحساب', st == 'approved' ? 'مبروك! حسابك اتقبل وتقدر تستخدم التطبيق كامل' : 'للأسف حسابك اترفض — تواصل مع الإدارة', 'account');
     toast(st == 'approved' ? t.approvedMsg : t.rejectedMsg);
     load();
   };
@@ -4529,7 +5345,7 @@ function AdminPanel({
     style: {
       padding: '12px 14px'
     }
-  }, /*#__PURE__*/React.createElement("b", null, q.kind === 'vip' ? t.reqVip : q.kind === 'sir' ? t.reqSir : t.reqReport), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("b", null, q.kind === 'vip' ? t.reqVip : q.kind === 'sir' ? t.reqSir : q.kind === 'complaint' ? t.reqComplaint : t.reqReport), /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12.5,
@@ -4553,6 +5369,8 @@ function AdminPanel({
       await sb.from('requests').update({
         status: 'done'
       }).eq('id', q.id);
+      audit(profile, 'resolve_request', 'requests', String(q.id), q.kind || '');
+      if (q.user_id) notify(q.user_id, t.nbComp, q.kind === 'complaint' ? (q.payload || '').split('\n')[0] : q.kind, 'request');
       toast(t.markDone);
       load();
     }
@@ -4645,6 +5463,7 @@ function AdminPanel({
         toast(t.pubFail);
         return;
       }
+      audit(profile, nv ? 'grant_vip' : 'revoke_vip', 'profiles', r.id, '');
       toast((nv ? t.grantVip : t.revokeVip) + ' ✓');
       load();
     }
@@ -4659,6 +5478,7 @@ function AdminDash({
   const [tabx, setTabx] = useState('accounts');
   const [stats, setStats] = useState(null);
   const [all, setAll] = useState(null);
+  const [logs, setLogs] = useState(null);
   useEffect(() => {
     (async () => {
       if (!sb || !db.profile || db.profile.role != 'admin') return;
@@ -4692,6 +5512,16 @@ function AdminDash({
         ascending: false
       }).limit(100);
       setAll(ad || []);
+      try {
+        const {
+          data: lg
+        } = await sb.from('audit_log').select('*').order('created_at', {
+          ascending: false
+        }).limit(100);
+        setLogs(lg || []);
+      } catch (e) {
+        setLogs([]);
+      }
     })();
   }, [tabx]);
   if (!db.profile || db.profile.role != 'admin') return /*#__PURE__*/React.createElement("div", {
@@ -4752,6 +5582,8 @@ function AdminDash({
       toast(t.reqFail);
       return;
     }
+    audit(db.profile, st == 'suspended' ? 'suspend_account' : 'reactivate_account', 'profiles', id, '');
+    notify(id, st == 'suspended' ? 'إيقاف الحساب' : 'عودة الحساب', st == 'suspended' ? 'حسابك اتوقف مؤقتًا — تواصل مع الإدارة' : 'حسابك رجع شغال ✓', 'account');
     toast(st == 'suspended' ? t.suspendedMsg : t.reactivatedMsg);
     const {
       data: ad
@@ -4804,6 +5636,9 @@ function AdminDash({
   }), /*#__PURE__*/React.createElement(Tab2, {
     id: "revenue",
     label: t.admRevenue
+  }), /*#__PURE__*/React.createElement(Tab2, {
+    id: "log",
+    label: t.auditLog
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll",
     style: {
@@ -4811,7 +5646,8 @@ function AdminDash({
     }
   }, tabx == 'accounts' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(AdminPanel, {
     t: t,
-    toast: toast
+    toast: toast,
+    profile: db.profile
   }), /*#__PURE__*/React.createElement("div", {
     className: "vp-section",
     style: {
@@ -4868,7 +5704,46 @@ function AdminDash({
     }
   }, !stats && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.loading), stats && /*#__PURE__*/React.createElement("div", null, statRow(t.admUsers, stats.users, stats.usersM, stats.usersL, ''), statRow(t.admPosts, stats.posts, stats.postsM, stats.postsL, ''), statRow(t.admBookings, stats.bookings, stats.bookingsM, stats.bookingsL, ''))), tabx == 'revenue' && /*#__PURE__*/React.createElement("div", {
+  }, t.loading), stats && /*#__PURE__*/React.createElement("div", null, statRow(t.admUsers, stats.users, stats.usersM, stats.usersL, ''), statRow(t.admPosts, stats.posts, stats.postsM, stats.postsL, ''), statRow(t.admBookings, stats.bookings, stats.bookingsM, stats.bookingsL, ''))), tabx == 'log' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, logs === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), logs && logs.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noAudit), logs && logs.map(l => /*#__PURE__*/React.createElement("div", {
+    key: l.id,
+    className: "vp-post",
+    style: {
+      padding: '10px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 13.5
+    }
+  }, l.action), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, l.entity), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginTop: 3
+    }
+  }, l.actor_name, l.meta ? ' • ' + l.meta : ''), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 11,
+      marginTop: 2
+    },
+    dir: "ltr"
+  }, new Date(l.created_at).toLocaleString('en-GB'))))), tabx == 'revenue' && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
@@ -4935,6 +5810,18 @@ function Control({
   setDb,
   guard
 }) {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    (async () => {
+      if (!sb || !db.profile) return;
+      try {
+        const {
+          data
+        } = await sb.from('notifications').select('id').eq('user_id', db.profile.id).eq('read', false);
+        setUnread((data || []).length);
+      } catch (e) {}
+    })();
+  }, []);
   const Row = ({
     ico,
     title,
@@ -4996,6 +5883,16 @@ function Control({
     title: t.cRooms,
     sub: t.cRoomsSub,
     fn: () => go('addroom')
+  }), db.profile && /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.mega,
+    title: t.notifs,
+    sub: unread > 0 ? unread + ' ' + t.newNotifs : t.noNotifs,
+    fn: () => go('notifs')
+  }), db.profile && /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.chat,
+    title: t.complaints,
+    sub: t.complaintsSub,
+    fn: () => go('complaints')
   }), /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.bookmark,
     title: t.savedCars,
@@ -5030,7 +5927,7 @@ function Control({
     ico: ICONS.doc,
     title: t.cDocs,
     sub: t.cDocsSub,
-    fn: () => toast(t.comingSoon)
+    fn: () => go('docs')
   }), /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.gear,
     title: t.cAcc,
@@ -5066,7 +5963,8 @@ function MyPosts({
   toast,
   t,
   db,
-  setDb
+  setDb,
+  onEdit
 }) {
   const mark = async (id, msg) => {
     if (sb && db.authed && id.charAt(0) != 'u') {
@@ -5130,7 +6028,15 @@ function MyPosts({
       fontSize: 14
     },
     onClick: () => mark(p.id, t.soldDone)
-  }, "✓ ", t.sold), /*#__PURE__*/React.createElement("button", {
+  }, "✓ ", t.sold), onEdit && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1,
+      padding: 11,
+      fontSize: 14
+    },
+    onClick: () => onEdit(p)
+  }, "✎ ", t.editPost), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
       flex: 1,
@@ -5141,6 +6047,559 @@ function MyPosts({
   }, "🗑 ", t.delPost))))));
 }
 
+/* ---------- step-13 screens: edit ad, notifications, complaints, docs, inspection ---------- */
+function EditPost({
+  go,
+  toast,
+  t,
+  db,
+  setDb,
+  p
+}) {
+  const [price, setPrice] = useState(String(p.price).replace(/[^\d]/g, ''));
+  const [km, setKm] = useState(p.km || '');
+  const [desc, setDesc] = useState(p.desc || '');
+  const [gov, setGov] = useState(p.gov || '');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    const np = price ? parseInt(price).toLocaleString('en') : p.price;
+    if (sb && db.authed && p.user_id) {
+      const r = await sb.from('posts').update({
+        price: np,
+        km: km || '0',
+        description: desc,
+        gov
+      }).eq('id', p.id);
+      if (r.error) {
+        setBusy(false);
+        toast(t.reqFail);
+        return;
+      }
+    }
+    setDb({
+      posts: db.posts.map(x => x.id == p.id ? {
+        ...x,
+        price: np,
+        km,
+        desc,
+        gov
+      } : x)
+    });
+    setBusy(false);
+    toast(t.editDone);
+    go('myposts');
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('myposts')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.editPost), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: '10px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, p.brand, " ", p.model, " ", p.year), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.price,
+    inputMode: "numeric",
+    value: price,
+    onChange: e => setPrice(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.km,
+    inputMode: "numeric",
+    value: km,
+    onChange: e => setKm(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: gov,
+    onChange: e => setGov(e.target.value),
+    style: {
+      flex: 1,
+      border: 'none',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      fontSize: 15,
+      color: gov ? 'var(--white)' : 'var(--gray)',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t.govPh), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }, g)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.notes,
+    value: desc,
+    onChange: e => setDesc(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: busy,
+    onClick: save
+  }, t.saveEdit)));
+}
+function Notifs({
+  go,
+  t,
+  db
+}) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    (async () => {
+      if (!sb || !db.profile) {
+        setRows([]);
+        return;
+      }
+      const {
+        data
+      } = await sb.from('notifications').select('*').eq('user_id', db.profile.id).order('created_at', {
+        ascending: false
+      }).limit(60);
+      setRows(data || []);
+      await sb.from('notifications').update({
+        read: true
+      }).eq('user_id', db.profile.id).eq('read', false);
+    })();
+  }, []);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.notifs), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.notifsSub), rows === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), rows && rows.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noNotifs), rows && rows.map(n => /*#__PURE__*/React.createElement("div", {
+    key: n.id,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10,
+      opacity: n.read ? 0.75 : 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, n.title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      color: 'var(--gray)',
+      fontSize: 12.5
+    }
+  }, n.body), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      color: 'var(--gray)',
+      fontSize: 11
+    },
+    dir: "ltr"
+  }, new Date(n.created_at).toLocaleString('en-GB'))))));
+}
+function Complaints({
+  go,
+  toast,
+  t,
+  db
+}) {
+  const [rows, setRows] = useState(null);
+  const [subj, setSubj] = useState('');
+  const [body, setBody] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = async () => {
+    if (!sb || !db.profile) {
+      setRows([]);
+      return;
+    }
+    const {
+      data
+    } = await sb.from('requests').select('*').eq('user_id', db.profile.id).eq('kind', 'complaint').order('created_at', {
+      ascending: false
+    });
+    setRows(data || []);
+  };
+  useEffect(() => {
+    load();
+  }, []);
+  const send = async () => {
+    if (!sb || !db.profile) {
+      toast(t.loginFirst);
+      return;
+    }
+    if (!subj.trim() || !body.trim()) {
+      toast(t.needData);
+      return;
+    }
+    setBusy(true);
+    const r = await sb.from('requests').insert({
+      user_id: db.profile.id,
+      requester: ((db.profile.title ? db.profile.title + ' ' : '') + db.profile.first_name + ' ' + db.profile.last_name).trim() + ' — ' + db.profile.phone,
+      kind: 'complaint',
+      payload: subj.trim() + '\n' + body.trim(),
+      status: 'new'
+    });
+    setBusy(false);
+    if (r.error) {
+      toast(t.reqFail);
+      return;
+    }
+    setSubj('');
+    setBody('');
+    toast(t.compSent);
+    load();
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.complaints), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.complaintsSub), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.compSubj,
+    value: subj,
+    onChange: e => setSubj(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.compBody,
+    value: body,
+    onChange: e => setBody(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: busy,
+    onClick: send
+  }, t.compSend), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section-h",
+    style: {
+      marginTop: 16
+    }
+  }, t.compMine), rows === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), rows && rows.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noReq), rows && rows.map(q => /*#__PURE__*/React.createElement("div", {
+    key: q.id,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, (q.payload || '').split('\n')[0]), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      color: 'var(--gray)',
+      fontSize: 12.5
+    }
+  }, (q.payload || '').split('\n').slice(1).join(' ')), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      fontSize: 12,
+      color: q.status == 'done' ? 'var(--green)' : '#b06f0e'
+    }
+  }, q.status == 'done' ? t.compDone : t.compOpen)))));
+}
+function Docs({
+  go,
+  toast,
+  t,
+  db
+}) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    (async () => {
+      if (!sb || !db.profile) {
+        setRows([]);
+        return;
+      }
+      const {
+        data
+      } = await sb.from('post_private').select('post_id,chassis,lic_photo_path').eq('user_id', db.profile.id);
+      setRows(data || []);
+    })();
+  }, []);
+  const viewLic = async path => {
+    if (!sb) return;
+    const u = await sb.storage.from('post-docs').createSignedUrl(path, 3600);
+    if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank');else toast(t.pubFail);
+  };
+  const postTitle = id => {
+    const p = db.posts.find(x => x.id == id);
+    return p ? p.brand + ' ' + p.model + ' ' + p.year : id;
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.cDocs), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.docsSub), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, t.docsId), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      fontSize: 12.5,
+      color: db.profile && db.profile.id_photo_path ? 'var(--green)' : 'var(--gray)'
+    }
+  }, db.profile && db.profile.id_photo_path ? t.docsIdOk + (db.profile.id_back_path ? ' — ✓' : '') : t.docsIdNo)), rows === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), rows && rows.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.docsNone), rows && rows.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.post_id,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, postTitle(r.post_id)), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      color: 'var(--gray)',
+      fontSize: 12.5
+    }
+  }, r.chassis ? t.docsChassis : '—'), r.lic_photo_path && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      marginTop: 8,
+      padding: 9,
+      fontSize: 13
+    },
+    onClick: () => viewLic(r.lic_photo_path)
+  }, t.docsLic)))));
+}
+function InspReq({
+  go,
+  toast,
+  t,
+  db,
+  p
+}) {
+  const [centers, setCenters] = useState(null);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    (async () => {
+      if (!sb) {
+        setCenters([]);
+        return;
+      }
+      const {
+        data
+      } = await sb.from('inspection_centers').select('*').order('gov');
+      setCenters(data || []);
+    })();
+  }, []);
+  const send = async () => {
+    if (!sb || !db.profile || !p.user_id) {
+      toast(t.loginFirst);
+      return;
+    }
+    const c = (centers || []).find(x => x.id == pick);
+    if (!c) {
+      toast(t.needData);
+      return;
+    }
+    setBusy(true);
+    const bn = ((db.profile.title ? db.profile.title + ' ' : '') + db.profile.first_name + ' ' + db.profile.last_name).trim();
+    const r = await sb.from('inspection_requests').insert({
+      post_id: p.id,
+      post_title: p.brand + ' ' + p.model + ' ' + p.year,
+      buyer_id: db.profile.id,
+      buyer_name: bn,
+      seller_id: p.user_id,
+      center_id: c.id,
+      center_name: c.name,
+      status: 'pending'
+    });
+    setBusy(false);
+    if (r.error) {
+      toast(t.reqFail);
+      return;
+    }
+    notify(p.user_id, t.nbInsp, bn + ' — ' + p.brand + ' ' + p.model, 'inspection');
+    if (c.owner_id) notify(c.owner_id, t.nbInspC, p.brand + ' ' + p.model + ' ' + p.year, 'inspection');
+    toast(t.inspSent);
+    go('bookings');
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('car')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.inspTitle), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, p.brand, " ", p.model, " ", p.year, " — ", t.inspPick), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'rgba(39,174,96,.5)',
+      color: 'var(--green)'
+    }
+  }, "🛡 ", t.inspWarranty), centers === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), centers && centers.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.inspNone), centers && centers.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c.id,
+    className: "vp-ctrl-row",
+    style: pick == c.id ? {
+      borderColor: 'var(--gold)'
+    } : undefined,
+    onClick: () => setPick(c.id)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.wrench,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15
+    }
+  }, c.name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      marginTop: 3
+    }
+  }, c.gov, c.address ? ' — ' + c.address : '')), pick == c.id && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)'
+    }
+  }, "✓"))), centers && centers.length > 0 && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      marginTop: 10
+    },
+    disabled: busy || !pick,
+    onClick: send
+  }, t.inspSend)));
+}
+
 /* ---------- root ---------- */
 function App() {
   const [screen, setScreen] = useState(() => {
@@ -5149,6 +6608,8 @@ function App() {
   });
   const [lang, setLang] = useState('ar');
   const [room, setRoom] = useState(ROOMS[0]);
+  const [editP, setEditP] = useState(null);
+  const [inspP, setInspP] = useState(null);
   const [db, setDbState] = useState(() => memDB || loadDB());
   const [booting, setBooting] = useState(!!sb);
   useEffect(() => {
@@ -5321,7 +6782,11 @@ function App() {
     openChat: openChat,
     p: selPost.p,
     back: selPost.back,
-    openSeller: openSeller
+    openSeller: openSeller,
+    onInsp: p => {
+      setInspP(p);
+      go('inspreq');
+    }
   }), screen == 'seller' && selSeller && /*#__PURE__*/React.createElement(SellerPage, {
     go: go,
     toast: toast,
@@ -5346,7 +6811,26 @@ function App() {
   }), screen == 'control' && /*#__PURE__*/React.createElement(Control, {
     ...ctx,
     guard: guard
-  }), screen == 'myposts' && /*#__PURE__*/React.createElement(MyPosts, ctx), screen == 'admin' && /*#__PURE__*/React.createElement(AdminDash, ctx), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), toastMsg && /*#__PURE__*/React.createElement("div", {
+  }), screen == 'myposts' && /*#__PURE__*/React.createElement(MyPosts, {
+    ...ctx,
+    onEdit: p => {
+      setEditP(p);
+      go('editpost');
+    }
+  }), screen == 'editpost' && editP && /*#__PURE__*/React.createElement(EditPost, {
+    go: go,
+    toast: toast,
+    t: t,
+    db: db,
+    setDb: setDb,
+    p: editP
+  }), screen == 'inspreq' && inspP && /*#__PURE__*/React.createElement(InspReq, {
+    go: go,
+    toast: toast,
+    t: t,
+    db: db,
+    p: inspP
+  }), screen == 'notifs' && /*#__PURE__*/React.createElement(Notifs, ctx), screen == 'complaints' && /*#__PURE__*/React.createElement(Complaints, ctx), screen == 'docs' && /*#__PURE__*/React.createElement(Docs, ctx), screen == 'admin' && /*#__PURE__*/React.createElement(AdminDash, ctx), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), toastMsg && /*#__PURE__*/React.createElement("div", {
     key: toastMsg.k,
     className: "vp-toast"
   }, toastMsg.m)));
