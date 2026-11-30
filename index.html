@@ -447,7 +447,8 @@ const rowToPost = r => ({
   gov: r.gov || '',
   sir: !!r.seller_sir,
   transmission: r.transmission || '',
-  sellerVip: !!r.seller_vip
+  sellerVip: !!r.seller_vip,
+  sold: !!r.sold
 });
 async function fetchServerPosts(uid) {
   if (!sb) return [];
@@ -504,11 +505,20 @@ const PERM_KEYS = ['users', 'listings', 'showrooms', 'inspection', 'support', 'f
 const canP = (p, k) => !!p && (p.role == 'owner' || p.role == 'admin' && (!p.perms || !!p.perms[k]));
 
 /* ---------- i18n ---------- */
+const RPT_SECS = ['المحرك', 'ناقل الحركة', 'العفشة والفرامل', 'الدهان والهيكل', 'الشاسيه والأمان', 'الكهرباء', 'الوسائد الهوائية'];
+const RPT_OPTS = ['سليم', 'يحتاج انتباه', 'جزء مرشوش', 'لم يُختبر'];
 const AR = {
   tagline: 'بيع وشراء السيارات بثقة',
   signIn: 'تسجيل الدخول',
   signUp: 'إنشاء حساب',
   guest: 'تصفح كضيف',
+  loginHi: 'أهلًا بعودتك',
+  usedLbl: 'مستعملة',
+  specOdo: 'العداد',
+  specInsp: 'الفحص',
+  chipNormal: 'عادي',
+  loginSub: 'أدخل رقم الهاتف أو البريد لتسجيل الدخول',
+  noAcc: 'ليس لديك حساب؟',
   phone: 'رقم الهاتف',
   pass: 'كلمة المرور',
   noAcc: 'ليس لديك حساب؟',
@@ -845,8 +855,8 @@ const AR = {
   sirInspect: 'الكشف في مراكز VELOR فقط، مع إمكانية إرسال فريق VELOR لمكان السيارة واستلام التقرير بالبريد.',
   sirApply: 'تقديم طلب انضمام',
   sirSent: 'تم استلام طلبك وسيُراجع',
-  welSub: 'سوق السيارات المستعملة بثقة وشفافية',
-  welSirSub: 'عالم السيارات الفارهة — عضوية خاصة',
+  welSub: 'بيع وشراء السيارات بثقة',
+  welSirSub: 'تجربة السيارات الفاخرة',
   chipAll: 'الكل',
   chipBelow: 'أقل من السوق',
   chipInsp: 'مفحوصة',
@@ -980,13 +990,93 @@ const AR = {
   reqReport: 'بلاغ عن محتوى',
   markDone: 'تمت المراجعة',
   noReq: 'لا توجد طلبات أو بلاغات',
-  reqFail: 'تعذر إرسال الطلب — تأكد من تحديث قاعدة البيانات أو حاول لاحقًا'
+  reqFail: 'تعذر إرسال الطلب — تأكد من تحديث قاعدة البيانات أو حاول لاحقًا',
+  cMyCars: 'سياراتي',
+  cSavedRow: 'المفضلة',
+  cDocsRow: 'المستندات',
+  cDocsRowSub: 'تقارير الفحص والعقود',
+  cHistory: 'سجل التعاملات',
+  cHistorySub: 'حجوزاتك وفحوصاتك في مكان واحد',
+  cSecurity: 'الأمان',
+  cSecuritySub: 'كلمة المرور',
+  acctPlain: 'حساب عادي',
+  acctVip2: 'حساب VIP',
+  acctSir2: 'عضو SIR',
+  acctStaff: 'حساب إدارة',
+  adminSec: 'الإدارة',
+  unitPosts: 'منشورة',
+  unitCars: 'سيارات',
+  unitNow: 'حالية',
+  histEmpty: 'لا توجد تعاملات بعد',
+  admOverview: 'نظرة عامة',
+  admUsersT: 'المستخدمون',
+  admRoomsT: 'المعارض',
+  admSirT: 'أعضاء SIR',
+  admCentersT: 'مراكز الفحص',
+  admListingsT: 'الإعلانات',
+  admInspsT: 'الفحوصات',
+  admBksT: 'الحجوزات',
+  admDealsT: 'الصفقات',
+  admPaysT: 'المدفوعات',
+  admCompsT: 'الشكاوى',
+  admPricesT: 'الأسعار',
+  admRepsT: 'التقارير',
+  admBack: 'كل الأقسام',
+  ovNewUsers: 'مستخدمون جدد هذا الشهر',
+  ovPosts: 'إعلانات هذا الشهر',
+  ovInsp: 'طلبات فحص',
+  ovConf: 'حجوزات مؤكدة',
+  ovComp: 'شكاوى مفتوحة',
+  ovSir: 'طلبات SIR جديدة',
+  ovAlerts: 'تنبيهات تحتاج تدخل',
+  ovNoAlerts: 'لا توجد تنبيهات حاليًا',
+  ovWeek: 'إعلانات جديدة — آخر ٧ أيام',
+  ovPend: 'حسابات بانتظار المراجعة',
+  sirStNew: 'طلبات جديدة',
+  sirStMembers: 'أعضاء حاليون',
+  sirStFees: 'رسوم محصلة',
+  feesDev: 'تُفعّل مع الدفع',
+  listingsNote: 'الإعلانات تُنشر فورًا بدون مراجعة مسبقة — مراجعة قبول/رفض/طلب تعديل قبل النشر قيد التطوير',
+  pricesNote: 'محرك السعر العادل الكامل وإصدارات النموذج قيد التطوير — يحتاج بيانات سوق أكثر. المؤشر الحالي تقدير مبدئي من إعلانات المنصة',
+  dealsNote: 'الصفقات هي الحجوزات المؤكدة والمكتملة — تحصيل العمولة يُفعّل مع الدفع',
+  icDash: 'لوحة مركز الفحص',
+  icNew: 'طلبات جديدة',
+  icDoing: 'قيد التنفيذ',
+  icDone: 'تقارير مكتملة',
+  icBal: 'الرصيد',
+  icNoCenter: 'حسابك غير مرتبط بمركز فحص بعد',
+  tabSold: 'مبيعات سابقة',
+  roomPhonePh: 'هاتف المعرض (اختياري)',
+  noSold: 'لا توجد مبيعات سابقة بعد',
+  viewReport: 'عرض التقرير',
+  reportTitle: 'تقرير الفحص',
+  reportNo: 'رقم التقرير',
+  reportOverall: 'نتيجة عامة',
+  reportGood: 'جيدة',
+  reportNotesT: 'بها ملاحظات',
+  reportWarranty: 'ضمان المركز: ٦ شهور من تاريخ الفحص على أخطاء التقرير فقط',
+  reportPdf: 'تحميل PDF',
+  reportNotesPh: 'ملاحظات إضافية (اختياري)…',
+  reportFormTitle: 'بنود الفحص',
+  sirDocsReq: 'مطلوب مستندات',
+  sirDocsReqMsg: 'الإدارة طلبت مستندات إضافية لطلبك — ارفع المستند وأعد الإرسال',
+  sirResend: 'إعادة إرسال المستند',
+  sirDocsAsked: 'تم طلب المستندات من العميل ✓',
+  sirAskDoc: 'طلب مستند',
+  sirResent2: 'تم إعادة إرسال الطلب للمراجعة ✓'
 };
 const EN = {
   tagline: 'Buy and sell cars with trust',
   signIn: 'Sign in',
   signUp: 'Sign up',
   guest: 'Browse as guest',
+  loginHi: 'Welcome back',
+  usedLbl: 'Used',
+  specOdo: 'Odometer',
+  specInsp: 'Inspection',
+  chipNormal: 'Standard',
+  loginSub: 'Enter your phone or email to sign in',
+  noAcc: "Don't have an account?",
   phone: 'Phone number',
   pass: 'Password',
   noAcc: 'No account?',
@@ -1459,7 +1549,80 @@ const EN = {
   reqReport: 'Content report',
   markDone: 'Mark reviewed',
   noReq: 'No requests or reports',
-  reqFail: 'Could not send the request — make sure the database is updated or try later'
+  reqFail: 'Could not send the request — make sure the database is updated or try later',
+  cMyCars: 'My Cars',
+  cSavedRow: 'Saved',
+  cDocsRow: 'Documents',
+  cDocsRowSub: 'Inspection reports and contracts',
+  cHistory: 'Activity history',
+  cHistorySub: 'Your bookings and inspections in one place',
+  cSecurity: 'Security',
+  cSecuritySub: 'Password',
+  acctPlain: 'Standard account',
+  acctVip2: 'VIP account',
+  acctSir2: 'SIR member',
+  acctStaff: 'Staff account',
+  adminSec: 'Administration',
+  unitPosts: 'live',
+  unitCars: 'cars',
+  unitNow: 'current',
+  histEmpty: 'No activity yet',
+  admOverview: 'Overview',
+  admUsersT: 'Users',
+  admRoomsT: 'Showrooms',
+  admSirT: 'SIR Members',
+  admCentersT: 'Inspection Centers',
+  admListingsT: 'Listings',
+  admInspsT: 'Inspections',
+  admBksT: 'Bookings',
+  admDealsT: 'Deals',
+  admPaysT: 'Payments',
+  admCompsT: 'Complaints',
+  admPricesT: 'Pricing',
+  admRepsT: 'Reports',
+  admBack: 'All sections',
+  ovNewUsers: 'New users this month',
+  ovPosts: 'Listings this month',
+  ovInsp: 'Inspection requests',
+  ovConf: 'Confirmed bookings',
+  ovComp: 'Open complaints',
+  ovSir: 'New SIR requests',
+  ovAlerts: 'Alerts needing action',
+  ovNoAlerts: 'No alerts right now',
+  ovWeek: 'New listings - last 7 days',
+  ovPend: 'Accounts pending review',
+  sirStNew: 'New applications',
+  sirStMembers: 'Current members',
+  sirStFees: 'Fees collected',
+  feesDev: 'Enabled with payments',
+  listingsNote: 'Listings go live instantly with no prior review — accept/reject/request-changes review is in development',
+  pricesNote: 'The full fair-value engine and model versions are in development — they need more market data. The current index is an initial estimate from platform listings',
+  dealsNote: 'Deals are confirmed and completed bookings — commission collection starts with payments',
+  icDash: 'Inspection Center Dashboard',
+  icNew: 'New requests',
+  icDoing: 'In progress',
+  icDone: 'Reports completed',
+  icBal: 'Balance',
+  icNoCenter: 'Your account is not linked to an inspection center yet',
+  tabSold: 'Previous sales',
+  roomPhonePh: 'Showroom phone (optional)',
+  noSold: 'No previous sales yet',
+  viewReport: 'View report',
+  reportTitle: 'Inspection report',
+  reportNo: 'Report no.',
+  reportOverall: 'Overall result',
+  reportGood: 'Good',
+  reportNotesT: 'Has notes',
+  reportWarranty: 'Center warranty: 6 months from the inspection date, covering report errors only',
+  reportPdf: 'Download PDF',
+  reportNotesPh: 'Extra notes (optional)…',
+  reportFormTitle: 'Inspection items',
+  sirDocsReq: 'Documents required',
+  sirDocsReqMsg: 'Admin asked for extra documents for your application — attach the document and resend',
+  sirResend: 'Resend document',
+  sirDocsAsked: 'Documents requested from the applicant ✓',
+  sirAskDoc: 'Request docs',
+  sirResent2: 'Application resent for review ✓'
 };
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
@@ -1505,15 +1668,12 @@ function TopBar({
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-topbar"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-logo vp-gold-text",
+    className: "vp-logo",
     style: {
-      fontSize: 19
+      fontSize: 19,
+      color: '#1C1C1E'
     }
-  }, "VELOR", /*#__PURE__*/React.createElement("small", {
-    style: {
-      fontSize: 7.5
-    }
-  }, "CAR")), /*#__PURE__*/React.createElement("div", {
+  }, "VELOR"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 9
@@ -1621,111 +1781,6 @@ function PostCard({
     className: "vp-post",
     onClick: () => onOpen && onOpen(p)
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-post-head"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-avatar"
-  }, p.seller[0]), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("b", {
-    style: {
-      fontSize: 15.5
-    }
-  }, p.seller), /*#__PURE__*/React.createElement("span", {
-    className: "vp-tag-seller",
-    style: p.sir ? {
-      color: '#fff',
-      background: 'var(--purple)',
-      borderColor: 'var(--purple)'
-    } : undefined
-  }, p.sir ? 'Sir' : p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("div", {
-    className: "vp-stars"
-  }, "★ ", p.rating)), /*#__PURE__*/React.createElement("div", {
-    className: "vp-icon-btn",
-    style: {
-      width: 38,
-      height: 38,
-      color: 'var(--gray)'
-    },
-    onClick: async e => {
-      e.stopPropagation();
-      if (!sb || !db || !db.profile) {
-        toast(t.loginFirst);
-        return;
-      }
-      const r = await sb.from('requests').insert({
-        user_id: db.profile.id,
-        requester: db.profile.first_name + ' ' + db.profile.last_name + ' — ' + db.profile.phone,
-        kind: 'report',
-        payload: 'post:' + p.id + ' — ' + p.seller + ' — ' + p.brand + ' ' + p.model,
-        status: 'new'
-      });
-      if (r.error) {
-        toast(t.reqFail);
-        return;
-      }
-      toast(t.reported);
-    }
-  }, "⚑"), p.user_id && /*#__PURE__*/React.createElement("div", {
-    className: "vp-icon-btn",
-    style: {
-      width: 38,
-      height: 38,
-      color: 'var(--gold)'
-    },
-    onClick: toggleSave
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: saved ? ICONS.bookmarkF : ICONS.bookmark,
-    w: 18
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "vp-icon-btn",
-    style: {
-      width: 38,
-      height: 38,
-      color: 'var(--gold)'
-    },
-    onClick: e => {
-      e.stopPropagation();
-      p.user_id ? openChat('user-' + p.user_id, p.seller, {
-        recipient: p.user_id,
-        post_id: p.id
-      }) : openChat('post-' + p.id, p.seller);
-    }
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: ICONS.chat,
-    w: 18
-  })), db && canP(db.profile, 'listings') && /*#__PURE__*/React.createElement("div", {
-    className: "vp-icon-btn",
-    style: {
-      width: 38,
-      height: 38,
-      color: '#e74c3c'
-    },
-    onClick: async e => {
-      e.stopPropagation();
-      if (!sb) {
-        toast(t.pubFail);
-        return;
-      }
-      const r = await sb.from('posts').delete().eq('id', p.id);
-      if (r.error) {
-        toast(t.pubFail);
-        return;
-      }
-      setGone(true);
-      toast(t.deletedMsg);
-    }
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: ICONS.trash,
-    w: 19
-  }))), /*#__PURE__*/React.createElement("div", {
     className: "vp-post-gal"
   }, p.photos ? /*#__PURE__*/React.createElement("img", {
     src: p.photos[g],
@@ -1738,27 +1793,32 @@ function PostCard({
     color: p.colors[g],
     i: parseInt(p.id.replace(/\D/g, '')) * 10 + g || g
   }), /*#__PURE__*/React.createElement("div", {
-    className: "vp-price-circle",
-    style: {
-      insetInlineStart: 12
-    }
-  }, /*#__PURE__*/React.createElement("b", null, p.price), /*#__PURE__*/React.createElement("span", null, t.egp)), /*#__PURE__*/React.createElement("div", {
-    className: "vp-brand-chip",
-    style: {
-      insetInlineEnd: 12
-    }
-  }, p.brand), p.photos && p.photos.length > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "vp-icon-btn",
     style: {
       position: 'absolute',
-      bottom: 10,
-      insetInlineStart: 12,
-      background: 'rgba(12,12,14,.7)',
+      top: 10,
+      insetInlineEnd: 10,
+      width: 36,
+      height: 36,
+      background: 'rgba(255,255,255,.94)',
+      color: saved ? 'var(--gold)' : '#1C1C1E'
+    },
+    onClick: toggleSave
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: saved ? ICONS.bookmarkF : ICONS.bookmark,
+    w: 17
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      position: 'absolute',
+      top: 10,
+      insetInlineStart: 10,
+      background: 'rgba(12,12,14,.65)',
       borderRadius: 8,
       padding: '3px 9px',
       fontSize: 11,
       color: '#f5f1e4'
     }
-  }, p.photos.length, " ", t.photosLbl), n > 1 && /*#__PURE__*/React.createElement("button", {
+  }, n, " ", t.photosLbl), n > 1 && /*#__PURE__*/React.createElement("button", {
     className: "vp-gal-nav",
     style: {
       insetInlineStart: 10
@@ -1787,45 +1847,31 @@ function PostCard({
     style: {
       padding: '12px 14px 14px'
     }
-  }, /*#__PURE__*/React.createElement("b", {
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 15.5
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
+      flexWrap: 'wrap'
     }
-  }, p.brand, " ", p.model, " ", p.year), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", {
     style: {
-      color: 'var(--gray)',
-      fontSize: 12.5,
-      marginInlineStart: 8
+      fontSize: 11,
+      padding: '3px 10px',
+      borderRadius: 999,
+      background: 'rgba(28,28,30,.07)',
+      color: 'var(--gray)'
     }
-  }, p.km, " كم"), p.transmission ? /*#__PURE__*/React.createElement("span", {
+  }, t.usedLbl), p.inspected == 'velor' && /*#__PURE__*/React.createElement("span", {
     style: {
-      color: 'var(--gray)',
-      fontSize: 12.5,
-      marginInlineStart: 8
+      fontSize: 11,
+      padding: '3px 10px',
+      borderRadius: 999,
+      background: 'rgba(23,126,69,.1)',
+      color: 'var(--green)'
     }
-  }, p.transmission == 'auto' ? t.transAuto : t.transMan) : null, /*#__PURE__*/React.createElement("p", {
+  }, "✓ ", t.badgeVelor), market(p) && /*#__PURE__*/React.createElement("span", {
     style: {
-      color: 'var(--gray)',
-      fontSize: 13.5,
-      marginTop: 6,
-      lineHeight: 1.8
-    }
-  }, p.desc), p.inspected && /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 11.5,
-      marginTop: 8,
-      color: p.inspected == 'velor' ? 'var(--green)' : p.inspected == 'zero' ? 'var(--gold2)' : 'var(--gray)'
-    }
-  }, p.inspected == 'velor' ? '✓ ' + t.badgeVelor : p.inspected == 'zero' ? 'ⓘ ' + t.badgeZero : '⚠ ' + t.badgeNone), fairLine(p) && /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 11.5,
-      color: 'var(--gray)',
-      marginTop: 6
-    }
-  }, t.fairIndex, ": ≈ ", fairLine(p), " ", t.egp), market(p) && /*#__PURE__*/React.createElement("span", {
-    style: {
-      display: 'inline-block',
-      marginTop: 6,
       fontSize: 11,
       padding: '3px 10px',
       borderRadius: 999,
@@ -1833,14 +1879,126 @@ function PostCard({
       background: market(p) == 'above' ? 'rgba(212,58,63,.08)' : market(p) == 'below' ? 'rgba(30,158,90,.08)' : 'rgba(168,134,42,.08)',
       color: market(p) == 'above' ? 'var(--red)' : market(p) == 'below' ? 'var(--green)' : 'var(--gold)'
     }
-  }, market(p) == 'above' ? t.mkAbove : market(p) == 'below' ? t.mkBelow : t.mkFair), /*#__PURE__*/React.createElement("p", {
+  }, market(p) == 'above' ? t.mkAbove : market(p) == 'below' ? t.mkBelow : t.mkFair)), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11.5,
-      color: 'var(--gold2)',
-      marginTop: 8,
-      opacity: .85
+      marginTop: 8
     }
-  }, t.commission, " ", fee(p.price), " ", t.egp, " ", t.andBuyer, " ", fee(p.price), " ", t.egp)));
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 20
+    }
+  }, p.price), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      color: 'var(--gray)'
+    }
+  }, t.egp)), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, p.brand, " ", p.model, " ", p.year), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 3
+    }
+  }, p.km, " كم", p.transmission ? ' • ' + (p.transmission == 'auto' ? t.transAuto : t.transMan) : '', p.gov ? ' • ' + p.gov : ''), fairLine(p) && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 7,
+      fontSize: 12.5,
+      color: 'var(--gray)'
+    }
+  }, t.fairIndex, ": ", fairLine(p)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 10,
+      paddingTop: 10,
+      borderTop: '1px solid var(--line)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-avatar",
+    style: {
+      width: 30,
+      height: 30,
+      fontSize: 13,
+      flexShrink: 0
+    }
+  }, p.seller[0]), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 13.5
+    }
+  }, p.seller), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 10.5,
+      color: p.sir ? 'var(--purple)' : 'var(--gray)',
+      fontWeight: 700
+    }
+  }, p.sir ? 'Sir' : p.kind == 'dealer' ? t.dealer : t.person), /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "vp-stars",
+    style: {
+      fontSize: 12
+    }
+  }, "★ ", p.rating), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      cursor: 'pointer',
+      fontSize: 13
+    },
+    onClick: async e => {
+      e.stopPropagation();
+      if (!sb || !db || !db.profile) {
+        toast(t.loginFirst);
+        return;
+      }
+      const r = await sb.from('requests').insert({
+        user_id: db.profile.id,
+        requester: db.profile.first_name + ' ' + db.profile.last_name + ' — ' + db.profile.phone,
+        kind: 'report',
+        payload: 'post:' + p.id + ' — ' + p.seller + ' — ' + p.brand + ' ' + p.model,
+        status: 'new'
+      });
+      if (r.error) {
+        toast(t.reqFail);
+        return;
+      }
+      toast(t.reported);
+    }
+  }, "⚑"), db && canP(db.profile, 'listings') && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: '#e74c3c',
+      cursor: 'pointer'
+    },
+    onClick: async e => {
+      e.stopPropagation();
+      if (!sb) {
+        toast(t.pubFail);
+        return;
+      }
+      const r = await sb.from('posts').delete().eq('id', p.id);
+      if (r.error) {
+        toast(t.pubFail);
+        return;
+      }
+      setGone(true);
+      toast(t.deletedMsg);
+    }
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.trash,
+    w: 16
+  }))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 10.5,
+      color: 'var(--gray)',
+      marginTop: 8,
+      opacity: .8
+    }
+  }, p.inspected == 'zero' ? 'ⓘ ' + t.badgeZero + ' • ' : p.inspected == 'none' ? '⚠ ' + t.badgeNone + ' • ' : '', t.commission, " ", fee(p.price), " ", t.egp, " ", t.andBuyer, " ", fee(p.price), " ", t.egp)));
 }
 
 /* ---------- auth screens ---------- */
@@ -1865,17 +2023,28 @@ function Welcome({
       marginBottom: 16
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-logo vp-gold-text",
+    className: "vp-logo",
     style: {
-      fontSize: 38
+      fontSize: 38,
+      color: '#1C1C1E'
     }
-  }, "VELOR", /*#__PURE__*/React.createElement("small", null, "CAR")), /*#__PURE__*/React.createElement("p", {
+  }, "VELOR"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 14,
       marginTop: 10
     }
-  }, t.welSub)), /*#__PURE__*/React.createElement("button", {
+  }, t.welSub)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#26262B',
+      borderRadius: 22,
+      padding: '18px 12px 2px',
+      margin: '0 0 18px'
+    }
+  }, /*#__PURE__*/React.createElement(Art, {
+    color: "#26262B",
+    i: 99
+  })), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-gold",
     onClick: () => go('login')
   }, t.signIn), /*#__PURE__*/React.createElement("button", {
@@ -2002,6 +2171,13 @@ function Login({
     className: "vp-topbar"
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
+    onClick: () => go('welcome')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.signIn), /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
     style: {
       fontSize: 16,
       fontWeight: 800,
@@ -2009,37 +2185,33 @@ function Login({
       padding: '0 14px'
     },
     onClick: () => setLang(lang == 'ar' ? 'en' : 'ar')
-  }, lang == 'ar' ? 'Aa' : 'ع'), /*#__PURE__*/React.createElement("div", {
-    className: "vp-icon-btn",
-    style: {
-      fontSize: 15,
-      fontWeight: 800,
-      width: 'auto',
-      padding: '0 16px',
-      color: 'var(--gold)',
-      borderColor: 'rgba(212,175,55,.45)'
-    },
-    onClick: () => go('sir')
-  }, "Sir")), /*#__PURE__*/React.createElement("div", {
+  }, lang == 'ar' ? 'Aa' : 'ع')), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll",
     style: {
       padding: '10px 26px'
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-logo vp-gold-text",
     style: {
-      textAlign: 'center',
-      margin: '30px 0 8px',
-      fontSize: 36
+      margin: '22px 0 22px'
     }
-  }, "VELOR", /*#__PURE__*/React.createElement("small", null, "CAR")), /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("h2", {
     style: {
-      textAlign: 'center',
+      fontSize: 26,
+      margin: '0 0 6px'
+    }
+  }, t.loginHi), /*#__PURE__*/React.createElement("p", {
+    style: {
       color: 'var(--gray)',
-      marginBottom: 34,
-      fontSize: 15
+      fontSize: 14,
+      margin: 0
     }
-  }, t.tagline), /*#__PURE__*/React.createElement("div", {
+  }, t.loginSub)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      margin: '0 2px 6px'
+    }
+  }, t.phoneOrMail), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("input", {
     placeholder: t.phoneOrMail,
@@ -2047,6 +2219,12 @@ function Login({
     value: phone,
     onChange: e => setPhone(e.target.value)
   })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      margin: '0 2px 6px'
+    }
+  }, t.pass), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("input", {
     type: "password",
@@ -2060,13 +2238,20 @@ function Login({
     },
     disabled: busy,
     onClick: enter
-  }, busy ? t.checking : t.signIn), /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-ghost",
+  }, busy ? t.checking : t.signIn), /*#__PURE__*/React.createElement("p", {
     style: {
-      marginTop: 12
+      textAlign: 'center',
+      marginTop: 16,
+      fontSize: 13.5,
+      color: 'var(--gray)'
+    }
+  }, t.noAcc, " ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: 'var(--gold)',
+      cursor: 'pointer'
     },
     onClick: () => go('signup')
-  }, t.signUp), sb && /*#__PURE__*/React.createElement("p", {
+  }, t.signUp)), sb && /*#__PURE__*/React.createElement("p", {
     style: {
       textAlign: 'center',
       marginTop: 12
@@ -2095,34 +2280,7 @@ function Login({
       fontSize: 11.5,
       color: 'var(--gray)'
     }
-  }, t.legacyPhone), /*#__PURE__*/React.createElement("p", {
-    style: {
-      textAlign: 'center',
-      marginTop: 8,
-      fontSize: 12,
-      color: 'var(--gray)'
-    }
-  }, t.forgotNote), /*#__PURE__*/React.createElement("p", {
-    style: {
-      textAlign: 'center',
-      marginTop: 18
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: 'var(--gold)',
-      cursor: 'pointer',
-      fontSize: 14
-    },
-    onClick: () => go('foryou')
-  }, t.guest)), /*#__PURE__*/React.createElement("p", {
-    style: {
-      textAlign: 'center',
-      marginTop: 26,
-      fontSize: 11.5,
-      color: 'var(--gray)',
-      lineHeight: 1.8
-    }
-  }, t.localNote)));
+  }, t.legacyPhone)));
 }
 const finishProfile = async (db, setDb, toast, t) => {
   if (!sb || !db.pendingUid || !db.account) return true;
@@ -2348,7 +2506,13 @@ function SignUp({
     setOtpCode(String(Math.floor(100000 + Math.random() * 900000)));
     go('otp');
   };
-  const fld = (k, ph, mode) => /*#__PURE__*/React.createElement("div", {
+  const fld = (k, ph, mode) => /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      margin: '2px 2px 6px'
+    }
+  }, ph), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("input", {
     placeholder: ph,
@@ -2358,7 +2522,7 @@ function SignUp({
       ...f,
       [k]: e.target.value
     })
-  }));
+  })));
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -3037,6 +3201,7 @@ function Sir({
   const latest = reqs && reqs[0];
   const pending = !!latest && latest.status == 'new';
   const rejected = !!latest && latest.status == 'rejected';
+  const docsReq = !!latest && latest.status == 'docs';
   useEffect(() => {
     (async () => {
       if (sb && db.profile) {
@@ -3086,9 +3251,9 @@ function Sir({
     })();
   }, [reqs]);
   useEffect(() => {
-    if (s0 == '') setS0(member ? 'home' : pending ? 'status' : 'welcome');
-  }, [member, pending, reqs === null]);
-  const cars = db.posts.filter(p => p.sir && numPrice(p.price) >= SIR_MIN);
+    if ((s0 == '' || s0 == 'welcome') && (pending || docsReq) && !member) setS0('status');else if (s0 == '') setS0(member ? 'home' : 'welcome');
+  }, [member, pending, docsReq, reqs === null, s0]);
+  const cars = db.posts.filter(p => p.sir && !p.sold && numPrice(p.price) >= SIR_MIN);
   const homeCars = cars.filter(p => !sq || (p.brand + ' ' + p.model).includes(sq)).filter(p => sChip == 'all' || !!p.sellerVip);
   const SirBar = ({
     cur
@@ -3233,6 +3398,38 @@ function Sir({
     });
     toast(t.sirSent);
     setS0('status');
+  };
+  const resendDoc = async f => {
+    if (!sb || !db.profile || !latest) return;
+    setBusy(true);
+    try {
+      const up = await sb.storage.from('id-photos').upload(db.profile.id + '/sir_doc.jpg', f, {
+        contentType: f.type || 'image/jpeg',
+        upsert: true
+      });
+      if (up.error) {
+        setBusy(false);
+        toast(t.reqFail);
+        return;
+      }
+      const r = await sb.from('requests').update({
+        status: 'new'
+      }).eq('id', latest.id);
+      setBusy(false);
+      if (r.error) {
+        toast(t.reqFail);
+        return;
+      }
+      setReqs((reqs || []).map((x, i) => i == 0 ? {
+        ...x,
+        status: 'new'
+      } : x));
+      toast(t.sirResent2);
+      setS0('status');
+    } catch (e) {
+      setBusy(false);
+      toast(t.reqFail);
+    }
   };
   const sendInsp = async () => {
     if (!sb || !db.profile || !car || !car.user_id) {
@@ -3560,7 +3757,52 @@ function Sir({
     style: {
       padding: '8px 0'
     }
+  }, docsReq ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
+    ref: docRef,
+    type: "file",
+    accept: "image/*,.pdf",
+    style: {
+      display: 'none'
+    },
+    onChange: e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) resendDoc(f);
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-sir-card",
+    style: {
+      textAlign: 'center',
+      padding: '24px 14px'
+    }
   }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 64,
+      height: 64,
+      borderRadius: '50%',
+      border: '2px solid #C9A24F',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      margin: '0 auto 12px',
+      color: '#C9A24F',
+      fontSize: 26
+    }
+  }, "📄"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: '#C9A24F',
+      fontSize: 17
+    }
+  }, t.sirDocsReq), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: '#9A9484',
+      fontSize: 12.5,
+      marginTop: 8
+    }
+  }, t.sirDocsReqMsg), /*#__PURE__*/React.createElement("button", {
+    className: "vp-sir-btn vp-sir-btn-g",
+    disabled: busy,
+    onClick: () => docRef.current && docRef.current.click()
+  }, t.sirResend))) : /*#__PURE__*/React.createElement("div", {
     className: "vp-sir-card",
     style: {
       textAlign: 'center',
@@ -4079,7 +4321,7 @@ function ForYou({
     })();
   }, []);
   const [chip, setChip] = useState('all');
-  const all = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => chip == 'all' || (chip == 'below' ? market(p) == 'below' : chip == 'insp' ? p.inspected == 'velor' : p.transmission == 'auto'));
+  const all = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => chip == 'all' || (chip == 'below' ? market(p) == 'below' : chip == 'insp' ? p.inspected == 'velor' : p.transmission == 'auto'));
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement(TopBar, {
@@ -4087,6 +4329,26 @@ function ForYou({
     go: go,
     toast: toast
   }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      margin: '2px 16px 10px',
+      cursor: 'pointer'
+    },
+    onClick: () => go('search')
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)'
+    }
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.search,
+    w: 18
+  })), /*#__PURE__*/React.createElement("input", {
+    placeholder: t.searchPh,
+    readOnly: true,
+    style: {
+      cursor: 'pointer'
+    }
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 8,
@@ -4148,7 +4410,7 @@ function Search({
     fontSize: 14,
     color: 'var(--white)'
   };
-  const res = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !q || (p.brand + ' ' + p.model).includes(q)).filter(p => !fBrand || (p.brand + ' ' + p.model).includes(fBrand)).filter(p => !fGov || p.gov == fGov).filter(p => !fYear || p.year >= (parseInt(fYear) || 0)).filter(p => !fMax || numPrice(p.price) <= numPrice(fMax)).filter(p => !fMin || numPrice(p.price) >= numPrice(fMin)).filter(p => !fType || (fType == 'person' ? p.kind == 'person' : fType == 'dealer' ? p.kind == 'dealer' : !!p.sellerVip));
+  const res = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => !q || (p.brand + ' ' + p.model).includes(q)).filter(p => !fBrand || (p.brand + ' ' + p.model).includes(fBrand)).filter(p => !fGov || p.gov == fGov).filter(p => !fYear || p.year >= (parseInt(fYear) || 0)).filter(p => !fMax || numPrice(p.price) <= numPrice(fMax)).filter(p => !fMin || numPrice(p.price) >= numPrice(fMin)).filter(p => !fType || (fType == 'person' ? p.kind == 'person' : fType == 'dealer' ? p.kind == 'dealer' : !!p.sellerVip));
   const hasF = !!(fBrand || fGov || fYear || fMax || fMin || fType);
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
@@ -4310,7 +4572,7 @@ function CarDetails({
       } catch (e) {}
     })();
   }, [p.id]);
-  const peers = db.posts.filter(x => x.brand == p.brand && x.id != p.id);
+  const peers = db.posts.filter(x => x.brand == p.brand && x.id != p.id && !x.sold);
   const avg = peers.length ? Math.round(peers.reduce((a, x) => a + numPrice(x.price), 0) / peers.length) : 0;
   const real = !!(sb && p.user_id && db.profile);
   const mine = !!(db.profile && p.user_id == db.profile.id);
@@ -4380,39 +4642,7 @@ function CarDetails({
       flexDirection: 'column',
       gap: 10
     }
-  }, p.user_id && /*#__PURE__*/React.createElement("div", {
-    className: "vp-ctrl-row",
-    onClick: () => openSeller(p.user_id, p.seller)
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-ci"
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: ICONS.user,
-    w: 22
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("b", null, t.viewSeller), /*#__PURE__*/React.createElement("p", {
-    style: {
-      margin: '4px 0 0',
-      color: 'var(--gray)',
-      fontSize: 12
-    }
-  }, p.seller, " • ", p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: 'var(--gray)'
-    }
-  }, '‹')), real && !mine && /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-gold",
-    disabled: busy,
-    onClick: book
-  }, t.bookBtn), real && !mine && onInsp && /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-dark",
-    onClick: () => onInsp(p)
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: ICONS.wrench,
-    w: 18
-  }), " ", t.inspBtn), real && !mine && /*#__PURE__*/React.createElement("div", {
+  }, real && !mine && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
   }, t.bookingsSub), p.user_id && !real && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
@@ -4490,7 +4720,75 @@ function CarDetails({
     }, Math.round(lo / 1000), "k"), /*#__PURE__*/React.createElement("span", null, t.fairNote), /*#__PURE__*/React.createElement("span", {
       dir: "ltr"
     }, Math.round(hi / 1000), "k")));
-  })(), p.user_id && (peers.length > 0 && avg > 0 ? /*#__PURE__*/React.createElement("div", {
+  })(), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '4px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '9px 0',
+      borderBottom: '1px solid var(--line)',
+      fontSize: 13.5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, t.specOdo), /*#__PURE__*/React.createElement("b", null, p.km, " كم")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      padding: '9px 0',
+      fontSize: 13.5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, t.specInsp), /*#__PURE__*/React.createElement("b", null, insp ? insp.result == 'passed' ? t.inspPassed : t.inspNotes : p.inspected == 'velor' ? t.badgeVelor : p.inspected == 'zero' ? t.badgeZero : t.badgeNone))), p.user_id && /*#__PURE__*/React.createElement("div", {
+    className: "vp-ctrl-row",
+    onClick: () => openSeller(p.user_id, p.seller)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.user,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", null, t.viewSeller), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, p.seller, " • ", p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, '‹')), p.user_id && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    onClick: () => p.user_id ? openChat('user-' + p.user_id, p.seller, {
+      recipient: p.user_id,
+      post_id: p.id
+    }) : openChat('post-' + p.id, p.seller)
+  }, t.sirContactBtn), real && !mine && onInsp && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    onClick: () => onInsp(p)
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.wrench,
+    w: 18
+  }), " ", t.inspBtn), real && !mine && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    disabled: busy,
+    onClick: book
+  }, t.bookBtn), p.user_id && (peers.length > 0 && avg > 0 ? /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
   }, t.fairAvg, ": ", /*#__PURE__*/React.createElement("b", {
     dir: "ltr"
@@ -4671,13 +4969,15 @@ function Bookings({
   go,
   toast,
   t,
-  db
+  db,
+  onReport
 }) {
   const [rows, setRows] = useState(null);
   const [insp, setInsp] = useState(null);
   const [reportFor, setReportFor] = useState(null);
   const [reportTxt, setReportTxt] = useState('');
   const [reportRes, setReportRes] = useState('passed');
+  const [rptSecs, setRptSecs] = useState({});
   const load = async () => {
     if (!sb || !db.profile) return;
     const me = db.profile.id;
@@ -4766,14 +5066,17 @@ function Bookings({
     load();
   };
   const deliver = async r => {
-    if (!reportTxt.trim()) {
-      toast(t.needData);
-      return;
-    }
+    const secs = {};
+    RPT_SECS.forEach(x => secs[x] = rptSecs[x] || 'سليم');
+    const res2 = RPT_SECS.every(x => secs[x] == 'سليم') ? 'passed' : 'notes';
+    const rep = JSON.stringify({
+      secs,
+      notes: reportTxt.trim()
+    });
     const u = await sb.from('inspection_requests').update({
       status: 'done',
-      result: reportRes,
-      report: reportTxt.trim(),
+      result: res2,
+      report: rep,
       updated_at: new Date().toISOString()
     }).eq('id', r.id);
     if (u.error) {
@@ -4852,7 +5155,16 @@ function Bookings({
       fontSize: 12.5,
       color: r.result == 'passed' ? 'var(--green)' : '#b06f0e'
     }
-  }, r.result == 'passed' ? t.inspPassed : t.inspNotes, " — ", r.report), r.status == 'pending' && /*#__PURE__*/React.createElement("div", {
+  }, r.result == 'passed' ? t.inspPassed : t.inspNotes), r.status == 'done' && r.report && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto',
+      marginTop: 4
+    },
+    onClick: () => onReport && onReport(r)
+  }, t.viewReport), r.status == 'pending' && /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 8,
@@ -4879,27 +5191,51 @@ function Bookings({
       marginTop: 8
     }
   }, reportFor == r.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "vp-field"
-  }, /*#__PURE__*/React.createElement("select", {
-    value: reportRes,
-    onChange: e => setReportRes(e.target.value),
+    className: "vp-section",
+    style: {
+      padding: '4px 2px'
+    }
+  }, t.reportFormTitle), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'var(--card2)',
+      borderRadius: 12,
+      padding: '6px 12px',
+      marginBottom: 8
+    }
+  }, RPT_SECS.map(sec => /*#__PURE__*/React.createElement("div", {
+    key: sec,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '6px 0',
+      borderBottom: '1px solid var(--line)'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
     style: {
       flex: 1,
-      border: 'none',
+      fontSize: 13.5
+    }
+  }, sec), /*#__PURE__*/React.createElement("select", {
+    value: rptSecs[sec] || 'سليم',
+    onChange: e => setRptSecs({
+      ...rptSecs,
+      [sec]: e.target.value
+    }),
+    style: {
       background: 'transparent',
+      border: 'none',
       fontFamily: 'inherit',
-      fontSize: 14,
-      color: 'var(--white)',
+      fontSize: 13,
+      color: (rptSecs[sec] || 'سليم') == 'سليم' ? 'var(--green)' : '#b06f0e',
       outline: 'none'
     }
-  }, /*#__PURE__*/React.createElement("option", {
-    value: "passed"
-  }, t.inspPassed), /*#__PURE__*/React.createElement("option", {
-    value: "notes"
-  }, t.inspNotes))), /*#__PURE__*/React.createElement("div", {
+  }, RPT_OPTS.map(o => /*#__PURE__*/React.createElement("option", {
+    key: o
+  }, o)))))), /*#__PURE__*/React.createElement("div", {
     className: "vp-field"
   }, /*#__PURE__*/React.createElement("input", {
-    placeholder: t.inspReportPh,
+    placeholder: t.reportNotesPh,
     value: reportTxt,
     onChange: e => setReportTxt(e.target.value)
   })), /*#__PURE__*/React.createElement("button", {
@@ -4921,6 +5257,7 @@ function Bookings({
       setReportFor(r.id);
       setReportTxt('');
       setReportRes('passed');
+      setRptSecs({});
     }
   }, t.inspDeliver)));
   const [btab, setBtab] = useState('now');
@@ -4997,6 +5334,7 @@ function Showrooms({
   guard
 }) {
   const [q, setQ] = useState('');
+  const [f, setF] = useState('all');
   const [liveRooms, setLiveRooms] = useState([]);
   useEffect(() => {
     (async () => {
@@ -5015,6 +5353,7 @@ function Showrooms({
         gov: r.gov || '',
         vip: !!r.vip,
         sir: !!r.sir,
+        phone: r.phone || '',
         cars: []
       })));
     })();
@@ -5079,22 +5418,28 @@ function Showrooms({
     value: q,
     onChange: e => setQ(e.target.value)
   })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      padding: '2px 16px 10px',
+      overflowX: 'auto'
+    }
+  }, [['all', t.chipAll], ['normal', t.chipNormal], ['vip', 'VIP']].map(([id, l]) => /*#__PURE__*/React.createElement("span", {
+    key: id,
+    className: "vp-chip" + (f == id ? ' vp-on' : ''),
+    onClick: () => setF(id)
+  }, l))), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
+  }, rooms.filter(r => f == 'all' || (f == 'vip' ? r.vip : !r.vip)).map(r => /*#__PURE__*/React.createElement(Row, {
+    key: r.name,
+    r: r
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '12px 16px 0'
+    }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-section"
-  }, t.vipRooms, " ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 11.5,
-      color: 'var(--purple)',
-      fontWeight: 700
-    }
-  }, "●")), /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.vipLock), /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: '0 16px 10px'
-    }
-  }, /*#__PURE__*/React.createElement("button", {
+  }, t.vipLock), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
       padding: 12,
@@ -5120,24 +5465,7 @@ function Showrooms({
       });
       toast(t.vipSent);
     }
-  }, db.vip ? '✓ ' + t.vipSent : t.vipReq)), rooms.filter(r => r.vip).map(r => /*#__PURE__*/React.createElement(Row, {
-    key: r.name,
-    r: r
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "vp-section",
-    style: {
-      marginTop: 8
-    }
-  }, t.normalRooms, " ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 11.5,
-      color: 'var(--gray)',
-      fontWeight: 400
-    }
-  }, t.mostVisited)), rooms.filter(r => !r.vip).map(r => /*#__PURE__*/React.createElement(Row, {
-    key: r.name,
-    r: r
-  })), /*#__PURE__*/React.createElement("div", {
+  }, db.vip ? '✓ ' + t.vipSent : t.vipReq)), /*#__PURE__*/React.createElement("div", {
     style: {
       height: 8
     }
@@ -5158,7 +5486,9 @@ function Showroom({
   openPost
 }) {
   const [slide, setSlide] = useState(0);
-  const cars = room.id ? db.posts.filter(p => p.showroom_id == room.id) : room.cars;
+  const [tab, setTab] = useState('avail');
+  const allCars = room.id ? db.posts.filter(p => p.showroom_id == room.id) : room.cars;
+  const cars = allCars.filter(p => tab == 'avail' ? !p.sold : !!p.sold);
   const c = cars[Math.min(slide, cars.length - 1)];
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
@@ -5177,10 +5507,27 @@ function Showroom({
     }
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, cars.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 150,
+      overflow: 'hidden',
+      background: '#26262B'
+    }
+  }, cars[0].photos ? /*#__PURE__*/React.createElement("img", {
+    src: cars[0].photos[0],
+    style: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover'
+    }
+  }) : /*#__PURE__*/React.createElement(Art, {
+    color: cars[0].colors[0],
+    i: 7
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: 'center',
-      padding: '8px 0 4px'
+      padding: '8px 0 4px',
+      marginTop: cars.length > 0 ? -48 : 0
     }
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-sr-photo" + (room.sir ? ' vp-sir' : room.vip ? ' vp-vip' : ''),
@@ -5188,7 +5535,8 @@ function Showroom({
       width: 96,
       height: 96,
       fontSize: 36,
-      margin: '0 auto'
+      margin: '0 auto',
+      border: '3px solid #F5F3EE'
     }
   }, room.letter), /*#__PURE__*/React.createElement("h2", {
     style: {
@@ -5223,7 +5571,14 @@ function Showroom({
   }, /*#__PURE__*/React.createElement(Svg, {
     html: ICONS.chat,
     w: 20
-  }), t.msg), /*#__PURE__*/React.createElement("span", {
+  }), t.msg), room.phone && /*#__PURE__*/React.createElement("span", {
+    onClick: () => {
+      window.location.href = 'tel:' + room.phone;
+    }
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.headset,
+    w: 20
+  }), t.call), /*#__PURE__*/React.createElement("span", {
     onClick: () => {}
   }, /*#__PURE__*/React.createElement(Svg, {
     html: ICONS.pin,
@@ -5237,15 +5592,32 @@ function Showroom({
     onClick: () => go('live')
   }, /*#__PURE__*/React.createElement("span", {
     className: "vp-dot"
-  }), t.live)), cars.length == 0 ? /*#__PURE__*/React.createElement("p", {
+  }), t.live)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      padding: '0 16px 10px'
+    }
+  }, [['avail', t.available], ['sold', t.tabSold]].map(([id, l]) => /*#__PURE__*/React.createElement("span", {
+    key: id,
+    className: "vp-chip" + (tab == id ? ' vp-on' : ''),
+    style: {
+      flex: 1,
+      textAlign: 'center'
+    },
+    onClick: () => {
+      setTab(id);
+      setSlide(0);
+    }
+  }, l))), cars.length == 0 ? /*#__PURE__*/React.createElement("p", {
     style: {
       textAlign: 'center',
       color: 'var(--gray)',
       padding: 40
     }
-  }, t.noPosts) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, tab == 'sold' ? t.noSold : t.noPosts) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "vp-section"
-  }, t.available, " ", /*#__PURE__*/React.createElement("span", {
+  }, tab == 'avail' ? t.available : t.tabSold, " ", /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 12,
       color: 'var(--gray)',
@@ -5556,7 +5928,7 @@ function Live({
 }
 
 /* ---------- add post wizard (functional) ---------- */
-const SHOTS = ['جانبية من أمام الفانوس (أولى)', 'أمامية', 'خلفية', 'الجانبان', 'الكراسي الأمامية', 'الكراسي الخلفية', 'الماتور', 'الشنطة مفتوحة'];
+const SHOTS = ['أمامية مراية', 'الأمام', 'الخلف', 'الداخل', 'الجانب', 'إضافية'];
 function readPhoto(file) {
   return new Promise(res => {
     const img = new Image();
@@ -5582,6 +5954,7 @@ function AddRoom({
   const [name, setName] = useState('');
   const [gov, setGov] = useState('');
   const [phone, setPhone] = useState('');
+  const [tel, setTel] = useState('');
   const [rooms, setRooms] = useState([]);
   const [busy, setBusy] = useState(false);
   const load = async () => {
@@ -5617,7 +5990,13 @@ function AddRoom({
       toast(t.ownerNotFound);
       return;
     }
-    const r = await sb.from('showrooms').insert({
+    let r = await sb.from('showrooms').insert({
+      name: name.trim(),
+      gov: gov.trim(),
+      owner_id: owner.id,
+      phone: tel.trim() || null
+    });
+    if (r.error) r = await sb.from('showrooms').insert({
       name: name.trim(),
       gov: gov.trim(),
       owner_id: owner.id
@@ -5632,6 +6011,7 @@ function AddRoom({
     setName('');
     setGov('');
     setPhone('');
+    setTel('');
     load();
   };
   const del = async id => {
@@ -5700,6 +6080,13 @@ function AddRoom({
     inputMode: "tel",
     value: phone,
     onChange: e => setPhone(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.roomPhonePh,
+    inputMode: "tel",
+    value: tel,
+    onChange: e => setTel(e.target.value)
   })), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-gold",
     disabled: busy,
@@ -5768,7 +6155,7 @@ function AddPost({
   guard
 }) {
   const [wz, setWz] = useState(0);
-  const [photos, setPhotos] = useState(Array(8).fill(null));
+  const [photos, setPhotos] = useState(Array(6).fill(null));
   const [make, setMake] = useState(CAR_MAKES[0]);
   const [model, setModel] = useState(CAR_DATA[CAR_MAKES[0]][0]);
   const [customMake, setCustomMake] = useState('');
@@ -5937,7 +6324,7 @@ function AddPost({
       color: 'var(--gray)',
       fontWeight: 400
     }
-  }, photoCount, "/8 — ", t.tapPhoto)), /*#__PURE__*/React.createElement("div", {
+  }, photoCount, "/6 — ", t.tapPhoto)), /*#__PURE__*/React.createElement("div", {
     className: "vp-photo-grid"
   }, SHOTS.map((x, i) => /*#__PURE__*/React.createElement("div", {
     key: x,
@@ -7071,18 +7458,541 @@ function AdminPanel({
     }
   }, r.vip ? t.revokeVip : t.grantVip)))));
 }
+function ReportPage({
+  go,
+  t,
+  r
+}) {
+  let secs = null,
+    notes = '';
+  try {
+    const j = JSON.parse(r.report || '');
+    if (j && j.secs) secs = j.secs;
+    notes = j && j.notes || '';
+  } catch (e) {
+    notes = r.report || '';
+  }
+  const passed = r.result == 'passed';
+  const yr = new Date(r.updated_at || r.created_at || Date.now()).getFullYear();
+  const no = 'FR-' + yr + '-' + String(r.id).replace(/[^0-9A-Za-z]/g, '').slice(-5).toUpperCase();
+  const stClr = x => x == 'سليم' ? 'var(--green)' : '#b06f0e';
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const print = () => {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const rows = secs ? RPT_SECS.map(sec => '<tr><td style="padding:8px;border:1px solid #ccc">' + esc(sec) + '</td><td style="padding:8px;border:1px solid #ccc">' + esc(secs[sec] || 'سليم') + '</td></tr>').join('') : '';
+    w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + esc(t.reportTitle) + ' ' + esc(no) + '</title></head><body style="font-family:sans-serif;padding:24px">' + '<h2>VELOR — ' + esc(t.reportTitle) + '</h2>' + '<p><b>' + esc(r.post_title || '') + '</b> — ' + esc(r.center_name || '') + '</p>' + '<p>' + esc(t.reportNo) + ': ' + esc(no) + ' · ' + esc(t.reportOverall) + ': ' + (passed ? esc(t.reportGood) : esc(t.reportNotesT)) + '</p>' + (secs ? '<table style="border-collapse:collapse;width:100%;margin:12px 0">' + rows + '</table>' : '') + (notes ? '<p>' + esc(notes) + '</p>' : '') + '<p style="color:#555">' + esc(t.reportWarranty) + '</p>' + '</body></html>');
+    w.document.close();
+    w.focus();
+    w.print();
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('bookings')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.reportTitle), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: 'rgba(30,158,90,.15)',
+      color: 'var(--green)',
+      borderRadius: 8,
+      padding: '3px 10px',
+      fontSize: 11.5,
+      fontWeight: 800
+    }
+  }, "VELOR VERIFIED"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15
+    }
+  }, t.reportOverall, ": ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: passed ? 'var(--green)' : '#b06f0e'
+    }
+  }, passed ? t.reportGood : t.reportNotesT))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginTop: 4
+    },
+    dir: "ltr"
+  }, t.reportNo, ": ", no), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 2
+    }
+  }, r.post_title, " — ", r.center_name)), secs && RPT_SECS.map(sec => /*#__PURE__*/React.createElement("div", {
+    key: sec,
+    style: {
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: '11px 4px',
+      borderBottom: '1px solid var(--line)'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, sec), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: stClr(secs[sec] || 'سليم'),
+      fontSize: 12.5,
+      fontWeight: 700
+    }
+  }, secs[sec] || 'سليم'))), !secs && notes && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13.5,
+      color: 'var(--white)',
+      lineHeight: 1.9,
+      padding: '6px 2px'
+    }
+  }, notes), secs && notes && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      color: 'var(--gray)',
+      lineHeight: 1.9,
+      padding: '8px 2px'
+    }
+  }, notes), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      marginTop: 12
+    }
+  }, t.reportWarranty), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      marginTop: 10
+    },
+    onClick: print
+  }, "⬇ ", t.reportPdf)));
+}
+function History({
+  go,
+  t,
+  db
+}) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    (async () => {
+      if (!sb || !db.profile) {
+        setRows([]);
+        return;
+      }
+      const me = db.profile.id;
+      const out = [];
+      const a = await sb.from('bookings').select('*').eq('buyer_id', me);
+      const b = await sb.from('bookings').select('*').eq('seller_id', me);
+      [...(a.data || []), ...(b.data || [])].forEach(r => out.push({
+        id: 'b' + r.id,
+        title: r.post_title,
+        sub: r.buyer_id == me ? r.seller_name : r.buyer_name,
+        st: r.status,
+        ts: r.created_at
+      }));
+      try {
+        const ia = await sb.from('inspection_requests').select('*').eq('buyer_id', me);
+        const ib = await sb.from('inspection_requests').select('*').eq('seller_id', me);
+        [...(ia.data || []), ...(ib.data || [])].forEach(r => out.push({
+          id: 'i' + r.id,
+          title: r.post_title,
+          sub: r.center_name,
+          st: r.status,
+          ts: r.created_at,
+          insp: true
+        }));
+      } catch (e) {}
+      out.sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
+      setRows(out);
+    })();
+  }, []);
+  const lbl = x => ({
+    pending: t.bkPending,
+    confirmed: t.bkConfirmed,
+    canceled: t.bkCanceled,
+    accepted: t.inspAccepted,
+    done: t.inspDoneSt
+  })[x] || x;
+  const clr = x => x == 'confirmed' || x == 'done' || x == 'accepted' ? 'var(--green)' : x == 'canceled' ? '#e74c3c' : '#b06f0e';
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.cHistory), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.cHistorySub), rows === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), rows && rows.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.histEmpty), rows && rows.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, r.title), " ", r.insp && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      color: 'var(--gold)'
+    }
+  }, "🛠"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      color: 'var(--gray)',
+      fontSize: 12.5
+    }
+  }, r.sub), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0 0',
+      fontSize: 12,
+      color: clr(r.st)
+    }
+  }, lbl(r.st))))));
+}
+function CenterDash({
+  go,
+  toast,
+  t,
+  db,
+  onReport
+}) {
+  const [rows, setRows] = useState(null);
+  const [centerName, setCenterName] = useState('');
+  const [reportFor, setReportFor] = useState(null);
+  const [reportTxt, setReportTxt] = useState('');
+  const [reportRes, setReportRes] = useState('passed');
+  const [rptSecs, setRptSecs] = useState({});
+  const load = async () => {
+    if (!sb || !db.profile) {
+      setRows([]);
+      return;
+    }
+    const cs = await sb.from('inspection_centers').select('*').eq('owner_id', db.profile.id);
+    const cids = (cs.data || []).map(c => c.id);
+    if (cs.data && cs.data[0]) setCenterName(cs.data[0].name);
+    if (!cids.length) {
+      setRows([]);
+      return;
+    }
+    try {
+      const {
+        data
+      } = await sb.from('inspection_requests').select('*').in('center_id', cids).order('created_at', {
+        ascending: false
+      });
+      setRows(data || []);
+    } catch (e) {
+      setRows([]);
+    }
+  };
+  useEffect(() => {
+    load();
+  }, []);
+  const set2 = async (r, st, msg) => {
+    const q = await sb.from('inspection_requests').update({
+      status: st
+    }).eq('id', r.id);
+    if (q.error) {
+      toast(t.reqFail);
+      return;
+    }
+    if (r.buyer_id) notify(r.buyer_id, t.nbInspUpd, r.post_title + ' — ' + msg, 'inspection');
+    toast(msg);
+    load();
+  };
+  const deliver = async r => {
+    const secs = {};
+    RPT_SECS.forEach(x => secs[x] = rptSecs[x] || 'سليم');
+    const res2 = RPT_SECS.every(x => secs[x] == 'سليم') ? 'passed' : 'notes';
+    const rep = JSON.stringify({
+      secs,
+      notes: reportTxt.trim()
+    });
+    const q = await sb.from('inspection_requests').update({
+      status: 'done',
+      report: rep,
+      result: res2
+    }).eq('id', r.id);
+    if (q.error) {
+      toast(t.reqFail);
+      return;
+    }
+    if (r.buyer_id) notify(r.buyer_id, t.nbReport, r.post_title, 'inspection');
+    setReportFor(null);
+    toast(t.inspReported);
+    load();
+  };
+  const cnt = st => (rows || []).filter(r => r.status == st).length;
+  const lbl = x => ({
+    pending: t.inspPending,
+    accepted: t.inspAccepted,
+    done: t.inspDoneSt,
+    canceled: t.inspCanceled
+  })[x] || x;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17,
+      flex: 1
+    }
+  }, t.icDash), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 14
+    }
+  }, centerName && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, centerName), rows && rows.length == 0 && !centerName && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.icNoCenter), rows && (rows.length > 0 || centerName) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 10,
+      marginBottom: 14
+    }
+  }, [[t.icNew, cnt('pending')], [t.icDoing, cnt('accepted')], [t.icDone, cnt('done')], [t.icBal, t.feesDev]].map(([l, v]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginBottom: 4
+    }
+  }, l), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 20,
+      color: 'var(--gold)'
+    }
+  }, v)))), rows.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    style: {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("b", null, r.post_title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0',
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, r.buyer_name, " • ", lbl(r.status)), r.appt && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0',
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, t.sirDate, ": ", r.appt), r.status == 'done' && r.report && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '4px 0',
+      fontSize: 12.5,
+      color: r.result == 'passed' ? 'var(--green)' : '#b06f0e'
+    }
+  }, r.result == 'passed' ? t.inspPassed : t.inspNotes), r.status == 'done' && r.report && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto',
+      marginTop: 4
+    },
+    onClick: () => onReport && onReport(r)
+  }, t.viewReport), r.status == 'pending' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => set2(r, 'accepted', t.inspAcceptedMsg)
+  }, t.inspAccept), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => set2(r, 'canceled', t.inspCanceledMsg)
+  }, t.reject)), r.status == 'accepted' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, reportFor == r.id ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '4px 2px'
+    }
+  }, t.reportFormTitle), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: 'var(--card2)',
+      borderRadius: 12,
+      padding: '6px 12px',
+      marginBottom: 8
+    }
+  }, RPT_SECS.map(sec => /*#__PURE__*/React.createElement("div", {
+    key: sec,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '6px 0',
+      borderBottom: '1px solid var(--line)'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      fontSize: 13.5
+    }
+  }, sec), /*#__PURE__*/React.createElement("select", {
+    value: rptSecs[sec] || 'سليم',
+    onChange: e => setRptSecs({
+      ...rptSecs,
+      [sec]: e.target.value
+    }),
+    style: {
+      background: 'transparent',
+      border: 'none',
+      fontFamily: 'inherit',
+      fontSize: 13,
+      color: (rptSecs[sec] || 'سليم') == 'سليم' ? 'var(--green)' : '#b06f0e',
+      outline: 'none'
+    }
+  }, RPT_OPTS.map(o => /*#__PURE__*/React.createElement("option", {
+    key: o
+  }, o)))))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.reportNotesPh,
+    value: reportTxt,
+    onChange: e => setReportTxt(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      padding: '9px 16px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => deliver(r)
+  }, t.inspDeliver)) : /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      padding: '8px 14px',
+      fontSize: 13,
+      width: 'auto'
+    },
+    onClick: () => {
+      setReportFor(r.id);
+      setReportTxt('');
+      setReportRes('passed');
+      setRptSecs({});
+    }
+  }, t.inspDeliver))))), rows === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading)));
+}
 function AdminDash({
   go,
   toast,
   t,
   db
 }) {
-  const [tabx, setTabx] = useState('accounts');
+  const [sec, setSec] = useState('');
   const [stats, setStats] = useState(null);
   const [all, setAll] = useState(null);
   const [logs, setLogs] = useState(null);
   const [sirRooms, setSirRooms] = useState(null);
   const [sirReqs, setSirReqs] = useState(null);
+  const [reqs, setReqs] = useState(null);
+  const [insps, setInsps] = useState(null);
+  const [centers2, setCenters2] = useState(null);
+  const [postsL, setPostsL] = useState(null);
+  const [bksL, setBksL] = useState(null);
+  const [pendN, setPendN] = useState(0);
+  const [week, setWeek] = useState([]);
   const [srName, setSrName] = useState('');
   const [srGov, setSrGov] = useState('');
   const [srPhone, setSrPhone] = useState('');
@@ -7090,7 +8000,7 @@ function AdminDash({
   useEffect(() => {
     (async () => {
       if (!sb || !isStaff(db.profile)) return;
-      const P = await sb.from('profiles').select('id,status,created_at');
+      const P = await sb.from('profiles').select('id,status,created_at,sir');
       const Po = await sb.from('posts').select('id,price,created_at');
       const B = await sb.from('bookings').select('id,status,created_at');
       const inMonth = (d, y, m) => {
@@ -7114,6 +8024,13 @@ function AdminDash({
         confirmed: (B.data || []).filter(r => r.status == 'confirmed').length,
         gmv
       });
+      setPendN((P.data || []).filter(r => r.status == 'pending').length);
+      const wk = [0, 0, 0, 0, 0, 0, 0];
+      (Po.data || []).forEach(r => {
+        const d = Math.floor((now.getTime() - new Date(r.created_at).getTime()) / 86400000);
+        if (d >= 0 && d < 7) wk[6 - d]++;
+      });
+      setWeek(wk);
       const {
         data: ad
       } = await sb.from('profiles').select('*').neq('status', 'pending').order('created_at', {
@@ -7143,15 +8060,63 @@ function AdminDash({
       try {
         const {
           data: rq
-        } = await sb.from('requests').select('*').eq('kind', 'sir').eq('status', 'new').order('created_at', {
+        } = await sb.from('requests').select('*').eq('kind', 'sir').in('status', ['new', 'docs']).order('created_at', {
           ascending: false
         });
         setSirReqs(rq || []);
       } catch (e) {
         setSirReqs([]);
       }
+      try {
+        const {
+          data: rq2
+        } = await sb.from('requests').select('*').neq('kind', 'sir').eq('status', 'new').order('created_at', {
+          ascending: false
+        }).limit(50);
+        setReqs(rq2 || []);
+      } catch (e) {
+        setReqs([]);
+      }
+      try {
+        const {
+          data: ir
+        } = await sb.from('inspection_requests').select('*').order('created_at', {
+          ascending: false
+        }).limit(100);
+        setInsps(ir || []);
+      } catch (e) {
+        setInsps([]);
+      }
+      try {
+        const {
+          data: ic
+        } = await sb.from('inspection_centers').select('*').order('gov');
+        setCenters2(ic || []);
+      } catch (e) {
+        setCenters2([]);
+      }
+      try {
+        const {
+          data: pl
+        } = await sb.from('posts').select('id,brand,model,year,price,seller_name,created_at').order('created_at', {
+          ascending: false
+        }).limit(100);
+        setPostsL(pl || []);
+      } catch (e) {
+        setPostsL([]);
+      }
+      try {
+        const {
+          data: bl
+        } = await sb.from('bookings').select('*').order('created_at', {
+          ascending: false
+        }).limit(100);
+        setBksL(bl || []);
+      } catch (e) {
+        setBksL([]);
+      }
     })();
-  }, [tabx]);
+  }, []);
   if (!isStaff(db.profile)) return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -7176,32 +8141,6 @@ function AdminDash({
   const money = n => n.toLocaleString('en-EG', {
     maximumFractionDigits: 0
   });
-  const statRow = (label, total, cur, last, unit) => /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      padding: '10px 4px',
-      borderBottom: '1px solid var(--line)'
-    }
-  }, /*#__PURE__*/React.createElement("b", {
-    style: {
-      fontSize: 14
-    }
-  }, label), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: 'var(--gray)',
-      fontSize: 12.5
-    }
-  }, t.admTotal, ": ", /*#__PURE__*/React.createElement("b", {
-    style: {
-      color: 'var(--gold)'
-    }
-  }, total), " • ", t.admThisMonth, ": ", /*#__PURE__*/React.createElement("b", {
-    style: {
-      color: 'var(--gold)'
-    }
-  }, cur), " • ", t.admLastMonth, ": ", last));
   const setStatus = async (id, st) => {
     const r = await sb.from('profiles').update({
       status: st
@@ -7235,7 +8174,7 @@ function AdminDash({
     setSirRooms(sw || []);
     const {
       data: rq
-    } = await sb.from('requests').select('*').eq('kind', 'sir').eq('status', 'new').order('created_at', {
+    } = await sb.from('requests').select('*').eq('kind', 'sir').in('status', ['new', 'docs']).order('created_at', {
       ascending: false
     });
     setSirReqs(rq || []);
@@ -7260,6 +8199,19 @@ function AdminDash({
     await sb.from('requests').update({
       status: ok ? 'done' : 'rejected'
     }).eq('id', q.id);
+    reloadSir();
+  };
+  const sirAskDoc = async q => {
+    const r = await sb.from('requests').update({
+      status: 'docs'
+    }).eq('id', q.id);
+    if (r.error) {
+      toast(t.reqFail);
+      return;
+    }
+    notify(q.user_id, t.sirDocsReq, 'SIR', 'sir');
+    audit(db.profile, 'sir_docs_requested', 'requests', q.id, q.requester || '');
+    toast(t.sirDocsAsked);
     reloadSir();
   };
   const sirMemberToggle = async r => {
@@ -7463,20 +8415,53 @@ function AdminDash({
     } : x));
     toast(role == 'admin' ? t.adminGranted : t.adminRevoked);
   };
-  const Tab2 = ({
-    id,
-    label
-  }) => /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn " + (tabx == id ? 'vp-btn-gold' : 'vp-btn-ghost'),
+  const markReq = async q => {
+    await sb.from('requests').update({
+      status: 'done'
+    }).eq('id', q.id);
+    audit(db.profile, 'resolve_request', 'requests', String(q.id), q.kind || '');
+    if (q.user_id) notify(q.user_id, t.nbComp, q.kind === 'complaint' ? (q.payload || '').split('\n')[0] : q.kind, 'request');
+    toast(t.markDone);
+    setReqs((reqs || []).filter(x => x.id != q.id));
+  };
+  const SECS = [['overview', t.admOverview, ICONS.ctrl, 'stats'], ['users', t.admUsersT, ICONS.user, 'users'], ['rooms', t.admRoomsT, ICONS.store, 'showrooms'], ['sir', t.admSirT, ICONS.shield, 'sir'], ['centers', t.admCentersT, ICONS.wrench, 'inspection'], ['listings', t.admListingsT, ICONS.mega, 'listings'], ['insps', t.admInspsT, ICONS.doc, 'inspection'], ['bks', t.admBksT, ICONS.cal, 'inspection'], ['deals', t.admDealsT, ICONS.bookmark, 'finance'], ['pays', t.admPaysT, ICONS.gear, 'finance'], ['comps', t.admCompsT, ICONS.headset, 'support'], ['prices', t.admPricesT, ICONS.search, 'stats']];
+  const SecCard = ({
+    l,
+    v
+  }) => /*#__PURE__*/React.createElement("div", {
     style: {
-      flex: 1,
-      padding: '9px 4px',
-      fontSize: 13,
-      width: 'auto'
-    },
-    onClick: () => setTabx(id)
-  }, label);
-  return /*#__PURE__*/React.createElement("div", {
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14,
+      padding: '12px 14px',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 11.5,
+      marginBottom: 4
+    }
+  }, l), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 19,
+      color: 'var(--gold)'
+    }
+  }, v));
+  const bkLbl = x => ({
+    pending: t.bkPending,
+    confirmed: t.bkConfirmed,
+    canceled: t.bkCanceled,
+    done: t.bkDone
+  })[x] || x;
+  const irLbl = x => ({
+    pending: t.inspPending,
+    accepted: t.inspAccepted,
+    done: t.inspDoneSt,
+    canceled: t.inspCanceled
+  })[x] || x;
+  /* ---------- menu ---------- */
+  if (!sec) return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-topbar"
@@ -7488,40 +8473,216 @@ function AdminDash({
       fontSize: 17,
       flex: 1
     }
-  }, t.adminDash), /*#__PURE__*/React.createElement("span", {
+  }, "VELOR ADMIN — ", t.adminDash), /*#__PURE__*/React.createElement("span", {
     style: {
       width: 42
     }
   })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
     style: {
-      display: 'flex',
-      gap: 8,
-      padding: '10px 14px 0'
+      paddingTop: 6
     }
-  }, canP(db.profile, 'users') && /*#__PURE__*/React.createElement(Tab2, {
-    id: "accounts",
-    label: t.admAccounts
-  }), canP(db.profile, 'stats') && /*#__PURE__*/React.createElement(Tab2, {
-    id: "stats",
-    label: t.admStats
-  }), canP(db.profile, 'finance') && /*#__PURE__*/React.createElement(Tab2, {
-    id: "revenue",
-    label: t.admRevenue
-  }), isOwner && /*#__PURE__*/React.createElement(Tab2, {
-    id: "log",
-    label: t.auditLog
-  }), canP(db.profile, 'sir') && /*#__PURE__*/React.createElement(Tab2, {
-    id: "sir",
-    label: t.adminSir
-  }), isOwner && /*#__PURE__*/React.createElement(Tab2, {
-    id: "staff",
-    label: t.staffTab
+  }, SECS.filter(x => canP(db.profile, x[3])).map(x => /*#__PURE__*/React.createElement("div", {
+    key: x[0],
+    className: "vp-ctrl-row",
+    onClick: () => setSec(x[0])
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: x[2],
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, x[1])), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, "‹"))), isOwner && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ctrl-row",
+    onClick: () => setSec('reps')
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.doc,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, t.admRepsT)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, "‹")), /*#__PURE__*/React.createElement("div", {
+    className: "vp-ctrl-row",
+    onClick: () => setSec('staff')
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.shield,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, t.staffTab)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, "‹")))));
+  /* ---------- section shell ---------- */
+  const secTitle = (SECS.find(x => x[0] == sec) || ['', '', '', ''])[1] || (sec == 'reps' ? t.admRepsT : t.staffTab);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => setSec('')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17,
+      flex: 1
+    }
+  }, secTitle), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll",
     style: {
       padding: '10px 0'
     }
-  }, tabx == 'accounts' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(AdminPanel, {
+  }, sec == 'overview' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, !stats && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), stats && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 10,
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(SecCard, {
+    l: t.ovNewUsers,
+    v: stats.usersM
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.ovPosts,
+    v: stats.postsM
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.ovInsp,
+    v: (insps || []).length
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.ovConf,
+    v: stats.confirmed
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.ovComp,
+    v: (reqs || []).filter(q => q.kind == 'complaint').length
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.ovSir,
+    v: (sirReqs || []).length
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '4px 2px'
+    }
+  }, t.ovWeek), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'flex-end',
+      gap: 6,
+      height: 90,
+      padding: '8px 4px',
+      background: 'var(--surface)',
+      border: '1px solid var(--line)',
+      borderRadius: 14
+    }
+  }, week.map((v, i) => {
+    const mx = Math.max(1, ...week);
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        height: '100%'
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 10,
+        color: 'var(--gray)'
+      }
+    }, v || ''), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: '100%',
+        background: 'var(--gold)',
+        borderRadius: 4,
+        height: Math.max(4, Math.round(v / mx * 70)) + 'px'
+      }
+    }));
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '14px 2px 6px'
+    }
+  }, t.ovAlerts), pendN == 0 && (reqs || []).length == 0 && (sirReqs || []).length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.ovNoAlerts), pendN > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-post",
+    style: {
+      padding: '10px 14px'
+    },
+    onClick: () => setSec('users')
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 13.5,
+      color: '#b06f0e'
+    }
+  }, "⚠ ", t.ovPend, ": ", pendN)), (reqs || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-post",
+    style: {
+      padding: '10px 14px'
+    },
+    onClick: () => setSec('comps')
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 13.5,
+      color: '#b06f0e'
+    }
+  }, "⚠ ", t.admCompsT, ": ", (reqs || []).length)), (sirReqs || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-post",
+    style: {
+      padding: '10px 14px'
+    },
+    onClick: () => setSec('sir')
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 13.5,
+      color: 'var(--purple)'
+    }
+  }, "⚠ ", t.ovSir, ": ", (sirReqs || []).length)))), sec == 'users' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(AdminPanel, {
     t: t,
     toast: toast,
     profile: db.profile
@@ -7530,7 +8691,7 @@ function AdminDash({
     style: {
       padding: '4px 18px 6px'
     }
-  }, t.admAccounts, " — ", t.suspend, "/", t.reactivate), /*#__PURE__*/React.createElement("div", {
+  }, t.admUsersT, " — ", t.suspend, "/", t.reactivate), /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '0 16px 14px'
     }
@@ -7648,52 +8809,415 @@ function AdminDash({
     },
     disabled: rpBusy,
     onClick: () => rpDo(r.id)
-  }, rpBusy ? '…' : t.rpSave)))))), tabx == 'stats' && /*#__PURE__*/React.createElement("div", {
+  }, rpBusy ? '…' : t.rpSave)))))), sec == 'rooms' && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
-  }, !stats && /*#__PURE__*/React.createElement("div", {
-    className: "vp-note"
-  }, t.loading), stats && /*#__PURE__*/React.createElement("div", null, statRow(t.admUsers, stats.users, stats.usersM, stats.usersL, ''), statRow(t.admPosts, stats.posts, stats.postsM, stats.postsL, ''), statRow(t.admBookings, stats.bookings, stats.bookingsM, stats.bookingsL, ''))), tabx == 'log' && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
     style: {
-      padding: '6px 16px'
-    }
-  }, logs === null && /*#__PURE__*/React.createElement("div", {
+      marginBottom: 12
+    },
+    onClick: () => go('addroom')
+  }, "+ ", t.cRooms), sirRooms === null && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.loading), logs && logs.length == 0 && /*#__PURE__*/React.createElement("div", {
+  }, t.loading), sirRooms && sirRooms.length == 0 && /*#__PURE__*/React.createElement("div", {
     className: "vp-note",
     style: {
       textAlign: 'center'
     }
-  }, t.noAudit), logs && logs.map(l => /*#__PURE__*/React.createElement("div", {
-    key: l.id,
-    className: "vp-post",
+  }, t.centersEmpty), sirRooms && sirRooms.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-ctrl-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.store,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
-      padding: '10px 14px'
+      flex: 1
     }
   }, /*#__PURE__*/React.createElement("b", {
     style: {
-      fontSize: 13.5
+      fontSize: 15
     }
-  }, l.action), " ", /*#__PURE__*/React.createElement("span", {
+  }, r.name), " ", r.sir && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 11,
+      fontWeight: 800
+    }
+  }, "Sir"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      marginTop: 3
+    }
+  }, r.gov || '—')), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      width: 'auto',
+      padding: '7px 12px',
+      fontSize: 12,
+      color: r.sir ? '#e74c3c' : 'var(--purple)'
+    },
+    onClick: () => sirRoomToggle(r)
+  }, r.sir ? t.revokeSir : t.grantSir))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '14px 2px 6px'
+    }
+  }, t.sirCreate), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.roomName,
+    value: srName,
+    onChange: e => setSrName(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: srGov,
+    onChange: e => setSrGov(e.target.value),
+    style: {
+      flex: 1,
+      border: 'none',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      fontSize: 15,
+      color: srGov ? 'var(--white)' : 'var(--gray)',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t.govPh), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }, g)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.ownerPhone,
+    inputMode: "tel",
+    value: srPhone,
+    onChange: e => setSrPhone(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: srBusy,
+    onClick: sirRoomCreate
+  }, t.sirCreate)), sec == 'sir' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr 1fr',
+      gap: 10,
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement(SecCard, {
+    l: t.sirStNew,
+    v: (sirReqs || []).length
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.sirStMembers,
+    v: (all || []).filter(r => r.sir).length
+  }), /*#__PURE__*/React.createElement(SecCard, {
+    l: t.sirStFees,
+    v: t.feesDev
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'rgba(138,77,219,.45)'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontWeight: 800
+    }
+  }, "VELOR Sir"), " — ", t.sirApplyNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '8px 2px'
+    }
+  }, t.sirApps), sirReqs === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), sirReqs && sirReqs.length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
-      fontSize: 12
+      textAlign: 'center',
+      fontSize: 13
     }
-  }, l.entity), /*#__PURE__*/React.createElement("p", {
+  }, t.sirNoApps), sirReqs && sirReqs.map(q => /*#__PURE__*/React.createElement("div", {
+    key: q.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, q.requester), q.payload && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12,
-      marginTop: 3
+      marginTop: 4
+    },
+    dir: "auto"
+  }, q.payload), q.status == 'docs' && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '6px 0 0',
+      fontSize: 12.5,
+      color: '#b06f0e'
     }
-  }, l.actor_name, l.meta ? ' • ' + l.meta : ''), /*#__PURE__*/React.createElement("p", {
+  }, "📄 ", t.sirDocsReq), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      marginTop: 8,
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      flex: 1,
+      padding: 9,
+      fontSize: 13
+    },
+    onClick: () => sirAct(q, true)
+  }, "✓ ", t.approve), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1,
+      padding: 9,
+      fontSize: 13
+    },
+    onClick: () => sirAct(q, false)
+  }, "✕ ", t.reject), q.status == 'new' && /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1,
+      padding: 9,
+      fontSize: 13
+    },
+    onClick: () => sirAskDoc(q)
+  }, "📄 ", t.sirAskDoc)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '14px 2px 6px'
+    }
+  }, t.sirMembers), all && all.filter(r => r.sir).length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
+      textAlign: 'center',
+      fontSize: 13
+    }
+  }, t.sirNoMembers), all && all.filter(r => r.sir).map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, r.title, " ", r.first_name, " ", r.last_name), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
       fontSize: 11,
+      fontWeight: 800
+    }
+  }, "Sir"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    },
+    dir: "ltr"
+  }, r.phone, r.email ? ' • ' + r.email : ''), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      marginTop: 8,
+      padding: 9,
+      fontSize: 13,
+      color: '#e74c3c'
+    },
+    onClick: () => sirMemberToggle(r)
+  }, t.revokeSir)))), sec == 'centers' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, centers2 === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), centers2 && centers2.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.centersEmpty), centers2 && centers2.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, c.name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    }
+  }, c.gov || '—', c.address ? ' • ' + c.address : ''), c.phone && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
       marginTop: 2
     },
     dir: "ltr"
-  }, new Date(l.created_at).toLocaleString('en-GB'))))), tabx == 'revenue' && /*#__PURE__*/React.createElement("div", {
+  }, c.phone)))), sec == 'listings' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.listingsNote), postsL === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), postsL && postsL.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noPosts), postsL && postsL.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, r.brand, " ", r.model, " ", r.year), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    }
+  }, r.seller_name || '—'), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gold)',
+      fontSize: 13,
+      marginTop: 2
+    },
+    dir: "ltr"
+  }, r.price, " ", t.egp)))), sec == 'insps' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, insps === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), insps && insps.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noReq), insps && insps.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, r.post_title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    }
+  }, r.center_name, " • ", r.buyer_name), r.appt && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginTop: 2
+    }
+  }, t.sirDate, ": ", r.appt), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      marginTop: 4,
+      color: r.status == 'done' ? 'var(--green)' : r.status == 'canceled' ? '#e74c3c' : '#b06f0e'
+    }
+  }, irLbl(r.status))))), sec == 'bks' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, bksL === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), bksL && bksL.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noBookings), bksL && bksL.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, r.post_title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    }
+  }, r.buyer_name, " ← ", r.seller_name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      marginTop: 4,
+      color: r.status == 'confirmed' ? 'var(--green)' : r.status == 'canceled' ? '#e74c3c' : '#b06f0e'
+    }
+  }, bkLbl(r.status))))), sec == 'deals' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.dealsNote), bksL === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), bksL && bksL.filter(r => r.status == 'confirmed' || r.status == 'done').length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noBookings), bksL && bksL.filter(r => r.status == 'confirmed' || r.status == 'done').map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, r.post_title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    }
+  }, r.buyer_name, " ← ", r.seller_name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      marginTop: 4,
+      color: 'var(--green)'
+    }
+  }, bkLbl(r.status))))), sec == 'pays' && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
@@ -7748,42 +9272,29 @@ function AdminDash({
     style: {
       color: 'var(--gold)'
     }
-  }, stats.confirmed)))), tabx == 'sir' && /*#__PURE__*/React.createElement("div", {
+  }, stats.confirmed)))), sec == 'comps' && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-note",
-    style: {
-      borderColor: 'rgba(138,77,219,.45)'
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: 'var(--purple)',
-      fontWeight: 800
-    }
-  }, "VELOR Sir"), " — ", t.sirApplyNote), /*#__PURE__*/React.createElement("div", {
-    className: "vp-section",
-    style: {
-      padding: '8px 2px'
-    }
-  }, t.sirApps), sirReqs === null && /*#__PURE__*/React.createElement("div", {
+  }, reqs === null && /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
-  }, t.loading), sirReqs && sirReqs.length == 0 && /*#__PURE__*/React.createElement("p", {
+  }, t.loading), reqs && reqs.length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       textAlign: 'center',
       fontSize: 13
     }
-  }, t.sirNoApps), sirReqs && sirReqs.map(q => /*#__PURE__*/React.createElement("div", {
+  }, t.noReq), reqs && reqs.map(q => /*#__PURE__*/React.createElement("div", {
     key: q.id,
     className: "vp-post",
     style: {
       padding: '12px 14px'
     }
-  }, /*#__PURE__*/React.createElement("b", {
+  }, /*#__PURE__*/React.createElement("b", null, q.kind === 'vip' ? t.reqVip : q.kind === 'sir' ? t.reqSir : q.kind === 'complaint' ? t.reqComplaint : t.reqReport), /*#__PURE__*/React.createElement("p", {
     style: {
-      fontSize: 14
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
     }
   }, q.requester), q.payload && /*#__PURE__*/React.createElement("p", {
     style: {
@@ -7792,182 +9303,60 @@ function AdminDash({
       marginTop: 4
     },
     dir: "auto"
-  }, q.payload), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      gap: 10,
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-gold",
-    style: {
-      flex: 1,
-      padding: 9,
-      fontSize: 13
-    },
-    onClick: () => sirAct(q, true)
-  }, "✓ ", t.approve), /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-dark",
-    style: {
-      flex: 1,
-      padding: 9,
-      fontSize: 13
-    },
-    onClick: () => sirAct(q, false)
-  }, "✕ ", t.reject)))), /*#__PURE__*/React.createElement("div", {
-    className: "vp-section",
-    style: {
-      padding: '14px 2px 6px'
-    }
-  }, t.sirMembers), all && all.filter(r => r.sir).length == 0 && /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: 'var(--gray)',
-      textAlign: 'center',
-      fontSize: 13
-    }
-  }, t.sirNoMembers), all && all.filter(r => r.sir).map(r => /*#__PURE__*/React.createElement("div", {
-    key: r.id,
-    className: "vp-post",
-    style: {
-      padding: '12px 14px'
-    }
-  }, /*#__PURE__*/React.createElement("b", null, r.title, " ", r.first_name, " ", r.last_name), " ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: 'var(--purple)',
-      fontSize: 11,
-      fontWeight: 800
-    }
-  }, "Sir"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: 'var(--gray)',
-      fontSize: 12.5,
-      marginTop: 4
-    },
-    dir: "ltr"
-  }, r.phone, r.email ? ' • ' + r.email : ''), /*#__PURE__*/React.createElement("button", {
+  }, q.payload), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
       marginTop: 8,
       padding: 9,
-      fontSize: 13,
-      color: '#e74c3c'
+      fontSize: 13
     },
-    onClick: () => sirMemberToggle(r)
-  }, t.revokeSir))), /*#__PURE__*/React.createElement("div", {
-    className: "vp-section",
+    onClick: () => markReq(q)
+  }, "✓ ", t.markDone)))), sec == 'prices' && /*#__PURE__*/React.createElement("div", {
     style: {
-      padding: '14px 2px 6px'
+      padding: '6px 16px'
     }
-  }, t.sirRooms), sirRooms && sirRooms.filter(r => r.sir).map(r => /*#__PURE__*/React.createElement("div", {
-    key: r.id,
-    className: "vp-ctrl-row"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-ci"
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: ICONS.store,
-    w: 22
-  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.pricesNote)), sec == 'reps' && isOwner && /*#__PURE__*/React.createElement("div", {
     style: {
-      flex: 1
+      padding: '6px 16px'
+    }
+  }, logs === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), logs && logs.length == 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.noAudit), logs && logs.map(l => /*#__PURE__*/React.createElement("div", {
+    key: l.id,
+    className: "vp-post",
+    style: {
+      padding: '10px 14px'
     }
   }, /*#__PURE__*/React.createElement("b", {
     style: {
-      fontSize: 15
+      fontSize: 13.5
     }
-  }, r.name), " ", /*#__PURE__*/React.createElement("span", {
+  }, l.action), " ", /*#__PURE__*/React.createElement("span", {
     style: {
-      color: 'var(--purple)',
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, l.entity), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginTop: 3
+    }
+  }, l.actor_name, l.meta ? ' • ' + l.meta : ''), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
       fontSize: 11,
-      fontWeight: 800
-    }
-  }, "Sir"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12,
-      color: 'var(--gray)',
-      marginTop: 3
-    }
-  }, r.gov || '—')), /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-dark",
-    style: {
-      width: 'auto',
-      padding: '7px 12px',
-      fontSize: 12,
-      color: '#e74c3c'
+      marginTop: 2
     },
-    onClick: () => sirRoomToggle(r)
-  }, t.revokeSir))), sirRooms && sirRooms.filter(r => !r.sir).length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, sirRooms.filter(r => !r.sir).map(r => /*#__PURE__*/React.createElement("div", {
-    key: r.id,
-    className: "vp-ctrl-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-ci"
-  }, /*#__PURE__*/React.createElement(Svg, {
-    html: ICONS.store,
-    w: 22
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("b", {
-    style: {
-      fontSize: 15
-    }
-  }, r.name), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 12,
-      color: 'var(--gray)',
-      marginTop: 3
-    }
-  }, r.gov || '—')), /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-dark",
-    style: {
-      width: 'auto',
-      padding: '7px 12px',
-      fontSize: 12,
-      color: 'var(--purple)'
-    },
-    onClick: () => sirRoomToggle(r)
-  }, t.grantSir)))), /*#__PURE__*/React.createElement("div", {
-    className: "vp-section",
-    style: {
-      padding: '14px 2px 6px'
-    }
-  }, t.sirCreate), /*#__PURE__*/React.createElement("div", {
-    className: "vp-field"
-  }, /*#__PURE__*/React.createElement("input", {
-    placeholder: t.roomName,
-    value: srName,
-    onChange: e => setSrName(e.target.value)
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "vp-field"
-  }, /*#__PURE__*/React.createElement("select", {
-    value: srGov,
-    onChange: e => setSrGov(e.target.value),
-    style: {
-      flex: 1,
-      border: 'none',
-      background: 'transparent',
-      fontFamily: 'inherit',
-      fontSize: 15,
-      color: srGov ? 'var(--white)' : 'var(--gray)',
-      outline: 'none'
-    }
-  }, /*#__PURE__*/React.createElement("option", {
-    value: ""
-  }, t.govPh), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
-    key: g,
-    value: g
-  }, g)))), /*#__PURE__*/React.createElement("div", {
-    className: "vp-field"
-  }, /*#__PURE__*/React.createElement("input", {
-    placeholder: t.ownerPhone,
-    inputMode: "tel",
-    value: srPhone,
-    onChange: e => setSrPhone(e.target.value)
-  })), /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-gold",
-    disabled: srBusy,
-    onClick: sirRoomCreate
-  }, t.sirCreate)), tabx == 'staff' && isOwner && /*#__PURE__*/React.createElement("div", {
+    dir: "ltr"
+  }, new Date(l.created_at).toLocaleString('en-GB'))))), sec == 'staff' && isOwner && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
@@ -8199,6 +9588,8 @@ function Control({
   guard
 }) {
   const [unread, setUnread] = useState(0);
+  const [bkCount, setBkCount] = useState(0);
+  const [hasCenter, setHasCenter] = useState(false);
   useEffect(() => {
     (async () => {
       if (!sb || !db.profile) return;
@@ -8207,6 +9598,18 @@ function Control({
           data
         } = await sb.from('notifications').select('id').eq('user_id', db.profile.id).eq('read', false);
         setUnread((data || []).length);
+      } catch (e) {}
+      try {
+        const me = db.profile.id;
+        const a = await sb.from('bookings').select('id,status').eq('buyer_id', me);
+        const b = await sb.from('bookings').select('id,status').eq('seller_id', me);
+        setBkCount([...(a.data || []), ...(b.data || [])].filter(r => r.status == 'pending' || r.status == 'confirmed').length);
+      } catch (e) {}
+      try {
+        const {
+          data: ic
+        } = await sb.from('inspection_centers').select('id').eq('owner_id', db.profile.id);
+        setHasCenter((ic || []).length > 0);
       } catch (e) {}
     })();
   }, []);
@@ -8243,6 +9646,12 @@ function Control({
       color: 'var(--gray)'
     }
   }, "‹"));
+  const p = db.profile;
+  const myPosts = db.posts.filter(x => x.mine).length;
+  const savedN = (db.saved || []).length;
+  const accType = !p ? '' : p.role == 'owner' || p.role == 'admin' ? t.acctStaff : p.sir ? t.acctSir2 : p.vip ? t.acctVip2 : t.acctPlain;
+  const fullName = p ? ((p.title ? p.title + ' ' : '') + p.first_name + ' ' + p.last_name).trim() : db.account ? (db.account.first + ' ' + db.account.last).trim() : '';
+  const initial = fullName.trim()[0] || 'م';
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement(TopBar, {
@@ -8254,23 +9663,70 @@ function Control({
     style: {
       paddingTop: 6
     }
-  }, db.account && /*#__PURE__*/React.createElement("div", {
-    className: "vp-note",
+  }, fullName && /*#__PURE__*/React.createElement("div", {
     style: {
-      marginBottom: 14
+      textAlign: 'center',
+      padding: '14px 0 10px'
     }
-  }, db.account.nick, " ", db.account.first, " ", db.account.last, " — ", /*#__PURE__*/React.createElement("b", {
-    dir: "ltr"
-  }, db.account.phone)), db.profile && isStaff(db.profile) && /*#__PURE__*/React.createElement(Row, {
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 76,
+      height: 76,
+      borderRadius: '50%',
+      background: 'linear-gradient(135deg,var(--gold2),var(--gold) 60%,#8a6d1a)',
+      margin: '0 auto 10px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 34,
+      fontWeight: 800,
+      color: '#171205'
+    }
+  }, initial), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 19
+    }
+  }, fullName), accType && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 13,
+      marginTop: 5
+    }
+  }, accType, " · ★ —")), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.mega,
+    title: t.cMyCars,
+    sub: myPosts + ' ' + t.unitPosts,
+    fn: () => go('myposts')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.bookmark,
+    title: t.cSavedRow,
+    sub: savedN + ' ' + t.unitCars,
+    fn: () => go('saved')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.cal,
+    title: t.bookings,
+    sub: bkCount + ' ' + t.unitNow,
+    fn: () => go('bookings')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.doc,
+    title: t.cDocsRow,
+    sub: t.cDocsRowSub,
+    fn: () => go('docs')
+  }), /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.shield,
-    title: t.adminDash,
-    sub: t.admAccounts + ' • ' + t.admStats + ' • ' + t.admRevenue,
-    fn: () => go('admin')
-  }), db.profile && canP(db.profile, 'showrooms') && /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.store,
-    title: t.cRooms,
-    sub: t.cRoomsSub,
-    fn: () => go('addroom')
+    title: t.cHistory,
+    sub: t.cHistorySub,
+    fn: () => go('history')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.lock,
+    title: t.cSecurity,
+    sub: t.cSecuritySub,
+    fn: () => go('changepass')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.globe,
+    title: t.cLang,
+    sub: lang == 'ar' ? 'العربية' : 'English',
+    fn: () => setLang(lang == 'ar' ? 'en' : 'ar')
   }), db.profile && /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.mega,
     title: t.notifs,
@@ -8281,54 +9737,35 @@ function Control({
     title: t.complaints,
     sub: t.complaintsSub,
     fn: () => go('complaints')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.bookmark,
-    title: t.savedCars,
-    sub: t.noSaved,
-    fn: () => go('saved')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.cal,
-    title: t.bookings,
-    sub: t.bookingsSub,
-    fn: () => go('bookings')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.user,
-    title: t.cProfile,
-    sub: t.cProfileSub,
-    fn: () => toast(t.comingSoon)
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.globe,
-    title: t.cLang,
-    sub: t.cLangSub,
-    fn: () => setLang(lang == 'ar' ? 'en' : 'ar')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.mega,
-    title: t.cPosts,
-    sub: t.cPostsSub,
-    fn: () => go('myposts')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.wrench,
-    title: t.cCenters,
-    sub: t.cCentersSub,
-    fn: () => go('centers')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.doc,
-    title: t.cDocs,
-    sub: t.cDocsSub,
-    fn: () => go('docs')
-  }), /*#__PURE__*/React.createElement(Row, {
-    ico: ICONS.gear,
-    title: t.chPass,
-    sub: t.cAccSub,
-    fn: () => go('changepass')
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "vp-note"
-  }, t.localNote), db.account && /*#__PURE__*/React.createElement("div", {
+  }), db.profile && (isStaff(db.profile) || canP(db.profile, 'showrooms') || hasCenter) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
     style: {
-      padding: '0 16px'
+      padding: '14px 18px 4px'
     }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "vp-btn vp-btn-ghost",
+  }, t.adminSec), isStaff(db.profile) && /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.ctrl,
+    title: t.adminDash,
+    sub: t.admOverview + ' • ' + t.admUsersT + ' • ' + t.admSirT,
+    fn: () => go('admin')
+  }), hasCenter && /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.wrench,
+    title: t.icDash,
+    sub: t.icNew + ' • ' + t.icDoing + ' • ' + t.icDone,
+    fn: () => go('centerdash')
+  }), canP(db.profile, 'showrooms') && /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.store,
+    title: t.cRooms,
+    sub: t.cRoomsSub,
+    fn: () => go('addroom')
+  })), db.account && /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      color: '#e74c3c',
+      cursor: 'pointer',
+      fontWeight: 700,
+      fontSize: 15,
+      margin: '22px 0 6px'
+    },
     onClick: async () => {
       if (sb) await sb.auth.signOut();
       setDb({
@@ -8339,7 +9776,9 @@ function Control({
       });
       go('login');
     }
-  }, t.logout))), /*#__PURE__*/React.createElement(TabBar, {
+  }, t.logout), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.localNote)), /*#__PURE__*/React.createElement(TabBar, {
     t: t,
     tab: "control",
     go: go,
@@ -8363,6 +9802,28 @@ function MyPosts({
     });
     toast(msg);
   };
+  const markSold = async id => {
+    if (sb && db.authed && id.charAt(0) != 'u') {
+      const r = await sb.from('posts').update({
+        sold: true
+      }).eq('id', id);
+      if (r.error) {
+        await sb.from('posts').delete().eq('id', id);
+        setDb({
+          posts: db.posts.filter(p => p.id != id)
+        });
+        toast(t.soldDone);
+        return;
+      }
+    }
+    setDb({
+      posts: db.posts.map(p => p.id == id ? {
+        ...p,
+        sold: true
+      } : p)
+    });
+    toast(t.soldDone);
+  };
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -8380,13 +9841,13 @@ function MyPosts({
     }
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
-  }, db.posts.filter(p => p.mine).length == 0 && /*#__PURE__*/React.createElement("p", {
+  }, db.posts.filter(p => p.mine && !p.sold).length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       textAlign: 'center',
       color: 'var(--gray)',
       padding: 40
     }
-  }, t.noPosts), db.posts.filter(p => p.mine).map(p => /*#__PURE__*/React.createElement("div", {
+  }, t.noPosts), db.posts.filter(p => p.mine && !p.sold).map(p => /*#__PURE__*/React.createElement("div", {
     key: p.id,
     className: "vp-post",
     style: {
@@ -8415,7 +9876,7 @@ function MyPosts({
       padding: 11,
       fontSize: 14
     },
-    onClick: () => mark(p.id, t.soldDone)
+    onClick: () => markSold(p.id)
   }, "✓ ", t.sold), onEdit && /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
@@ -9144,6 +10605,7 @@ function App() {
     });
     setScreen('seller');
   };
+  const [repReq, setRepReq] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
   const toast = (m, e) => setToastMsg({
     m,
@@ -9225,18 +10687,25 @@ function App() {
       fontSize: 40,
       color: '#C9A24F'
     }
-  }, "VELOR", /*#__PURE__*/React.createElement("small", {
+  }, "VELOR"), /*#__PURE__*/React.createElement("div", {
     style: {
-      color: '#8a8577'
+      width: 64,
+      height: 3,
+      background: '#C9A24F',
+      borderRadius: 2,
+      margin: '2px 0'
     }
-  }, "CAR")), /*#__PURE__*/React.createElement("p", {
+  }), /*#__PURE__*/React.createElement("p", {
     style: {
       color: '#9A9484',
       fontSize: 13.5,
       margin: 0
     }
   }, t.splashTag), /*#__PURE__*/React.createElement("div", {
-    className: "vp-spin"
+    className: "vp-spin",
+    style: {
+      marginTop: 22
+    }
   }))));
   if (booting) return /*#__PURE__*/React.createElement("div", {
     dir: lang == 'ar' ? 'rtl' : 'ltr',
@@ -9255,7 +10724,7 @@ function App() {
     style: {
       fontSize: 34
     }
-  }, "VELOR", /*#__PURE__*/React.createElement("small", null, "CAR")))));
+  }, "VELOR"))));
   return /*#__PURE__*/React.createElement("div", {
     dir: lang == 'ar' ? 'rtl' : 'ltr',
     className: "vp-outer"
@@ -9308,7 +10777,13 @@ function App() {
     setRoom: setRoom,
     id: selSeller.id,
     name: selSeller.name
-  }), screen == 'saved' && /*#__PURE__*/React.createElement(Saved, ctx), screen == 'bookings' && /*#__PURE__*/React.createElement(Bookings, ctx), screen == 'live' && /*#__PURE__*/React.createElement(Live, ctx), screen == 'add' && /*#__PURE__*/React.createElement(AddPost, {
+  }), screen == 'saved' && /*#__PURE__*/React.createElement(Saved, ctx), screen == 'bookings' && /*#__PURE__*/React.createElement(Bookings, {
+    ...ctx,
+    onReport: r => {
+      setRepReq(r);
+      setScreen('report');
+    }
+  }), screen == 'live' && /*#__PURE__*/React.createElement(Live, ctx), screen == 'add' && /*#__PURE__*/React.createElement(AddPost, {
     ...ctx,
     guard: guard
   }), screen == 'addroom' && /*#__PURE__*/React.createElement(AddRoom, ctx), screen == 'messages' && /*#__PURE__*/React.createElement(Messages, {
@@ -9341,7 +10816,17 @@ function App() {
     t: t,
     db: db,
     p: inspP
-  }), screen == 'notifs' && /*#__PURE__*/React.createElement(Notifs, ctx), screen == 'complaints' && /*#__PURE__*/React.createElement(Complaints, ctx), screen == 'docs' && /*#__PURE__*/React.createElement(Docs, ctx), screen == 'admin' && /*#__PURE__*/React.createElement(AdminDash, ctx), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), toastMsg && /*#__PURE__*/React.createElement("div", {
+  }), screen == 'notifs' && /*#__PURE__*/React.createElement(Notifs, ctx), screen == 'complaints' && /*#__PURE__*/React.createElement(Complaints, ctx), screen == 'docs' && /*#__PURE__*/React.createElement(Docs, ctx), screen == 'admin' && /*#__PURE__*/React.createElement(AdminDash, ctx), screen == 'history' && /*#__PURE__*/React.createElement(History, ctx), screen == 'centerdash' && /*#__PURE__*/React.createElement(CenterDash, {
+    ...ctx,
+    onReport: r => {
+      setRepReq(r);
+      setScreen('report');
+    }
+  }), screen == 'report' && repReq && /*#__PURE__*/React.createElement(ReportPage, {
+    go: go,
+    t: t,
+    r: repReq
+  }), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), toastMsg && /*#__PURE__*/React.createElement("div", {
     key: toastMsg.k,
     className: "vp-toast" + (toastMsg.e ? " vp-err" : "")
   }, toastMsg.m)));
