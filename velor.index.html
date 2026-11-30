@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VELOR Car</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#000}
+:root{
+  --black:#0c0c0e; --card:#1b1b1f; --card2:#232329;
+  --gold:#d4af37; --gold2:#f0d878;
+  --white:#f5f5f2; --gray:#9a9aa2; --green:#2fbf71; --red:#e5484d; --orange:#f59e0b; --purple:#9b5de5;
+}
+.vp-phone,.vp-phone *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.vp-outer{background:#000;padding:14px;display:flex;justify-content:center}
+.vp-phone{width:100%;max-width:430px;height:800px;background:var(--black);position:relative;overflow:hidden;box-shadow:0 0 80px rgba(212,175,55,.08);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;color:var(--white);border-radius:24px;border:1px solid #2a2a30}
+.vp-screen{position:absolute;inset:0;background:var(--black);display:flex;flex-direction:column;overflow:hidden;animation:vpFade .35s ease}
+@keyframes vpFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.vp-gold-text{background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#9c7c1e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vp-logo{font-weight:900;letter-spacing:.22em;font-size:26px}
+.vp-logo small{display:block;letter-spacing:.4em;font-size:9px;color:var(--gray);margin-top:2px}
+.vp-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:14px;border:none;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:transform .15s}
+.vp-btn:active{transform:scale(.97)}
+.vp-btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#a8862a);color:#171205}
+.vp-btn-ghost{background:transparent;border:1.5px solid #3a3a42;color:var(--white)}
+.vp-btn-dark{background:var(--card2);color:var(--white)}
+.vp-field{background:var(--card);border:1.5px solid #2b2b32;border-radius:14px;padding:15px 16px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.vp-field:focus-within{border-color:var(--gold)}
+.vp-field input,.vp-field select{flex:1;background:none;border:none;outline:none;color:var(--white);font-family:inherit;font-size:16px}
+.vp-field input::placeholder{color:#6d6d76}
+.vp-field select option{background:var(--card)}
+.vp-scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.vp-scroll::-webkit-scrollbar{display:none}
+.vp-topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.vp-icon-btn{width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid #2b2b32;color:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px}
+.vp-tabbar{display:flex;justify-content:space-around;align-items:flex-end;background:#131316;border-top:1px solid #26262c;padding:8px 4px 14px}
+.vp-tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--gray);cursor:pointer;padding:4px 6px}
+.vp-tab.vp-on{color:var(--gold)}
+.vp-tab svg{width:23px;height:23px}
+.vp-fab{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#a8862a);display:flex;align-items:center;justify-content:center;color:#171205;margin-top:-28px;box-shadow:0 8px 24px rgba(212,175,55,.4);border:4px solid var(--black);cursor:pointer}
+.vp-post{background:var(--card);border:1px solid #26262c;border-radius:18px;overflow:hidden;margin:0 14px 16px}
+.vp-post-head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.vp-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3a3a44,#222228);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);font-size:18px;flex-shrink:0}
+.vp-tag-seller{background:var(--card2);border-radius:8px;padding:2px 9px;font-size:11px;color:var(--gray)}
+.vp-post-gal{height:250px;position:relative;overflow:hidden}
+.vp-post-gal svg{width:100%;height:100%;display:block}
+.vp-price-circle{position:absolute;top:12px;width:74px;height:74px;border-radius:50%;background:rgba(12,12,14,.78);border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.vp-price-circle b{font-size:14.5px;color:var(--gold2)}
+.vp-price-circle span{font-size:9px;color:var(--gray)}
+.vp-brand-chip{position:absolute;top:12px;background:rgba(12,12,14,.78);border:1px solid #3a3a42;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;backdrop-filter:blur(4px)}
+.vp-gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(12,12,14,.6);color:#fff;border:none;font-size:17px;cursor:pointer}
+.vp-gal-dots{position:absolute;bottom:10px;right:0;left:0;display:flex;justify-content:center;gap:5px}
+.vp-gal-dots i{width:6px;height:6px;border-radius:50%;background:#555}
+.vp-gal-dots i.vp-on{background:var(--gold)}
+.vp-big-ico{display:flex;gap:14px;padding:4px 14px 12px}
+.vp-big-ico span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--gray);cursor:pointer}
+.vp-big-ico b{width:48px;height:48px;border-radius:50%;background:var(--card2);border:1px solid #2b2b32;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--gold)}
+.vp-section{padding:14px 18px 8px;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.vp-note{margin:0 16px 12px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--gold2);line-height:1.7}
+.vp-sr-row{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.vp-sr-photo{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:var(--gold);background:linear-gradient(135deg,#2c2c34,#17171b);border:2px solid #2b2b32;flex-shrink:0;position:relative}
+.vp-sr-photo.vp-vip{border:3px solid var(--purple);box-shadow:0 0 14px rgba(155,93,229,.45)}
+.vp-stars{color:var(--gold);font-size:12.5px}
+.vp-steps{display:flex;gap:6px;padding:8px 20px 14px}
+.vp-steps i{flex:1;height:4px;border-radius:99px;background:#2a2a31}
+.vp-steps i.vp-done{background:var(--gold)}
+.vp-photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px}
+.vp-ph{aspect-ratio:1;border-radius:14px;border:1.5px dashed #3a3a44;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--gray);font-size:10.5px;cursor:pointer;overflow:hidden;position:relative;text-align:center;padding:4px}
+.vp-ph.vp-filled{border-style:solid;border-color:rgba(212,175,55,.4)}
+.vp-ph svg{width:100%;height:100%;position:absolute;inset:0}
+.vp-ph .vp-cap{position:absolute;bottom:0;left:0;right:0;background:rgba(12,12,14,.7);font-size:10px;padding:2px}
+.vp-toast{position:absolute;bottom:96px;right:50%;transform:translateX(50%);background:var(--green);color:#06230f;padding:13px 22px;border-radius:14px;font-weight:700;font-size:14.5px;z-index:60;white-space:nowrap;animation:vpFade .3s ease}
+.vp-msg-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #1e1e23;cursor:pointer}
+.vp-ctrl-row{display:flex;align-items:center;gap:14px;margin:0 14px 12px;background:var(--card);border:1px solid #26262c;border-radius:16px;padding:16px;cursor:pointer}
+.vp-ctrl-row .vp-ci{width:46px;height:46px;border-radius:13px;background:rgba(212,175,55,.1);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.vp-otp-row{display:flex;gap:10px;justify-content:center;direction:ltr;margin:26px 0}
+.vp-otp-box{width:56px;height:62px;border-radius:14px;background:var(--card);border:1.5px solid #2b2b32;color:var(--white);font-size:25px;font-weight:800;text-align:center;outline:none;font-family:inherit}
+.vp-otp-box:focus{border-color:var(--gold)}
+.vp-chip{padding:8px 16px;border-radius:999px;background:var(--card);border:1.5px solid #2b2b32;font-size:13.5px;white-space:nowrap;cursor:pointer;color:var(--gray)}
+.vp-chip.vp-on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#171205;border-color:transparent}
+.vp-live{flex:1;margin:14px;border-radius:18px;background:linear-gradient(160deg,#26262e,#101013);border:1px solid #2b2b32;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vp-live-badge{position:absolute;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:4px 12px;border-radius:8px;top:14px}
+.vp-expired{position:absolute;inset:0;background:rgba(12,12,14,.7);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:var(--red);letter-spacing:.2em}
+.vp-bubble{max-width:80%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--card2);font-size:14;line-height:1.7;align-self:flex-start}
+.vp-bubble.vp-me{align-self:flex-end;background:linear-gradient(135deg,rgba(212,175,55,.25),rgba(212,175,55,.12));border:1px solid rgba(212,175,55,.35);border-radius:16px 16px 4px 16px}
+
+@media (max-width:480px){.vp-outer{padding:0}.vp-phone{max-width:100%;height:100vh;height:100dvh;border-radius:0;border:none}}
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {
+  useEffect,
+  useRef,
+  useState
+} = React;
+
+/* ---------- art ---------- */
+const BG = [['#2b2f3a', '#14161c'], ['#3a2b2b', '#1c1416'], ['#2b3a33', '#121a16'], ['#33302b', '#181614'], ['#2b3340', '#12141c'], ['#3d2b3a', '#1b121a']];
+let SVGID = 0;
+function carArt(color, i) {
+  i = ++SVGID;
+  const g = BG[i % BG.length];
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice">
+  <defs><linearGradient id="bg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>
+  <linearGradient id="bd${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>
+  <linearGradient id="gl${i}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#bcd2e8" stop-opacity=".9"/><stop offset="1" stop-color="#33414f"/></linearGradient></defs>
+  <rect width="400" height="220" fill="url(#bg${i})"/>
+  <circle cx="${60 + i * 53 % 300}" cy="42" r="26" fill="#d4af37" opacity=".12"/>
+  <rect y="162" width="400" height="58" fill="#0a0a0c" opacity=".55"/>
+  <g transform="translate(50,66)">
+    <path d="M18 78 Q14 52 44 46 L72 18 Q80 8 96 8 L196 8 Q214 8 226 20 L252 46 Q292 50 298 66 Q302 78 292 78 Z" fill="url(#bd${i})" stroke="#000" stroke-opacity=".4"/>
+    <path d="M80 24 L104 24 L104 44 L62 44 Z M116 24 L188 24 Q200 24 208 32 L220 44 L116 44 Z" fill="url(#gl${i})" opacity=".95"/>
+    <rect x="16" y="60" width="284" height="6" rx="3" fill="#000" opacity=".35"/>
+    <circle cx="84" cy="80" r="22" fill="#101013" stroke="#3c3c44" stroke-width="3"/><circle cx="84" cy="80" r="9" fill="#26262c" stroke="#d4af37" stroke-width="1.5"/>
+    <circle cx="238" cy="80" r="22" fill="#101013" stroke="#3c3c44" stroke-width="3"/><circle cx="238" cy="80" r="9" fill="#26262c" stroke="#d4af37" stroke-width="1.5"/>
+    <rect x="270" y="54" width="22" height="7" rx="3.5" fill="#f0d878" opacity=".95"/>
+    <rect x="20" y="54" width="14" height="6" rx="3" fill="#e5484d" opacity=".9"/>
+  </g></svg>`;
+}
+const Art = ({
+  color,
+  i
+}) => /*#__PURE__*/React.createElement("div", {
+  style: {
+    height: '100%'
+  },
+  dangerouslySetInnerHTML: {
+    __html: carArt(color, i)
+  }
+});
+
+/* ---------- types & seed ---------- */
+
+const SEED = [{
+  id: 's1',
+  brand: 'نيسان',
+  model: 'صني',
+  year: 2022,
+  price: '640,000',
+  km: '40,000',
+  desc: 'فابريكا بالكامل، استخدام شخصي، صيانة التوكيل. رخصة سارية سنة.',
+  seller: 'معرض النيل',
+  kind: 'dealer',
+  rating: '4.8',
+  inspected: 'velor',
+  colors: ['#1f4d8a', '#173a68', '#1c4279']
+}, {
+  id: 's2',
+  brand: 'هيونداي',
+  model: 'إلنترا HD',
+  year: 2021,
+  price: '750,000',
+  km: '85,000',
+  desc: 'فابريكا بره وجوه، حالة ممتازة، المعاينة في أسيوط.',
+  seller: 'محمد أحمد',
+  kind: 'person',
+  rating: '4.6',
+  inspected: 'none',
+  colors: ['#8a1f2d', '#6e1824', '#a22737']
+}, {
+  id: 's3',
+  brand: 'كيا',
+  model: 'سبورتاج',
+  year: 2023,
+  price: '1,450,000',
+  km: '18,000',
+  desc: 'أعلى فئة، بانوراما، ضمان ساري.',
+  seller: 'معرض الأمل',
+  kind: 'dealer',
+  rating: '4.4',
+  inspected: 'velor',
+  colors: ['#2e5e4e', '#234a3e', '#356b58']
+}, {
+  id: 's4',
+  brand: 'MG',
+  model: '5',
+  year: 2024,
+  price: '980,000',
+  km: '0',
+  desc: 'زيرو، استلام فوري من المعرض.',
+  seller: 'معرض المستقبل',
+  kind: 'dealer',
+  rating: '4.9',
+  inspected: 'zero',
+  colors: ['#4a2e5e', '#3a2349', '#553a6b']
+}];
+const ROOMS = [{
+  name: 'معرض النيل',
+  letter: 'ن',
+  stars: 5,
+  gov: 'القاهرة',
+  vip: true,
+  cars: [SEED[0], SEED[2]]
+}, {
+  name: 'معرض المستقبل',
+  letter: 'م',
+  stars: 4,
+  gov: 'الجيزة',
+  vip: true,
+  cars: [SEED[3]]
+}, {
+  name: 'معرض الأمل',
+  letter: 'أ',
+  stars: 4,
+  gov: 'أسيوط',
+  cars: [SEED[2], SEED[1]]
+}, {
+  name: 'معرض الصفا',
+  letter: 'ص',
+  stars: 3,
+  gov: 'المنيا',
+  cars: [SEED[1]]
+}];
+
+/* demo market table (EGP, 2024 baseline) — production uses real market data + ML */
+const BASE = {
+  'نيسان صني': 700000,
+  'هيونداي إلنترا': 820000,
+  'كيا سبورتاج': 1500000,
+  'MG 5': 1000000,
+  'تويوتا كورولا': 1150000,
+  'شيفروليه أوبترا': 560000,
+  'رينو لوجان': 540000,
+  'كيا سيراتو': 880000,
+  'هيونداي توسان': 1450000,
+  'نيسان قشقاي': 1350000,
+  'شيري أريزو 5': 620000,
+  'فيات تيبو': 640000
+};
+const BRANDS = Object.keys(BASE);
+function suggestPrice(key, year, km, fabrika, modValue) {
+  let p = BASE[key] || 700000;
+  p *= Math.pow(0.92, Math.max(0, 2024 - year));
+  const expKm = Math.max(0, 2024 - year) * 20000;
+  if (km > expKm) p *= Math.max(0.85, 1 - (km - expKm) / 1000000);
+  if (!fabrika) p *= 0.93; // repairs discount ~7%
+  if (modValue > 0) p -= modValue * 0.30; // modified: −30% of mod value
+  return Math.max(50000, Math.round(p / 5000) * 5000);
+}
+const findBase = (brand, model) => {
+  if (BASE[brand + ' ' + model]) return brand + ' ' + model;
+  const k = Object.keys(BASE).find(k => k.split(' ')[0] == brand);
+  return k || '';
+};
+const fairLine = p => {
+  const k = findBase(p.brand, p.model);
+  if (!k) return p.suggested || '';
+  return suggestPrice(k, p.year, parseInt((p.km || '0').replace(/[^\d]/g, '')) || 0, true, 0).toLocaleString('en');
+};
+const fee = price => {
+  const n = parseInt(price.replace(/[^\d]/g, '')) || 0;
+  return Math.round(n * 0.01125).toLocaleString('en');
+};
+
+/* ---------- device persistence ---------- */
+const KEY = 'velor3';
+let memDB = null;
+const blank = {
+  account: null,
+  authed: false,
+  posts: [],
+  threads: {},
+  sir: false,
+  vip: false
+};
+function loadDB() {
+  if (memDB) return memDB;
+  try {
+    const s = localStorage.getItem(KEY);
+    return s ? {
+      ...blank,
+      ...JSON.parse(s)
+    } : blank;
+  } catch (e) {
+    return blank;
+  }
+}
+function saveDB(db) {
+  memDB = db;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch (e) {}
+}
+
+/* ---------- i18n ---------- */
+const AR = {
+  tagline: 'بيع وشراء السيارات بثقة',
+  signIn: 'تسجيل الدخول',
+  signUp: 'إنشاء حساب',
+  guest: 'تصفح كضيف',
+  phone: 'رقم الهاتف',
+  pass: 'كلمة المرور',
+  noAcc: 'ليس لديك حساب؟',
+  haveAcc: 'لديك حساب بالفعل؟',
+  needAcc: 'سجل حسابًا أولًا لاستخدام هذه الميزة',
+  first: 'الاسم الأول',
+  middle: 'الاسم الأوسط',
+  last: 'الاسم الأخير',
+  nick: 'الكنية (دكتور / مهندس / آخر)',
+  nid: 'الرقم القومي',
+  idPhoto: 'صورة البطاقة الشخصية',
+  mail: 'البريد الإلكتروني',
+  attach: 'إرفاق',
+  attached: 'تم إرفاق الصورة',
+  otpTitle: 'أدخل رمز التحقق',
+  otpSent: 'أرسلنا رمزًا إلى',
+  otpDemo: 'نسخة تجريبية: في التطبيق النهائي يصلك الرمز برسالة SMS. رمزك الآن:',
+  otpWrong: 'الرمز غير صحيح',
+  confirm: 'تأكيد',
+  resend: 'إعادة الإرسال بعد',
+  sec: 'ثانية',
+  pending: 'حسابك قيد المراجعة',
+  pendingSub: 'سيتم قبول الحساب خلال يوم. سنرسل لك رسالة عند التفعيل. في النسخة التجريبية يمكنك الدخول الآن.',
+  enter: 'دخول التطبيق',
+  forYou: 'لك',
+  showrooms: 'المعارض',
+  addPost: 'إضافة منشور',
+  messages: 'الرسائل',
+  control: 'مركز التحكم',
+  searchPh: 'ابحث عن سيارة أو ماركة…',
+  dealer: 'تاجر',
+  person: 'شخص عادي',
+  msg: 'مراسلة',
+  egp: 'جنيه',
+  vipRooms: 'معارض VIP',
+  normalRooms: 'المعارض',
+  vipLock: 'دخول قسم VIP يتطلب دفع مبلغ لمرة واحدة أو شراء سيارات بأكثر من مليون جنيه، لحماية بيانات هذه المعارض.',
+  vipReq: 'طلب انضمام VIP',
+  vipSent: 'تم استلام طلب VIP وسيُراجع',
+  mostVisited: 'مرتبة من الأكثر زيارة',
+  viewRoom: 'صفحة المعرض',
+  location: 'الموقع',
+  call: 'اتصال',
+  available: 'السيارات المتاحة',
+  drafts: 'المشاريع (Drafts)',
+  draftsNote: 'حفظ المسودات ومسح الصور بالذكاء الاصطناعي AI Scan متاح لمعارض VIP والتجار الذين تخطت مبيعاتهم مليوني جنيه.',
+  step1: 'الصور',
+  step2: 'بيانات السيارة',
+  step3: 'بيانات خاصة (لا تظهر)',
+  step4: 'السعر والنشر',
+  photoGuide: 'الترتيب الموصى به للتصوير',
+  tapPhoto: 'اضغط لإضافة صورة من هاتفك',
+  brand: 'ماركة وموديل السيارة',
+  modelYear: 'سنة الموديل',
+  km: 'الكيلومترات',
+  lic: 'مدة الرخصة واسم المرور',
+  fabrika: 'هل السيارة فابريكا؟',
+  painted: 'أماكن الدهان',
+  chassis: 'رقم الشاسيه',
+  licPhoto: 'صورة الرخصة',
+  notes: 'ملاحظات عامة',
+  modified: 'هل السيارة معدلة؟',
+  modValue: 'قيمة التعديلات بالجنيه',
+  appNotes: 'ملاحظات للبرنامج',
+  price: 'السعر المطلوب',
+  suggested: 'السعر المقترح من VELOR',
+  priceDemo: 'سعر استرشادي من جدول سوق تجريبي. في الإنتاج يعمل محرك ذكاء اصطناعي مدرب على أسعار السوق.',
+  capNote: 'لا يمكن تجاوز السعر المقترح بأكثر من 30,000 جنيه.',
+  warnPrice: 'لا تضيف سعرًا مبالغًا فيه حتى لا يتجاهل المشتري المنشور ويتجاهله البرنامج. إذا تجاهل البرنامج أكثر من 5 منشورات يُحظر الحساب من النشر.',
+  next: 'التالي',
+  backBtn: 'السابق',
+  publish: 'نشر الإعلان',
+  published: 'تم نشر إعلانك بنجاح',
+  needPhotos: 'أضف 4 صور على الأقل',
+  needData: 'أكمل بيانات السيارة أولًا',
+  msgsNote: 'تُحذف الرسائل القديمة تلقائيًا كل عام.',
+  support: 'خدمة عملاء VELOR',
+  chatPh: 'اكتب رسالتك…',
+  autoReply: 'شكرًا لتواصلك، سنرد عليك قريبًا. (رد تلقائي تجريبي)',
+  send: 'إرسال',
+  commission: 'عمولة VELOR 2.25% مقسومة: يدفع البائع',
+  andBuyer: 'ويدفع المشتري',
+  cProfile: 'إعدادات الملف الشخصي',
+  cProfileSub: 'تغيير الصورة والكنية ورقم الهاتف والإيميل، يستغرق 24 ساعة ويتاح مرة شهريًا',
+  cLang: 'إعدادات اللغة',
+  cLangSub: 'عربي / English',
+  cPosts: 'منشوراتي',
+  cPostsSub: 'إدارة إعلاناتك المنشورة',
+  cDocs: 'استخراج وثائق',
+  cDocsSub: 'وثيقة بيع أو شراء أو كشف بصيغة PDF، تُتاح خلال 4 أشهر من العملية',
+  cAcc: 'إعدادات الحساب',
+  cAccSub: 'إيقاف الحساب مؤقتًا أو حذفه نهائيًا',
+  logout: 'تسجيل الخروج',
+  sold: 'تم البيع',
+  soldDone: 'مبروك! حُذف الإعلان كما في القواعد',
+  delPost: 'حذف الإعلان',
+  noPosts: 'لا توجد منشورات بعد',
+  localNote: 'نسخة تجريبية: تُحفظ بياناتك ومنشوراتك على هذا الجهاز فقط.',
+  sirTitle: 'VELOR Sir',
+  sirSub: 'لبيع وشراء السيارات الفارهة التي تتخطى 7 مليون جنيه',
+  sirFee: 'رسوم التقديم تُحدد عند الإطلاق، والحساب يُراجع قبل القبول.',
+  sirInspect: 'الكشف في مراكز VELOR فقط، مع إمكانية إرسال فريق VELOR لمكان السيارة واستلام التقرير بالبريد.',
+  sirApply: 'تقديم طلب انضمام',
+  sirSent: 'تم استلام طلبك وسيُراجع',
+  live: 'بدء بث مباشر',
+  liveNote: 'البث المباشر متاح لمعارض VIP والتجار الذين تخطت مبيعاتهم 5 مليون جنيه في آخر شهر. يُحفظ البث 24 ساعة فقط.',
+  liveDemo: 'عرض تجريبي لواجهة البث. البث الحقيقي يعمل في مرحلة الإنتاج عبر خدمة بث سحابية.',
+  liveStart: 'يفتح بعد 5 ثوانٍ من الضغط',
+  capture: 'التقاط 5 صور',
+  captured: 'تم حفظ 5 صور كمشروع (Draft)',
+  expired: 'انتهى البث، EXPIRED بعد 24 ساعة',
+  results: 'نتيجة',
+  noRes: 'لا توجد نتائج',
+  clear: 'مسح',
+  search: 'البحث',
+  loginFirst: 'سجل دخولك أولًا',
+  wrongLogin: 'رقم الهاتف أو كلمة المرور غير صحيحة',
+  yes: 'نعم',
+  no: 'لا',
+  myPost: 'إعلاني',
+  fairIndex: 'مؤشر VELOR للسعر العادل',
+  inspQ: 'كشف السيارة',
+  inspVelor: 'مكشوفة بمركز متعاقد مع VELOR',
+  inspNone: 'غير مكشوفة',
+  inspZero: 'زيرو، لا تحتاج كشف',
+  badgeVelor: 'مكشوفة بمراكز VELOR ✓ ضمان 6 شهور',
+  badgeNone: 'لم تُكشف بمراكز VELOR',
+  badgeZero: 'زيرو، معفاة من الكشف',
+  cCenters: 'مراكز الكشف المتعاقدة',
+  cCentersSub: 'الكشف بمراكز VELOR يلزم VELOR بالتعويض عن أي خطأ فني في التقرير، ضمان 6 شهور. الكشف خارجها يعفي VELOR.',
+  centersNote: 'الكشف في المراكز المتعاقدة مع VELOR يلزم VELOR بالتعويض عن أي خطأ فني أو مشكلة لم تُكتب في الكشف، بضمان 6 شهور. الكشف في غير مراكز VELOR يعفي VELOR من أي مسؤولية.',
+  report: 'إبلاغ',
+  reported: 'تم استلام البلاغ وسيُراجع من الإدارة'
+};
+const EN = {
+  tagline: 'Buy and sell cars with trust',
+  signIn: 'Sign in',
+  signUp: 'Sign up',
+  guest: 'Browse as guest',
+  phone: 'Phone number',
+  pass: 'Password',
+  noAcc: 'No account?',
+  haveAcc: 'Have an account?',
+  needAcc: 'Create an account first to use this',
+  first: 'First name',
+  middle: 'Middle name',
+  last: 'Last name',
+  nick: 'Title (Dr / Eng / other)',
+  nid: 'National ID',
+  idPhoto: 'ID card photo',
+  mail: 'Email',
+  attach: 'Attach',
+  attached: 'Photo attached',
+  otpTitle: 'Enter the code',
+  otpSent: 'We sent a code to',
+  otpDemo: 'Demo: in production the code arrives by SMS. Your code now:',
+  otpWrong: 'Wrong code',
+  confirm: 'Confirm',
+  resend: 'Resend in',
+  sec: 's',
+  pending: 'Account under review',
+  pendingSub: 'Your account will be approved within a day. In this demo you can enter now.',
+  enter: 'Enter the app',
+  forYou: 'For You',
+  showrooms: 'Showrooms',
+  addPost: 'Add Post',
+  messages: 'Messages',
+  control: 'Control Center',
+  searchPh: 'Search a car or brand…',
+  dealer: 'Dealer',
+  person: 'Individual',
+  msg: 'Message',
+  egp: 'EGP',
+  vipRooms: 'VIP Showrooms',
+  normalRooms: 'Showrooms',
+  vipLock: 'VIP section needs a one-time fee or purchases over 1M EGP, to protect these showrooms’ data.',
+  vipReq: 'Request VIP membership',
+  vipSent: 'VIP request received and under review',
+  mostVisited: 'Sorted by most visited',
+  viewRoom: 'Showroom page',
+  location: 'Location',
+  call: 'Call',
+  available: 'Available cars',
+  drafts: 'Drafts',
+  draftsNote: 'Drafts and AI Scan are available for VIP showrooms and traders over 2M EGP in sales.',
+  step1: 'Photos',
+  step2: 'Car data',
+  step3: 'Private data (hidden)',
+  step4: 'Price & publish',
+  photoGuide: 'Recommended photo order',
+  tapPhoto: 'Tap to add a photo from your phone',
+  brand: 'Brand & model',
+  modelYear: 'Model year',
+  km: 'Kilometers',
+  lic: 'License duration & traffic office',
+  fabrika: 'Original paint?',
+  painted: 'Painted parts',
+  chassis: 'Chassis number',
+  licPhoto: 'License photo',
+  notes: 'General notes',
+  modified: 'Is the car modified?',
+  modValue: 'Modifications value in EGP',
+  appNotes: 'Notes for the app',
+  price: 'Asking price',
+  suggested: 'VELOR suggested price',
+  priceDemo: 'Indicative price from a demo market table. Production runs an AI engine trained on market prices.',
+  capNote: 'You cannot exceed the suggested price by more than 30,000 EGP.',
+  warnPrice: 'Do not overprice or buyers will ignore the post and so will the app. 5 ignored posts ban the account from posting.',
+  next: 'Next',
+  backBtn: 'Back',
+  publish: 'Publish',
+  published: 'Your post is live',
+  needPhotos: 'Add at least 4 photos',
+  needData: 'Complete the car data first',
+  msgsNote: 'Old messages are deleted automatically every year.',
+  support: 'VELOR Support',
+  chatPh: 'Write a message…',
+  autoReply: 'Thanks for reaching out, we will reply soon. (Demo auto-reply)',
+  send: 'Send',
+  commission: 'VELOR commission 2.25% split: seller pays',
+  andBuyer: 'and buyer pays',
+  cProfile: 'Profile settings',
+  cProfileSub: 'Photo, title, phone and email, takes 24h, once a month',
+  cLang: 'Language settings',
+  cLangSub: 'Arabic / English',
+  cPosts: 'My posts',
+  cPostsSub: 'Manage your published posts',
+  cDocs: 'Document extraction',
+  cDocsSub: 'Sale, purchase or inspection document as PDF, within 4 months',
+  cAcc: 'Account settings',
+  cAccSub: 'Pause the account or delete it permanently',
+  logout: 'Log out',
+  sold: 'Mark as sold',
+  soldDone: 'Congrats! Post deleted per the rules',
+  delPost: 'Delete post',
+  noPosts: 'No posts yet',
+  localNote: 'Demo: your data and posts are saved on this device only.',
+  sirTitle: 'VELOR Sir',
+  sirSub: 'For luxury cars over 7 million EGP',
+  sirFee: 'Application fee set at launch; accounts are reviewed before approval.',
+  sirInspect: 'Inspection only at VELOR centers, with a VELOR team sent to the car and the report delivered by mail.',
+  sirApply: 'Apply for membership',
+  sirSent: 'Application received and under review',
+  live: 'Start live stream',
+  liveNote: 'Live streaming is for VIP showrooms and traders over 5M EGP in sales last month. Saved for 24 hours only.',
+  liveDemo: 'Demo of the streaming interface. Real streaming ships in production via a cloud streaming service.',
+  liveStart: 'Opens 5 seconds after tapping',
+  capture: 'Capture 5 photos',
+  captured: '5 photos saved as a Draft',
+  expired: 'Stream ended, EXPIRED after 24h',
+  results: 'results',
+  noRes: 'No results',
+  clear: 'Clear',
+  search: 'Search',
+  loginFirst: 'Sign in first',
+  wrongLogin: 'Wrong phone or password',
+  yes: 'Yes',
+  no: 'No',
+  myPost: 'My post',
+  fairIndex: 'VELOR fair price index',
+  inspQ: 'Car inspection',
+  inspVelor: 'Inspected at a VELOR partner center',
+  inspNone: 'Not inspected',
+  inspZero: 'Zero km, no inspection needed',
+  badgeVelor: 'Inspected at VELOR centers ✓ 6-month guarantee',
+  badgeNone: 'Not inspected at VELOR centers',
+  badgeZero: 'Zero km, inspection exempt',
+  cCenters: 'Partner inspection centers',
+  cCentersSub: 'Inspection at VELOR centers holds VELOR liable for report errors, 6-month guarantee. Outside centers VELOR is exempt.',
+  centersNote: 'Inspection at VELOR partner centers holds VELOR liable to compensate any technical error or undisclosed issue in the report, with a 6-month guarantee. Inspection elsewhere exempts VELOR.',
+  report: 'Report',
+  reported: 'Report received and will be reviewed'
+};
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
+  store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-7h6v7"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+  ctrl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
+};
+const Svg = ({
+  html,
+  w
+}) => /*#__PURE__*/React.createElement("span", {
+  style: {
+    display: 'inline-flex',
+    width: w || 22,
+    height: w || 22
+  },
+  dangerouslySetInnerHTML: {
+    __html: html
+  }
+});
+function TopBar({
+  t,
+  go,
+  toast
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-logo vp-gold-text",
+    style: {
+      fontSize: 19
+    }
+  }, "VELOR", /*#__PURE__*/React.createElement("small", {
+    style: {
+      fontSize: 7.5
+    }
+  }, "CAR")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => toast(t.support)
+  }, "🎧"), /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('search')
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.search,
+    w: 19
+  }))));
+}
+function TabBar({
+  t,
+  tab,
+  go,
+  guard
+}) {
+  const T2 = (id, label, ico) => /*#__PURE__*/React.createElement("div", {
+    className: "vp-tab" + (tab == id ? ' vp-on' : ''),
+    onClick: () => guard(id)
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ico
+  }), label);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-tabbar"
+  }, T2('foryou', t.forYou, ICONS.home), T2('showrooms', t.showrooms, ICONS.store), /*#__PURE__*/React.createElement("div", {
+    className: "vp-fab",
+    onClick: () => guard('add')
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "26",
+    height: "26",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2.5"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M12 5v14M5 12h14"
+  }))), T2('messages', t.messages, ICONS.chat), T2('control', t.control, ICONS.ctrl));
+}
+function PostCard({
+  p,
+  toast,
+  t,
+  openChat
+}) {
+  const [g, setG] = useState(0);
+  const n = p.photos ? p.photos.length : p.colors.length;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-post"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-post-head"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-avatar"
+  }, p.seller[0]), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, p.seller), /*#__PURE__*/React.createElement("span", {
+    className: "vp-tag-seller"
+  }, p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-stars"
+  }, "★ ", p.rating)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    style: {
+      width: 38,
+      height: 38,
+      color: 'var(--gray)'
+    },
+    onClick: e => {
+      e.stopPropagation();
+      toast(t.reported);
+    }
+  }, "⚑"), /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    style: {
+      width: 38,
+      height: 38,
+      color: 'var(--gold)'
+    },
+    onClick: () => openChat('post-' + p.id, p.seller)
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.chat,
+    w: 18
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-post-gal"
+  }, p.photos ? /*#__PURE__*/React.createElement("img", {
+    src: p.photos[g],
+    style: {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover'
+    }
+  }) : /*#__PURE__*/React.createElement(Art, {
+    color: p.colors[g],
+    i: parseInt(p.id.replace(/\D/g, '')) * 10 + g || g
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-price-circle",
+    style: {
+      insetInlineStart: 12
+    }
+  }, /*#__PURE__*/React.createElement("b", null, p.price), /*#__PURE__*/React.createElement("span", null, t.egp)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-brand-chip",
+    style: {
+      insetInlineEnd: 12
+    }
+  }, p.brand), n > 1 && /*#__PURE__*/React.createElement("button", {
+    className: "vp-gal-nav",
+    style: {
+      insetInlineStart: 10
+    },
+    onClick: () => setG((g + 1) % n)
+  }, "‹"), n > 1 && /*#__PURE__*/React.createElement("button", {
+    className: "vp-gal-nav",
+    style: {
+      insetInlineEnd: 10
+    },
+    onClick: () => setG((g - 1 + n) % n)
+  }, "›"), n > 1 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-gal-dots"
+  }, Array.from({
+    length: n
+  }).map((_, i) => /*#__PURE__*/React.createElement("i", {
+    key: i,
+    className: i == g ? 'vp-on' : ''
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '12px 14px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, p.brand, " ", p.model, " ", p.year), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginInlineStart: 8
+    }
+  }, p.km, " كم"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 13.5,
+      marginTop: 6,
+      lineHeight: 1.8
+    }
+  }, p.desc), p.inspected && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 11.5,
+      marginTop: 8,
+      color: p.inspected == 'velor' ? 'var(--green)' : p.inspected == 'zero' ? 'var(--gold2)' : 'var(--gray)'
+    }
+  }, p.inspected == 'velor' ? '✓ ' + t.badgeVelor : p.inspected == 'zero' ? 'ⓘ ' + t.badgeZero : '⚠ ' + t.badgeNone), fairLine(p) && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 11.5,
+      color: 'var(--gray)',
+      marginTop: 6
+    }
+  }, t.fairIndex, ": ≈ ", fairLine(p), " ", t.egp), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 11.5,
+      color: 'var(--gold2)',
+      marginTop: 8,
+      opacity: .85
+    }
+  }, t.commission, " ", fee(p.price), " ", t.egp, " ", t.andBuyer, " ", fee(p.price), " ", t.egp)));
+}
+
+/* ---------- auth screens ---------- */
+function Login({
+  go,
+  toast,
+  t,
+  lang,
+  setLang,
+  db,
+  setDb
+}) {
+  const [phone, setPhone] = useState('');
+  const [pass, setPass] = useState('');
+  const enter = () => {
+    if (db.account && db.account.phone == phone && db.account.pass == pass) {
+      setDb({
+        authed: true
+      });
+      go('foryou');
+    } else toast(t.wrongLogin);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    style: {
+      fontSize: 16,
+      fontWeight: 800,
+      width: 'auto',
+      padding: '0 14px'
+    },
+    onClick: () => setLang(lang == 'ar' ? 'en' : 'ar')
+  }, lang == 'ar' ? 'Aa' : 'ع'), /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      width: 'auto',
+      padding: '0 16px',
+      color: 'var(--gold)',
+      borderColor: 'rgba(212,175,55,.45)'
+    },
+    onClick: () => go('sir')
+  }, "Sir")), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: '10px 26px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-logo vp-gold-text",
+    style: {
+      textAlign: 'center',
+      margin: '30px 0 8px',
+      fontSize: 36
+    }
+  }, "VELOR", /*#__PURE__*/React.createElement("small", null, "CAR")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      color: 'var(--gray)',
+      marginBottom: 34,
+      fontSize: 15
+    }
+  }, t.tagline), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.phone,
+    inputMode: "tel",
+    value: phone,
+    onChange: e => setPhone(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    placeholder: t.pass,
+    value: pass,
+    onChange: e => setPass(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      marginTop: 6
+    },
+    onClick: enter
+  }, t.signIn), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    style: {
+      marginTop: 12
+    },
+    onClick: () => go('signup')
+  }, t.signUp), /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      marginTop: 18
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)',
+      cursor: 'pointer',
+      fontSize: 14
+    },
+    onClick: () => go('foryou')
+  }, t.guest)), /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      marginTop: 26,
+      fontSize: 11.5,
+      color: 'var(--gray)',
+      lineHeight: 1.8
+    }
+  }, t.localNote)));
+}
+function SignUp({
+  go,
+  toast,
+  t,
+  db,
+  setDb,
+  otpCode,
+  setOtpCode
+}) {
+  const [f, setF] = useState({
+    first: '',
+    middle: '',
+    last: '',
+    nick: 'دكتور',
+    nid: '',
+    phone: '',
+    mail: '',
+    pass: ''
+  });
+  const [idOk, setIdOk] = useState(false);
+  const fileRef = useRef(null);
+  const submit = () => {
+    if (!f.first || !f.phone || !f.pass) {
+      toast(t.needData);
+      return;
+    }
+    setDb({
+      account: {
+        first: f.first,
+        last: f.last,
+        nick: f.nick,
+        phone: f.phone,
+        mail: f.mail,
+        nid: f.nid,
+        pass: f.pass
+      }
+    });
+    setOtpCode(String(Math.floor(1000 + Math.random() * 9000)));
+    go('otp');
+  };
+  const fld = (k, ph, mode) => /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: ph,
+    inputMode: mode,
+    value: f[k],
+    onChange: e => setF({
+      ...f,
+      [k]: e.target.value
+    })
+  }));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('login')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.signUp), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: '6px 24px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.first,
+    value: f.first,
+    onChange: e => setF({
+      ...f,
+      first: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.middle,
+    value: f.middle,
+    onChange: e => setF({
+      ...f,
+      middle: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.last,
+    value: f.last,
+    onChange: e => setF({
+      ...f,
+      last: e.target.value
+    })
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: f.nick,
+    onChange: e => setF({
+      ...f,
+      nick: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", null, "دكتور"), /*#__PURE__*/React.createElement("option", null, "مهندس"), /*#__PURE__*/React.createElement("option", null, "آخر"), /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "—")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, t.nick)), fld('nid', t.nid, 'numeric'), /*#__PURE__*/React.createElement("input", {
+    ref: fileRef,
+    type: "file",
+    accept: "image/*",
+    style: {
+      display: 'none'
+    },
+    onChange: () => {
+      setIdOk(true);
+      toast(t.attached);
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      borderStyle: 'dashed',
+      cursor: 'pointer'
+    },
+    onClick: () => fileRef.current?.click()
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.idPhoto,
+    readOnly: true,
+    style: {
+      cursor: 'pointer'
+    },
+    value: idOk ? '✓' : ''
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)',
+      fontSize: 13
+    }
+  }, t.attach)), fld('phone', t.phone, 'tel'), fld('mail', t.mail, 'email'), fld('pass', t.pass), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      marginTop: 6
+    },
+    onClick: submit
+  }, t.signUp), /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      marginTop: 14,
+      fontSize: 13.5,
+      color: 'var(--gray)'
+    }
+  }, t.haveAcc, " ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: 'var(--gold)',
+      cursor: 'pointer'
+    },
+    onClick: () => go('login')
+  }, t.signIn)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 18
+    }
+  })));
+}
+function Otp({
+  go,
+  toast,
+  t,
+  db,
+  setDb,
+  otpCode
+}) {
+  const [s, setS] = useState(45);
+  const [code, setCode] = useState('');
+  useEffect(() => {
+    const x = setInterval(() => setS(v => v > 0 ? v - 1 : 45), 1000);
+    return () => clearInterval(x);
+  }, []);
+  const refs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const confirm = () => {
+    if (code == otpCode) {
+      setDb({
+        authed: true
+      });
+      go('pending');
+    } else toast(t.otpWrong);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('signup')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.otpTitle), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 26,
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 14,
+      marginTop: 10
+    }
+  }, t.otpSent, " ", /*#__PURE__*/React.createElement("b", {
+    dir: "ltr",
+    style: {
+      color: 'var(--white)'
+    }
+  }, db.account?.phone || '')), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      textAlign: 'center'
+    }
+  }, t.otpDemo, " ", /*#__PURE__*/React.createElement("b", {
+    dir: "ltr",
+    style: {
+      fontSize: 16
+    }
+  }, otpCode)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-otp-row"
+  }, refs.map((r, i) => /*#__PURE__*/React.createElement("input", {
+    key: i,
+    ref: r,
+    className: "vp-otp-box",
+    maxLength: 1,
+    inputMode: "numeric",
+    onInput: e => {
+      const v = e.target.value.replace(/\D/g, '');
+      e.target.value = v;
+      const nc = (code.slice(0, i) + v).padEnd(i + 1, '');
+      setCode(nc.slice(0, 4));
+      if (v && i < 3) refs[i + 1].current?.focus();
+    }
+  }))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 13
+    }
+  }, t.resend, " ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: 'var(--gold)'
+    }
+  }, s), " ", t.sec), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      marginTop: 26
+    },
+    onClick: confirm
+  }, t.confirm)));
+}
+function Pending({
+  go,
+  t
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: 30,
+      textAlign: 'center',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 60
+    }
+  }, "⏳"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 21,
+      margin: '18px 0 8px'
+    }
+  }, t.pending), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 14,
+      lineHeight: 1.9
+    }
+  }, t.pendingSub), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      marginTop: 30
+    },
+    onClick: () => go('foryou')
+  }, t.enter)));
+}
+function Sir({
+  go,
+  toast,
+  t,
+  db,
+  setDb
+}) {
+  const [ph, setPh] = useState('');
+  const [mail, setMail] = useState('');
+  const apply = () => {
+    if (!ph) {
+      toast(t.needData);
+      return;
+    }
+    setDb({
+      sir: true
+    });
+    toast(t.sirSent);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('login')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    className: "vp-gold-text",
+    style: {
+      fontSize: 17,
+      letterSpacing: '.15em'
+    }
+  }, t.sirTitle), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: '8px 24px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 190,
+      borderRadius: 18,
+      overflow: 'hidden',
+      marginBottom: 16,
+      border: '1px solid rgba(212,175,55,.35)'
+    }
+  }, /*#__PURE__*/React.createElement(Art, {
+    color: "#1a1a1e",
+    i: 99
+  })), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 15.5,
+      lineHeight: 2,
+      textAlign: 'center'
+    }
+  }, t.sirSub), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      margin: '16px 0 10px'
+    }
+  }, t.sirFee), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      margin: '0 0 18px'
+    }
+  }, t.sirInspect), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.phone,
+    inputMode: "tel",
+    value: ph,
+    onChange: e => setPh(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.mail,
+    value: mail,
+    onChange: e => setMail(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: db.sir,
+    onClick: apply
+  }, db.sir ? '✓ ' + t.sirSent : t.sirApply)));
+}
+
+/* ---------- main tabs ---------- */
+function ForYou({
+  go,
+  toast,
+  t,
+  db,
+  openChat,
+  guard
+}) {
+  const all = [...db.posts, ...SEED];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement(TopBar, {
+    t: t,
+    go: go,
+    toast: toast
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, all.map(p => /*#__PURE__*/React.createElement(PostCard, {
+    key: p.id,
+    p: p,
+    toast: toast,
+    t: t,
+    openChat: openChat
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 8
+    }
+  })), /*#__PURE__*/React.createElement(TabBar, {
+    t: t,
+    tab: "foryou",
+    go: go,
+    guard: guard
+  }));
+}
+function Search({
+  go,
+  toast,
+  t,
+  db,
+  openChat
+}) {
+  const [q, setQ] = useState('');
+  const res = [...db.posts, ...SEED].filter(p => !q || (p.brand + p.model).includes(q));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('foryou')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.search), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      margin: '2px 16px 12px'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)'
+    }
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.search,
+    w: 18
+  })), /*#__PURE__*/React.createElement("input", {
+    autoFocus: true,
+    placeholder: t.searchPh,
+    value: q,
+    onChange: e => setQ(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      paddingTop: 0
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      color: 'var(--gray)',
+      fontWeight: 400
+    }
+  }, res.length, " ", t.results), q && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      color: 'var(--gold)',
+      cursor: 'pointer',
+      fontWeight: 400
+    },
+    onClick: () => setQ('')
+  }, t.clear)), res.length ? res.map(p => /*#__PURE__*/React.createElement(PostCard, {
+    key: p.id,
+    p: p,
+    toast: toast,
+    t: t,
+    openChat: openChat
+  })) : /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      color: 'var(--gray)',
+      padding: 40
+    }
+  }, t.noRes)));
+}
+function Showrooms({
+  go,
+  toast,
+  t,
+  db,
+  setDb,
+  setRoom,
+  guard
+}) {
+  const [q, setQ] = useState('');
+  const Row = ({
+    r
+  }) => /*#__PURE__*/React.createElement("div", {
+    className: "vp-sr-row",
+    onClick: () => {
+      setRoom(r);
+      go('room');
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-sr-photo" + (r.vip ? ' vp-vip' : '')
+  }, r.letter), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 16
+    }
+  }, r.name), /*#__PURE__*/React.createElement("div", {
+    className: "vp-stars"
+  }, '★'.repeat(r.stars), '☆'.repeat(5 - r.stars)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)'
+    }
+  }, r.gov)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, '‹'));
+  const rooms = ROOMS.filter(r => !q || r.name.includes(q));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement(TopBar, {
+    t: t,
+    go: go,
+    toast: toast
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      margin: '2px 16px 6px'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)'
+    }
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.search,
+    w: 18
+  })), /*#__PURE__*/React.createElement("input", {
+    placeholder: t.showrooms + '…',
+    value: q,
+    onChange: e => setQ(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-section"
+  }, t.vipRooms, " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11.5,
+      color: 'var(--purple)',
+      fontWeight: 700
+    }
+  }, "●")), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.vipLock), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 16px 10px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      padding: 12,
+      fontSize: 14
+    },
+    disabled: db.vip,
+    onClick: () => {
+      setDb({
+        vip: true
+      });
+      toast(t.vipSent);
+    }
+  }, db.vip ? '✓ ' + t.vipSent : t.vipReq)), rooms.filter(r => r.vip).map(r => /*#__PURE__*/React.createElement(Row, {
+    key: r.name,
+    r: r
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      marginTop: 8
+    }
+  }, t.normalRooms, " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11.5,
+      color: 'var(--gray)',
+      fontWeight: 400
+    }
+  }, t.mostVisited)), rooms.filter(r => !r.vip).map(r => /*#__PURE__*/React.createElement(Row, {
+    key: r.name,
+    r: r
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 8
+    }
+  })), /*#__PURE__*/React.createElement(TabBar, {
+    t: t,
+    tab: "showrooms",
+    go: go,
+    guard: guard
+  }));
+}
+function Showroom({
+  go,
+  t,
+  room,
+  openChat
+}) {
+  const [slide, setSlide] = useState(0);
+  const cars = room.cars;
+  const c = cars[slide];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('showrooms')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, room.name), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      padding: '8px 0 4px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-sr-photo" + (room.vip ? ' vp-vip' : ''),
+    style: {
+      width: 96,
+      height: 96,
+      fontSize: 36,
+      margin: '0 auto'
+    }
+  }, room.letter), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      marginTop: 10,
+      fontSize: 20
+    }
+  }, room.name, " ", room.vip && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 13
+    }
+  }, "VIP")), /*#__PURE__*/React.createElement("div", {
+    className: "vp-stars",
+    style: {
+      fontSize: 15
+    }
+  }, '★'.repeat(room.stars), '☆'.repeat(5 - room.stars))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-big-ico",
+    style: {
+      justifyContent: 'center',
+      padding: '12px 0'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    onClick: () => openChat('room-' + room.name, room.name)
+  }, /*#__PURE__*/React.createElement("b", null, "💬"), t.msg), /*#__PURE__*/React.createElement("span", {
+    onClick: () => {}
+  }, /*#__PURE__*/React.createElement("b", null, "📍"), room.gov)), room.vip && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 16px 8px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    onClick: () => go('live')
+  }, "🔴 ", t.live)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section"
+  }, t.available, " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      fontWeight: 400
+    }
+  }, slide + 1, " / ", cars.length)), /*#__PURE__*/React.createElement(PostCard, {
+    p: c,
+    toast: () => {},
+    t: t,
+    openChat: openChat
+  })));
+}
+function Live({
+  go,
+  toast,
+  t
+}) {
+  const [exp, setExp] = useState(false);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('showrooms')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.live), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.liveNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'rgba(155,93,229,.4)',
+      color: '#c9a7f5',
+      background: 'rgba(155,93,229,.08)'
+    }
+  }, t.liveDemo), /*#__PURE__*/React.createElement("div", {
+    className: "vp-live"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "vp-live-badge",
+    style: {
+      insetInlineStart: 14
+    }
+  }, exp ? '' : '● LIVE'), /*#__PURE__*/React.createElement("div", {
+    className: "vp-logo vp-gold-text",
+    style: {
+      position: 'absolute',
+      top: 10,
+      fontSize: 15,
+      insetInlineEnd: 14
+    }
+  }, "VELOR", /*#__PURE__*/React.createElement("small", {
+    style: {
+      fontSize: 6
+    }
+  }, "CAR")), !exp && /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      color: 'var(--gray)'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 44
+    }
+  }, "📷"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 13,
+      marginTop: 8
+    }
+  }, t.liveStart)), exp && /*#__PURE__*/React.createElement("div", {
+    className: "vp-expired"
+  }, "EXPIRED"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      bottom: 12,
+      right: 0,
+      left: 0,
+      textAlign: 'center',
+      fontWeight: 800,
+      fontSize: 15
+    }
+  }, "معرض النيل")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 14px 18px',
+      display: 'flex',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      flex: 1
+    },
+    onClick: () => toast(t.captured)
+  }, "📸 ", t.capture), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1
+    },
+    onClick: () => setExp(!exp)
+  }, exp ? 'LIVE' : 'EXPIRED')));
+}
+
+/* ---------- add post wizard (functional) ---------- */
+const SHOTS = ['جانبية من أمام الفانوس (أولى)', 'أمامية', 'خلفية', 'الجانبان', 'الكراسي الأمامية', 'الكراسي الخلفية', 'الماتور', 'الشنطة مفتوحة'];
+function readPhoto(file) {
+  return new Promise(res => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const sc = Math.min(1, 480 / Math.max(img.width, img.height));
+      c.width = img.width * sc;
+      c.height = img.height * sc;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.55));
+    };
+    img.src = url;
+  });
+}
+function AddPost({
+  go,
+  toast,
+  t,
+  db,
+  setDb,
+  guard
+}) {
+  const [wz, setWz] = useState(0);
+  const [photos, setPhotos] = useState(Array(8).fill(null));
+  const [brand, setBrand] = useState(BRANDS[0]);
+  const [year, setYear] = useState('2022');
+  const [km, setKm] = useState('');
+  const [lic, setLic] = useState('');
+  const [fab, setFab] = useState(true);
+  const [painted, setPainted] = useState('');
+  const [mod, setMod] = useState(false);
+  const [modValue, setModValue] = useState('');
+  const [desc, setDesc] = useState('');
+  const [insp, setInsp] = useState('none');
+  const [chassis, setChassis] = useState('');
+  const [appNotes, setAppNotes] = useState('');
+  const [price, setPrice] = useState('');
+  const fileRefs = useRef([]);
+  const licRef = useRef(null);
+  const [licOk, setLicOk] = useState(false);
+  const suggested = suggestPrice(brand, parseInt(year) || 2022, parseInt(km.replace(/[^\d]/g, '')) || 0, fab, parseInt(modValue.replace(/[^\d]/g, '')) || 0);
+  const asked = parseInt(price.replace(/[^\d]/g, '')) || 0;
+  const over = asked - suggested;
+  const photoCount = photos.filter(Boolean).length;
+  const pick = async (i, f) => {
+    if (!f) return;
+    const d = await readPhoto(f);
+    const n = [...photos];
+    n[i] = d;
+    setPhotos(n);
+  };
+  const steps = [t.step1, t.step2, t.step3, t.step4];
+  const next = () => {
+    if (wz == 0 && photoCount < 4) {
+      toast(t.needPhotos);
+      return;
+    }
+    if (wz == 1 && (!km || !desc)) {
+      toast(t.needData);
+      return;
+    }
+    if (wz < 3) {
+      setWz(wz + 1);
+      return;
+    }
+    const finalAsked = asked || suggested;
+    const np = {
+      id: 'u' + Date.now(),
+      brand: brand.split(' ')[0],
+      model: brand.split(' ').slice(1).join(' ') || '',
+      year: parseInt(year) || 2022,
+      price: finalAsked.toLocaleString('en'),
+      km: km || '0',
+      desc,
+      seller: db.account ? (db.account.nick + ' ' + db.account.first).trim() : 'أنا',
+      kind: 'person',
+      rating: '—',
+      colors: ['#1f4d8a'],
+      photos: photos.filter(Boolean),
+      mine: true,
+      inspected: (parseInt(km.replace(/[^\d]/g, '')) || 0) <= 10 ? 'zero' : insp,
+      suggested: suggested.toLocaleString('en')
+    };
+    setDb({
+      posts: [np, ...db.posts]
+    });
+    toast(t.published);
+    setTimeout(() => go('foryou'), 900);
+  };
+  const bodies = [/*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.draftsNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      paddingTop: 0
+    }
+  }, t.photoGuide, " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      fontWeight: 400
+    }
+  }, photoCount, "/8 — ", t.tapPhoto)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-photo-grid"
+  }, SHOTS.map((x, i) => /*#__PURE__*/React.createElement("div", {
+    key: x,
+    className: "vp-ph" + (photos[i] ? ' vp-filled' : ''),
+    onClick: () => fileRefs.current[i]?.click()
+  }, /*#__PURE__*/React.createElement("input", {
+    ref: el => {
+      fileRefs.current[i] = el;
+    },
+    type: "file",
+    accept: "image/*",
+    capture: "environment",
+    style: {
+      display: 'none'
+    },
+    onChange: e => pick(i, e.target.files?.[0] || null)
+  }), photos[i] && /*#__PURE__*/React.createElement("img", {
+    src: photos[i],
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover'
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "vp-cap"
+  }, x), !photos[i] && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 20
+    }
+  }, "📷"))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 20px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: brand,
+    onChange: e => setBrand(e.target.value)
+  }, BRANDS.map(b => /*#__PURE__*/React.createElement("option", {
+    key: b
+  }, b))), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, t.brand)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: year,
+    onChange: e => setYear(e.target.value)
+  }, Array.from({
+    length: 18
+  }).map((_, i) => 2025 - i).map(y => /*#__PURE__*/React.createElement("option", {
+    key: y
+  }, y))), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, t.modelYear)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.km,
+    inputMode: "numeric",
+    value: km,
+    onChange: e => setKm(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.lic,
+    value: lic,
+    onChange: e => setLic(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      color: 'var(--gray)',
+      fontSize: 14
+    }
+  }, t.fabrika), [[true, t.yes], [false, t.no]].map(([v, l]) => /*#__PURE__*/React.createElement("span", {
+    key: l,
+    className: "vp-chip" + (fab == v ? ' vp-on' : ''),
+    onClick: () => setFab(v)
+  }, l))), !fab && /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.painted,
+    value: painted,
+    onChange: e => setPainted(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      color: 'var(--gray)',
+      fontSize: 14
+    }
+  }, t.modified), [[false, t.no], [true, t.yes]].map(([v, l]) => /*#__PURE__*/React.createElement("span", {
+    key: l,
+    className: "vp-chip" + (mod == v ? ' vp-on' : ''),
+    onClick: () => setMod(v)
+  }, l))), mod && /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.modValue,
+    inputMode: "numeric",
+    value: modValue,
+    onChange: e => setModValue(e.target.value)
+  })), (parseInt(km.replace(/[^\d]/g, '')) || 0) > 10 ? /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      color: 'var(--gray)',
+      fontSize: 14
+    }
+  }, t.inspQ), [['velor', t.inspVelor], ['none', t.inspNone]].map(pair => /*#__PURE__*/React.createElement("span", {
+    key: pair[0],
+    className: "vp-chip" + (insp == pair[0] ? ' vp-on' : ''),
+    onClick: () => setInsp(pair[0])
+  }, pair[1]))) : /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      color: 'var(--gray)',
+      fontSize: 14
+    }
+  }, t.inspQ), /*#__PURE__*/React.createElement("span", {
+    className: "vp-chip vp-on"
+  }, t.inspZero)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.notes,
+    value: desc,
+    onChange: e => setDesc(e.target.value)
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 20px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, "🔒 ", t.step3), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.chassis,
+    value: chassis,
+    onChange: e => setChassis(e.target.value)
+  })), /*#__PURE__*/React.createElement("input", {
+    ref: licRef,
+    type: "file",
+    accept: "image/*",
+    style: {
+      display: 'none'
+    },
+    onChange: () => {
+      setLicOk(true);
+      toast(t.attached);
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      borderStyle: 'dashed',
+      cursor: 'pointer'
+    },
+    onClick: () => licRef.current?.click()
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.licPhoto,
+    readOnly: true,
+    style: {
+      cursor: 'pointer'
+    },
+    value: licOk ? '✓' : ''
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)',
+      fontSize: 13
+    }
+  }, t.attach)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.appNotes,
+    value: appNotes,
+    onChange: e => setAppNotes(e.target.value)
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 20px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.suggested, ": ", /*#__PURE__*/React.createElement("b", null, suggested.toLocaleString('en'), " ", t.egp), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11,
+      opacity: .8
+    }
+  }, t.priceDemo)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: price,
+    onChange: e => setPrice(e.target.value),
+    inputMode: "numeric",
+    placeholder: suggested.toLocaleString('en')
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    }
+  }, t.price)), over > 30000 && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'rgba(229,72,77,.5)',
+      color: 'var(--red)',
+      background: 'rgba(229,72,77,.08)'
+    }
+  }, "⚠ ", t.capNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      margin: '0 0 12px'
+    }
+  }, t.commission, " ", fee(String(asked || suggested)), " ", t.egp, " ", t.andBuyer, " ", fee(String(asked || suggested)), " ", t.egp), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--orange)',
+      lineHeight: 1.9,
+      padding: '2px 4px 0'
+    }
+  }, t.warnPrice))];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('foryou')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.addPost), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42,
+      fontSize: 12,
+      color: 'var(--gold)'
+    }
+  }, t.drafts)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-steps"
+  }, steps.map((_, i) => /*#__PURE__*/React.createElement("i", {
+    key: i,
+    className: i <= wz ? 'vp-done' : ''
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      paddingTop: 0
+    }
+  }, steps[wz], " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      fontWeight: 400
+    }
+  }, wz + 1, " / 4")), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, bodies[wz], /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 10
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      padding: '12px 16px 18px',
+      background: '#131316',
+      borderTop: '1px solid #26262c'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      flex: 1.4
+    },
+    disabled: wz == 3 && over > 30000,
+    onClick: next
+  }, wz == 3 ? t.publish : t.next), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1,
+      visibility: wz == 0 ? 'hidden' : 'visible'
+    },
+    onClick: () => wz > 0 && setWz(wz - 1)
+  }, t.backBtn)));
+}
+
+/* ---------- messages (functional) ---------- */
+function Messages({
+  go,
+  toast,
+  t,
+  db,
+  openChat,
+  guard
+}) {
+  const keys = Object.keys(db.threads);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement(TopBar, {
+    t: t,
+    go: go,
+    toast: toast
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.msgsNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, keys.length == 0 && /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      color: 'var(--gray)',
+      padding: 40
+    }
+  }, t.noRes), keys.map(k => {
+    const th = db.threads[k];
+    const last = th.list[th.list.length - 1];
+    return /*#__PURE__*/React.createElement("div", {
+      key: k,
+      className: "vp-msg-row",
+      onClick: () => openChat(k, th.name)
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "vp-avatar"
+    }, th.name[0]), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("b", {
+      style: {
+        fontSize: 15
+      }
+    }, th.name), /*#__PURE__*/React.createElement("p", {
+      style: {
+        fontSize: 12.5,
+        color: 'var(--gray)',
+        marginTop: 2
+      }
+    }, last ? last.text : '')));
+  })), /*#__PURE__*/React.createElement(TabBar, {
+    t: t,
+    tab: "messages",
+    go: go,
+    guard: guard
+  }));
+}
+function Chat({
+  go,
+  t,
+  db,
+  setDb,
+  chatKey,
+  chatName
+}) {
+  const th = db.threads[chatKey] || {
+    name: chatName,
+    list: []
+  };
+  const [text, setText] = useState('');
+  const endRef = useRef(null);
+  useEffect(() => {
+    endRef.current?.scrollIntoView();
+  }, [th.list.length]);
+  const send = () => {
+    if (!text.trim()) return;
+    const list = [...th.list, {
+      me: true,
+      text: text.trim()
+    }];
+    setDb({
+      threads: {
+        ...db.threads,
+        [chatKey]: {
+          name: chatName,
+          list
+        }
+      }
+    });
+    setText('');
+    setTimeout(() => {
+      const cur = (loadDB().threads[chatKey] || {
+        name: chatName,
+        list: []
+      }).list;
+      setDb({
+        threads: {
+          ...loadDB().threads,
+          [chatKey]: {
+            name: chatName,
+            list: [...cur, {
+              me: false,
+              text: t.autoReply,
+              auto: true
+            }]
+          }
+        }
+      });
+    }, 1600);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('messages')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, chatName), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      padding: '8px 16px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8
+    }
+  }, th.list.map((m, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "vp-bubble" + (m.me ? ' vp-me' : '')
+  }, m.text, m.auto && /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: 'block',
+      fontSize: 10,
+      opacity: .6,
+      marginTop: 3
+    }
+  }, "auto"))), /*#__PURE__*/React.createElement("div", {
+    ref: endRef
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      padding: '12px 14px 18px',
+      background: '#131316',
+      borderTop: '1px solid #26262c'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-field",
+    style: {
+      flex: 1,
+      marginBottom: 0
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.chatPh,
+    value: text,
+    onChange: e => setText(e.target.value),
+    onKeyDown: e => e.key == 'Enter' && send()
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      width: 'auto',
+      padding: '12px 20px'
+    },
+    onClick: send
+  }, t.send)));
+}
+function Centers({
+  go,
+  t
+}) {
+  const centers = [['مركز VELOR للفحص — القاهرة', 'المعادي، شارع 9'], ['مركز VELOR للفحص — الجيزة', 'فيصل الرئيسي'], ['مركز VELOR للفحص — أسيوط', 'شارع الجمهورية']];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.cCenters), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.centersNote), centers.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c[0],
+    className: "vp-ctrl-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, "🔧"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15
+    }
+  }, c[0]), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      marginTop: 3
+    }
+  }, c[1]))))));
+}
+/* ---------- control center ---------- */
+function Control({
+  go,
+  toast,
+  t,
+  lang,
+  setLang,
+  db,
+  setDb,
+  guard
+}) {
+  const Row = ({
+    ico,
+    title,
+    sub,
+    fn
+  }) => /*#__PURE__*/React.createElement("div", {
+    className: "vp-ctrl-row",
+    onClick: fn
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, ico), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15.5
+    }
+  }, title), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      marginTop: 3,
+      lineHeight: 1.7
+    }
+  }, sub)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gray)'
+    }
+  }, "‹"));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement(TopBar, {
+    t: t,
+    go: go,
+    toast: toast
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll",
+    style: {
+      paddingTop: 6
+    }
+  }, db.account && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      marginBottom: 14
+    }
+  }, db.account.nick, " ", db.account.first, " ", db.account.last, " — ", /*#__PURE__*/React.createElement("b", {
+    dir: "ltr"
+  }, db.account.phone)), /*#__PURE__*/React.createElement(Row, {
+    ico: "👤",
+    title: t.cProfile,
+    sub: t.cProfileSub,
+    fn: () => toast('⏳ 24h')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: "🌐",
+    title: t.cLang,
+    sub: t.cLangSub,
+    fn: () => setLang(lang == 'ar' ? 'en' : 'ar')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: "📢",
+    title: t.cPosts,
+    sub: t.cPostsSub,
+    fn: () => go('myposts')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: "🔧",
+    title: t.cCenters,
+    sub: t.cCentersSub,
+    fn: () => go('centers')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: "📄",
+    title: t.cDocs,
+    sub: t.cDocsSub,
+    fn: () => toast('PDF ✓')
+  }), /*#__PURE__*/React.createElement(Row, {
+    ico: "⚙️",
+    title: t.cAcc,
+    sub: t.cAccSub,
+    fn: () => toast(t.cAcc)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.localNote), db.account && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 16px'
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    onClick: () => {
+      setDb({
+        authed: false
+      });
+      go('login');
+    }
+  }, t.logout))), /*#__PURE__*/React.createElement(TabBar, {
+    t: t,
+    tab: "control",
+    go: go,
+    guard: guard
+  }));
+}
+function MyPosts({
+  go,
+  toast,
+  t,
+  db,
+  setDb
+}) {
+  const mark = (id, msg) => {
+    setDb({
+      posts: db.posts.filter(p => p.id != id)
+    });
+    toast(msg);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "vp-screen"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-icon-btn",
+    onClick: () => go('control')
+  }, "→"), /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 17
+    }
+  }, t.cPosts), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 42
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-scroll"
+  }, db.posts.length == 0 && /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      color: 'var(--gray)',
+      padding: 40
+    }
+  }, t.noPosts), db.posts.map(p => /*#__PURE__*/React.createElement("div", {
+    key: p.id,
+    className: "vp-post",
+    style: {
+      padding: '14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15
+    }
+  }, p.brand, " ", p.model, " ", p.year), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold2)',
+      marginInlineStart: 10,
+      fontSize: 14
+    }
+  }, p.price, " ", t.egp), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      flex: 1,
+      padding: 11,
+      fontSize: 14
+    },
+    onClick: () => mark(p.id, t.soldDone)
+  }, "✓ ", t.sold), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1,
+      padding: 11,
+      fontSize: 14
+    },
+    onClick: () => mark(p.id, t.delPost)
+  }, "🗑 ", t.delPost))))));
+}
+
+/* ---------- root ---------- */
+function App() {
+  const [screen, setScreen] = useState(() => {
+    const d = memDB || loadDB();
+    return d.authed ? 'foryou' : 'login';
+  });
+  const [lang, setLang] = useState('ar');
+  const [room, setRoom] = useState(ROOMS[0]);
+  const [db, setDbState] = useState(() => memDB || loadDB());
+  const [otpCode, setOtpCode] = useState('');
+  const [chat, setChat] = useState({
+    key: '',
+    name: ''
+  });
+  const [toastMsg, setToastMsg] = useState(null);
+  const toast = m => setToastMsg({
+    m,
+    k: Date.now()
+  });
+  useEffect(() => {
+    if (!toastMsg) return;
+    const x = setTimeout(() => setToastMsg(null), 2400);
+    return () => clearTimeout(x);
+  }, [toastMsg]);
+  const setDb = p => setDbState(prev => {
+    const n = {
+      ...prev,
+      ...p
+    };
+    saveDB(n);
+    return n;
+  });
+  const t = lang == 'ar' ? AR : EN;
+  const needAuth = () => {
+    if (db.authed) return false;
+    toast(t.needAcc);
+    setScreen('signup');
+    return true;
+  };
+  const guard = s => {
+    if ((s == 'add' || s == 'messages') && needAuth()) return;
+    setScreen(s);
+  };
+  const openChat = (key, name) => {
+    if (needAuth()) return;
+    setChat({
+      key,
+      name
+    });
+    setScreen('chat');
+  };
+  const ctx = {
+    go: setScreen,
+    toast,
+    t,
+    lang,
+    setLang,
+    db,
+    setDb,
+    needAuth,
+    openChat
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    dir: lang == 'ar' ? 'rtl' : 'ltr',
+    className: "vp-outer"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-phone"
+  }, screen == 'login' && /*#__PURE__*/React.createElement(Login, ctx), screen == 'signup' && /*#__PURE__*/React.createElement(SignUp, {
+    ...ctx,
+    otpCode: otpCode,
+    setOtpCode: setOtpCode
+  }), screen == 'otp' && /*#__PURE__*/React.createElement(Otp, {
+    ...ctx,
+    otpCode: otpCode
+  }), screen == 'pending' && /*#__PURE__*/React.createElement(Pending, ctx), screen == 'sir' && /*#__PURE__*/React.createElement(Sir, ctx), screen == 'foryou' && /*#__PURE__*/React.createElement(ForYou, {
+    ...ctx,
+    guard: guard
+  }), screen == 'search' && /*#__PURE__*/React.createElement(Search, ctx), screen == 'showrooms' && /*#__PURE__*/React.createElement(Showrooms, {
+    ...ctx,
+    setRoom: setRoom,
+    guard: guard
+  }), screen == 'room' && /*#__PURE__*/React.createElement(Showroom, {
+    ...ctx,
+    room: room
+  }), screen == 'live' && /*#__PURE__*/React.createElement(Live, ctx), screen == 'add' && /*#__PURE__*/React.createElement(AddPost, {
+    ...ctx,
+    guard: guard
+  }), screen == 'messages' && /*#__PURE__*/React.createElement(Messages, {
+    ...ctx,
+    guard: guard
+  }), screen == 'chat' && /*#__PURE__*/React.createElement(Chat, {
+    ...ctx,
+    chatKey: chat.key,
+    chatName: chat.name
+  }), screen == 'control' && /*#__PURE__*/React.createElement(Control, {
+    ...ctx,
+    guard: guard
+  }), screen == 'myposts' && /*#__PURE__*/React.createElement(MyPosts, ctx), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), toastMsg && /*#__PURE__*/React.createElement("div", {
+    key: toastMsg.k,
+    className: "vp-toast"
+  }, toastMsg.m)));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
