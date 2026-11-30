@@ -159,39 +159,39 @@ const Art = ({
 
 const SEED = [{
   id: 's1',
-  brand: '賳賷爻丕賳',
-  model: '氐賳賷',
+  brand: 'نيسان',
+  model: 'صني',
   year: 2022,
   price: '640,000',
   km: '40,000',
-  desc: '賮丕亘乇賷賰丕 亘丕賱賰丕賲賱貙 丕爻鬲禺丿丕賲 卮禺氐賷貙 氐賷丕賳丞 丕賱鬲賵賰賷賱. 乇禺氐丞 爻丕乇賷丞 爻賳丞.',
-  seller: '賲毓乇囟 丕賱賳賷賱',
+  desc: 'فابريكا بالكامل، استخدام شخصي، صيانة التوكيل. رخصة سارية سنة.',
+  seller: 'معرض النيل',
   kind: 'dealer',
   rating: '4.8',
   inspected: 'velor',
   colors: ['#1f4d8a', '#173a68', '#1c4279']
 }, {
   id: 's2',
-  brand: '賴賷賵賳丿丕賷',
-  model: '廿賱賳鬲乇丕 HD',
+  brand: 'هيونداي',
+  model: 'إلنترا HD',
   year: 2021,
   price: '750,000',
   km: '85,000',
-  desc: '賮丕亘乇賷賰丕 亘乇賴 賵噩賵賴貙 丨丕賱丞 賲賲鬲丕夭丞貙 丕賱賲毓丕賷賳丞 賮賷 兀爻賷賵胤.',
-  seller: '賲丨賲丿 兀丨賲丿',
+  desc: 'فابريكا بره وجوه، حالة ممتازة، المعاينة في أسيوط.',
+  seller: 'محمد أحمد',
   kind: 'person',
   rating: '4.6',
   inspected: 'none',
   colors: ['#8a1f2d', '#6e1824', '#a22737']
 }, {
   id: 's3',
-  brand: '賰賷丕',
-  model: '爻亘賵乇鬲丕噩',
+  brand: 'كيا',
+  model: 'سبورتاج',
   year: 2023,
   price: '1,450,000',
   km: '18,000',
-  desc: '兀毓賱賶 賮卅丞貙 亘丕賳賵乇丕賲丕貙 囟賲丕賳 爻丕乇賷.',
-  seller: '賲毓乇囟 丕賱兀賲賱',
+  desc: 'أعلى فئة، بانوراما، ضمان ساري.',
+  seller: 'معرض الأمل',
   kind: 'dealer',
   rating: '4.4',
   inspected: 'velor',
@@ -203,55 +203,55 @@ const SEED = [{
   year: 2024,
   price: '980,000',
   km: '0',
-  desc: '夭賷乇賵貙 丕爻鬲賱丕賲 賮賵乇賷 賲賳 丕賱賲毓乇囟.',
-  seller: '賲毓乇囟 丕賱賲爻鬲賯亘賱',
+  desc: 'زيرو، استلام فوري من المعرض.',
+  seller: 'معرض المستقبل',
   kind: 'dealer',
   rating: '4.9',
   inspected: 'zero',
   colors: ['#4a2e5e', '#3a2349', '#553a6b']
 }];
 const ROOMS = [{
-  name: '賲毓乇囟 丕賱賳賷賱',
-  letter: '賳',
+  name: 'معرض النيل',
+  letter: 'ن',
   stars: 5,
-  gov: '丕賱賯丕賴乇丞',
+  gov: 'القاهرة',
   vip: true,
   cars: [SEED[0], SEED[2]]
 }, {
-  name: '賲毓乇囟 丕賱賲爻鬲賯亘賱',
-  letter: '賲',
+  name: 'معرض المستقبل',
+  letter: 'م',
   stars: 4,
-  gov: '丕賱噩賷夭丞',
+  gov: 'الجيزة',
   vip: true,
   cars: [SEED[3]]
 }, {
-  name: '賲毓乇囟 丕賱兀賲賱',
-  letter: '兀',
+  name: 'معرض الأمل',
+  letter: 'أ',
   stars: 4,
-  gov: '兀爻賷賵胤',
+  gov: 'أسيوط',
   cars: [SEED[2], SEED[1]]
 }, {
-  name: '賲毓乇囟 丕賱氐賮丕',
-  letter: '氐',
+  name: 'معرض الصفا',
+  letter: 'ص',
   stars: 3,
-  gov: '丕賱賲賳賷丕',
+  gov: 'المنيا',
   cars: [SEED[1]]
 }];
 
-/* demo market table (EGP, 2024 baseline) 鈥� production uses real market data + ML */
+/* demo market table (EGP, 2024 baseline) — production uses real market data + ML */
 const BASE = {
-  '賳賷爻丕賳 氐賳賷': 700000,
-  '賴賷賵賳丿丕賷 廿賱賳鬲乇丕': 820000,
-  '賰賷丕 爻亘賵乇鬲丕噩': 1500000,
+  'نيسان صني': 700000,
+  'هيونداي إلنترا': 820000,
+  'كيا سبورتاج': 1500000,
   'MG 5': 1000000,
-  '鬲賵賷賵鬲丕 賰賵乇賵賱丕': 1150000,
-  '卮賷賮乇賵賱賷賴 兀賵亘鬲乇丕': 560000,
-  '乇賷賳賵 賱賵噩丕賳': 540000,
-  '賰賷丕 爻賷乇丕鬲賵': 880000,
-  '賴賷賵賳丿丕賷 鬲賵爻丕賳': 1450000,
-  '賳賷爻丕賳 賯卮賯丕賷': 1350000,
-  '卮賷乇賷 兀乇賷夭賵 5': 620000,
-  '賮賷丕鬲 鬲賷亘賵': 640000
+  'تويوتا كورولا': 1150000,
+  'شيفروليه أوبترا': 560000,
+  'رينو لوجان': 540000,
+  'كيا سيراتو': 880000,
+  'هيونداي توسان': 1450000,
+  'نيسان قشقاي': 1350000,
+  'شيري أريزو 5': 620000,
+  'فيات تيبو': 640000
 };
 const BRANDS = Object.keys(BASE);
 function suggestPrice(key, year, km, fabrika, modValue) {
@@ -260,7 +260,7 @@ function suggestPrice(key, year, km, fabrika, modValue) {
   const expKm = Math.max(0, 2024 - year) * 20000;
   if (km > expKm) p *= Math.max(0.85, 1 - (km - expKm) / 1000000);
   if (!fabrika) p *= 0.93; // repairs discount ~7%
-  if (modValue > 0) p -= modValue * 0.30; // modified: 鈭�30% of mod value
+  if (modValue > 0) p -= modValue * 0.30; // modified: −30% of mod value
   return Math.max(50000, Math.round(p / 5000) * 5000);
 }
 const findBase = (brand, model) => {
@@ -311,7 +311,7 @@ function saveDB(db) {
 /* ---------- cloud (Supabase) ---------- */
 const SUPA_URL = 'https://tgqsvfwcivfgwimrmygm.supabase.co';
 const SUPA_KEY = 'sb_publishable_FkD0l9cceac45Xsc2optTA_D_mEDoc-';
-const LK_URL = '__LIVEKIT_URL__'; // wss://... 賲賳 賲卮乇賵毓 LiveKit 鈥� 賮丕囟賷 賷毓賳賷 丕賱亘孬 賱爻賴 賲卮 賲賮毓賾賱
+const LK_URL = '__LIVEKIT_URL__'; // wss://... من مشروع LiveKit — فاضي يعني البث لسه مش مفعّل
 const sb = window.supabase && SUPA_URL.indexOf('https://') == 0 ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
 const phoneMail = ph => ph.replace(/[^\d]/g, '') + '@velor.car';
 const profileToAccount = p => ({
@@ -331,9 +331,9 @@ const rowToPost = r => ({
   price: r.price,
   km: r.km || '0',
   desc: r.description || '',
-  seller: r.seller_name || '鈥�',
+  seller: r.seller_name || '—',
   kind: r.seller_kind == 'dealer' ? 'dealer' : 'person',
-  rating: '鈥�',
+  rating: '—',
   colors: ['#1f4d8a'],
   photos: r.photos && r.photos.length ? r.photos : undefined,
   inspected: r.inspected || 'none',
@@ -355,258 +355,258 @@ async function fetchServerPosts(uid) {
 
 /* ---------- i18n ---------- */
 const AR = {
-  tagline: '亘賷毓 賵卮乇丕亍 丕賱爻賷丕乇丕鬲 亘孬賯丞',
-  signIn: '鬲爻噩賷賱 丕賱丿禺賵賱',
-  signUp: '廿賳卮丕亍 丨爻丕亘',
-  guest: '鬲氐賮丨 賰囟賷賮',
-  phone: '乇賯賲 丕賱賴丕鬲賮',
-  pass: '賰賱賲丞 丕賱賲乇賵乇',
-  noAcc: '賱賷爻 賱丿賷賰 丨爻丕亘責',
-  haveAcc: '賱丿賷賰 丨爻丕亘 亘丕賱賮毓賱責',
-  needAcc: '爻噩賱 丨爻丕亘賸丕 兀賵賱賸丕 賱丕爻鬲禺丿丕賲 賴匕賴 丕賱賲賷夭丞',
-  needMail: '丕賰鬲亘 亘乇賷丿賸丕 廿賱賰鬲乇賵賳賷賸丕 兀賵 乇賯賲 賲賵亘丕賷賱 氐丨賷丨',
-  phoneOrMail: '丕賱亘乇賷丿 丕賱廿賱賰鬲乇賵賳賷 兀賵 乇賯賲 丕賱賲賵亘丕賷賱',
-  legacyPhone: '丨爻丕亘賰 賲爻噩賱 亘乇賯賲 賴丕鬲賮 賯亘賱 丕賱鬲丨丿賷孬責 丕賰鬲亘 丕賱乇賯賲 亘丿賱 丕賱廿賷賲賷賱',
-  otpSentWa: '兀乇爻賱賳丕 乇賲夭 丕賱鬲丨賯賯 毓賱賶 賵丕鬲爻丕亘',
-  otpSentMail: '兀乇爻賱賳丕 乇賲夭 丕賱鬲丨賯賯 廿賱賶 亘乇賷丿賰',
-  resent: '兀毓丿賳丕 廿乇爻丕賱 丕賱乇賲夭 廿賱賶 亘乇賷丿賰',
-  resendFail: '鬲毓匕乇 廿乇爻丕賱 丕賱乇賲夭 鈥� 丨丕賵賱 亘毓丿 賯賱賷賱',
-  resetBtn: '賳爻賷鬲 賰賱賲丞 丕賱賲乇賵乇責',
-  resetSent: '兀乇爻賱賳丕 乇丕亘胤 丕爻鬲毓丕丿丞 賰賱賲丞 丕賱賲乇賵乇 廿賱賶 亘乇賷丿賰',
-  deletedMsg: '鬲賲 丨匕賮 丕賱廿毓賱丕賳',
-  grantVip: '賲賳丨 VIP',
-  revokeVip: '廿賱睾丕亍 VIP',
-  pubPrivFail: '丕鬲賳卮乇 廿毓賱丕賳賰貙 賱賰賳 丕賱亘賷丕賳丕鬲 丕賱禺丕氐丞 (丕賱卮丕爻賷賴/丕賱乇禺氐丞) 賱賲 鬲購丨賮馗 鈥� 賷賲賰賳賰 廿毓丕丿丞 廿丿禺丕賱賴丕 賱丕丨賯賸丕',
-  first: '丕賱丕爻賲 丕賱兀賵賱',
-  middle: '丕賱丕爻賲 丕賱兀賵爻胤',
-  last: '丕賱丕爻賲 丕賱兀禺賷乇',
-  nick: '丕賱賰賳賷丞 (丿賰鬲賵乇 / 賲賴賳丿爻 / 丌禺乇)',
-  nid: '丕賱乇賯賲 丕賱賯賵賲賷',
-  idPhoto: '氐賵乇丞 丕賱亘胤丕賯丞 (丕賱賵卮)',
-  idBack: '氐賵乇丞 丕賱亘胤丕賯丞 (丕賱馗賴乇)',
-  mail: '丕賱亘乇賷丿 丕賱廿賱賰鬲乇賵賳賷 兀賵 乇賯賲 丕賱賲賵亘丕賷賱',
-  attach: '廿乇賮丕賯',
-  attached: '鬲賲 廿乇賮丕賯 丕賱氐賵乇丞',
-  captureId: '鬲氐賵賷乇 丕賱亘胤丕賯丞',
-  captureFront: '丕賱鬲賯胤 丕賱氐賵乇丞 丕賱兀賲丕賲賷丞',
-  captureBack: '丕賯賱亘 丕賱亘胤丕賯丞 賵丕賱鬲賯胤 丕賱氐賵乇丞 丕賱禺賱賮賷丞',
-  captureBtn: '丕賱鬲賯丕胤',
-  usePhoto: '丕爻鬲禺丿丕賲 丕賱氐賵乇丞',
-  retake: '廿毓丕丿丞 丕賱鬲氐賵賷乇',
-  camFail: '丕賱賲鬲氐賮丨 賲卮 賯丕丿乇 賷賮鬲丨 丕賱賰丕賲賷乇丕 鈥� 丕乇賮毓 氐賵乇 丕賱亘胤丕賯丞 賲賳 丕賱賲毓乇囟',
-  idBoth: '鉁� 丕賱賵卮 賵丕賱馗賴乇',
-  waDoneNextMail: '乇賯賲賰 丕鬲兀賰丿 鉁� 鈥� 亘丕賯賷 禺胤賵丞 兀禺賷乇丞: 丕賰鬲亘 丕賱賰賵丿 丕賱賱賷 丕鬲亘毓鬲 毓賱賶 亘乇賷丿賰',
-  testOnlyTitle: '賵囟毓 鬲噩乇賷亘賷 賮賯胤',
-  testOnlyMsg: '丕鬲爻噩賱 丨爻丕亘 鬲噩乇賷亘賷貙 賱賰賳 鬲兀賰賷丿 丕賱賴賵賷丞 賱爻賴 賲卮 賲鬲賮毓賾賱 毓賱賶 丕賱爻賷乇賮乇. 毓卮丕賳 兀賲丕賳賰貙 氐賵乇丞 亘胤丕賯鬲賰 賲卮 賴鬲鬲禺夭賳 賮賷 丕賱賵囟毓 丿賴. 丕爻鬲賳賶 賱丨丿 賲丕 丕賱鬲賮毓賷賱 賷噩賴夭 賵爻噩賾賱 鬲丕賳賷.',
-  otpTitle: '兀丿禺賱 乇賲夭 丕賱鬲丨賯賯',
-  otpSent: '乇賲夭 丕賱鬲丨賯賯 賱乇賯賲',
-  otpDemo: '賳爻禺丞 鬲噩乇賷亘賷丞: 賮賷 丕賱鬲胤亘賷賯 丕賱賳賴丕卅賷 賷氐賱賰 丕賱乇賲夭 亘乇爻丕賱丞 SMS. 乇賲夭賰 丕賱丌賳:',
-  otpWrong: '丕賱乇賲夭 睾賷乇 氐丨賷丨',
-  confirm: '鬲兀賰賷丿',
-  resend: '廿毓丕丿丞 丕賱廿乇爻丕賱 亘毓丿',
-  sec: '孬丕賳賷丞',
-  pending: '丨爻丕亘賰 賯賷丿 丕賱賲乇丕噩毓丞',
-  pendingSub: '丕賱廿丿丕乇丞 亘鬲乇丕噩毓 丨爻丕亘賰 丕賱噩丿賷丿. 丕乇噩毓 亘毓丿 賮鬲乇丞 賵丿賵爻 丿禺賵賱 丕賱鬲胤亘賷賯 鈥� 賱賵 丕鬲賯亘賱 賴賷丿禺賱賰 毓賱賶 胤賵賱.',
-  enter: '丿禺賵賱 丕賱鬲胤亘賷賯',
-  stillPending: '丨爻丕亘賰 賱爻賴 賯賷丿 丕賱賲乇丕噩毓丞',
-  signFail: '鬲毓匕乇 廿賳卮丕亍 丕賱丨爻丕亘. 賴賱 乇賯賲 丕賱賴丕鬲賮 賲爻噩賱 賲賳 賯亘賱責',
-  pubFail: '賮卮賱 丕賱賳卮乇貙 丨丕賵賱 賲乇丞 兀禺乇賶',
-  adminPending: '胤賱亘丕鬲 丕賱丨爻丕亘丕鬲 丕賱噩丿賷丿丞',
-  approve: '賯亘賵賱',
-  reject: '乇賮囟',
-  approvedMsg: '鬲賲 賯亘賵賱 丕賱丨爻丕亘 鉁�',
-  rejectedMsg: '鬲賲 乇賮囟 丕賱丨爻丕亘',
-  noPending: '賱丕 鬲賵噩丿 胤賱亘丕鬲 噩丿賷丿丞',
-  checking: '噩丕乇賺 丕賱鬲丨賯賯鈥�',
-  ocrBusy: '噩丕乇賷 賯乇丕亍丞 亘賷丕賳丕鬲 丕賱亘胤丕賯丞鈥�',
-  ocrFound: '鬲賲鬲 賯乇丕亍丞 丕賱亘胤丕賯丞 鈥� 乇丕噩毓 丕賱亘賷丕賳丕鬲 賵毓丿賾賱賴丕 賱賵 賮賷賴丕 禺胤兀',
-  ocrMiss: '鬲毓匕乇鬲 丕賱賯乇丕亍丞 丕賱丌賱賷丞 鈥� 丕賰鬲亘 丕賱亘賷丕賳丕鬲 賷丿賵賷賸丕',
-  ocrData: '亘賷丕賳丕鬲 丕賱亘胤丕賯丞 丕賱賲賯乇賵亍丞',
-  viewId: '毓乇囟 丕賱亘胤丕賯丞 (丕賱賵卮)',
-  viewIdBack: '毓乇囟 丕賱亘胤丕賯丞 (丕賱馗賴乇)',
-  allAccounts: '賰賱 丕賱丨爻丕亘丕鬲',
-  idSaveFail: '丕鬲爻噩賱 丨爻丕亘賰貙 亘爻 氐賵乇丞 丕賱亘胤丕賯丞 賲鬲禺夭賳鬲卮 鈥� 丕賱兀丿賲賳 賲賲賰賳 賷胤賱亘賴丕 賲賳賰 賱丕丨賯賸丕',
-  forYou: '賱賰',
-  showrooms: '丕賱賲毓丕乇囟',
-  addPost: '廿囟丕賮丞 賲賳卮賵乇',
-  messages: '丕賱乇爻丕卅賱',
-  control: '賲乇賰夭 丕賱鬲丨賰賲',
-  searchPh: '丕亘丨孬 毓賳 爻賷丕乇丞 兀賵 賲丕乇賰丞鈥�',
-  dealer: '鬲丕噩乇',
-  person: '卮禺氐 毓丕丿賷',
-  msg: '賲乇丕爻賱丞',
-  egp: '噩賳賷賴',
-  vipRooms: '賲毓丕乇囟 VIP',
-  normalRooms: '丕賱賲毓丕乇囟',
-  vipLock: '丿禺賵賱 賯爻賲 VIP 賷鬲胤賱亘 丿賮毓 賲亘賱睾 賱賲乇丞 賵丕丨丿丞 兀賵 卮乇丕亍 爻賷丕乇丕鬲 亘兀賰孬乇 賲賳 賲賱賷賵賳 噩賳賷賴貙 賱丨賲丕賷丞 亘賷丕賳丕鬲 賴匕賴 丕賱賲毓丕乇囟.',
-  vipReq: '胤賱亘 丕賳囟賲丕賲 VIP',
-  vipSent: '鬲賲 丕爻鬲賱丕賲 胤賱亘 VIP 賵爻賷購乇丕噩毓',
-  mostVisited: '賲乇鬲亘丞 賲賳 丕賱兀賰孬乇 夭賷丕乇丞',
-  viewRoom: '氐賮丨丞 丕賱賲毓乇囟',
-  location: '丕賱賲賵賯毓',
-  call: '丕鬲氐丕賱',
-  available: '丕賱爻賷丕乇丕鬲 丕賱賲鬲丕丨丞',
-  drafts: '丕賱賲卮丕乇賷毓 (Drafts)',
-  draftsNote: '丨賮馗 丕賱賲爻賵丿丕鬲 賵賲爻丨 丕賱氐賵乇 亘丕賱匕賰丕亍 丕賱丕氐胤賳丕毓賷 AI Scan 賲賷夭丞 賯賷丿 丕賱鬲胤賵賷乇 鈥� 爻鬲鬲丕丨 賱賲毓丕乇囟 VIP 賵丕賱鬲噩丕乇 丕賱匕賷賳 鬲禺胤鬲 賲亘賷毓丕鬲賴賲 賲賱賷賵賳賷 噩賳賷賴.',
-  step1: '丕賱氐賵乇',
-  step2: '亘賷丕賳丕鬲 丕賱爻賷丕乇丞',
-  step3: '亘賷丕賳丕鬲 禺丕氐丞 (賱丕 鬲馗賴乇)',
-  step4: '丕賱爻毓乇 賵丕賱賳卮乇',
-  photoGuide: '丕賱鬲乇鬲賷亘 丕賱賲賵氐賶 亘賴 賱賱鬲氐賵賷乇',
-  tapPhoto: '丕囟睾胤 賱廿囟丕賮丞 氐賵乇丞 賲賳 賴丕鬲賮賰',
-  brand: '賲丕乇賰丞 賵賲賵丿賷賱 丕賱爻賷丕乇丞',
-  modelYear: '爻賳丞 丕賱賲賵丿賷賱',
-  km: '丕賱賰賷賱賵賲鬲乇丕鬲',
-  lic: '賲丿丞 丕賱乇禺氐丞 賵丕爻賲 丕賱賲乇賵乇',
-  fabrika: '賴賱 丕賱爻賷丕乇丞 賮丕亘乇賷賰丕責',
-  painted: '兀賲丕賰賳 丕賱丿賴丕賳',
-  chassis: '乇賯賲 丕賱卮丕爻賷賴',
-  licPhoto: '氐賵乇丞 丕賱乇禺氐丞',
-  notes: '賲賱丕丨馗丕鬲 毓丕賲丞',
-  modified: '賴賱 丕賱爻賷丕乇丞 賲毓丿賱丞責',
-  modValue: '賯賷賲丞 丕賱鬲毓丿賷賱丕鬲 亘丕賱噩賳賷賴',
-  appNotes: '賲賱丕丨馗丕鬲 賱賱亘乇賳丕賲噩',
-  price: '丕賱爻毓乇 丕賱賲胤賱賵亘',
-  suggested: '丕賱爻毓乇 丕賱賲賯鬲乇丨 賲賳 VELOR',
-  priceDemo: '爻毓乇 丕爻鬲乇卮丕丿賷 賲賳 噩丿賵賱 爻賵賯 鬲噩乇賷亘賷. 賮賷 丕賱廿賳鬲丕噩 賷毓賲賱 賲丨乇賰 匕賰丕亍 丕氐胤賳丕毓賷 賲丿乇亘 毓賱賶 兀爻毓丕乇 丕賱爻賵賯.',
-  capNote: '賱丕 賷賲賰賳 鬲噩丕賵夭 丕賱爻毓乇 丕賱賲賯鬲乇丨 亘兀賰孬乇 賲賳 30,000 噩賳賷賴.',
-  warnPrice: '賱丕 鬲囟賷賮 爻毓乇賸丕 賲亘丕賱睾賸丕 賮賷賴 丨鬲賶 賱丕 賷鬲噩丕賴賱 丕賱賲卮鬲乇賷 丕賱賲賳卮賵乇. 丕賱鬲噩丕賵夭 丕賱賲鬲賰乇乇 賱賱爻毓乇 丕賱毓丕丿賱 賷毓乇賾囟 丕賱丨爻丕亘 賱賱賲乇丕噩毓丞 賲賳 丕賱廿丿丕乇丞 賵賯丿 賷氐賱 賱賱丨馗乇 賵賮賯 爻賷丕爻丞 VELOR.',
-  next: '丕賱鬲丕賱賷',
-  backBtn: '丕賱爻丕亘賯',
-  publish: '賳卮乇 丕賱廿毓賱丕賳',
-  published: '鬲賲 賳卮乇 廿毓賱丕賳賰 亘賳噩丕丨',
-  needPhotos: '兀囟賮 4 氐賵乇 毓賱賶 丕賱兀賯賱',
-  needData: '兀賰賲賱 亘賷丕賳丕鬲 丕賱爻賷丕乇丞 兀賵賱賸丕',
-  msgsNote: '賲丨丕丿孬丕鬲 丕賱丨爻丕亘丕鬲 丕賱丨賯賷賯賷丞 賲丨賮賵馗丞 賵鬲氐賱 賱賱胤乇賮賷賳 鈥� 賲丨丕丿孬丕鬲 丕賱亘賷丕賳丕鬲 丕賱鬲噩乇賷亘賷丞 賱賱賲毓丕賷賳丞 賮賯胤.',
-  support: '禺丿賲丞 毓賲賱丕亍 VELOR',
-  chatPh: '丕賰鬲亘 乇爻丕賱鬲賰鈥�',
-  autoReply: '卮賰乇賸丕 賱鬲賵丕氐賱賰貙 爻賳乇丿 毓賱賷賰 賯乇賷亘賸丕. (乇丿 鬲賱賯丕卅賷 鬲噩乇賷亘賷)',
-  send: '廿乇爻丕賱',
-  commission: '毓賲賵賱丞 VELOR 2.25% 賲賯爻賵賲丞: 賷丿賮毓 丕賱亘丕卅毓',
-  andBuyer: '賵賷丿賮毓 丕賱賲卮鬲乇賷',
-  cRooms: '廿囟丕賮丞 賲毓乇囟',
-  cRoomsSub: '爻噩賾賱 賲毓乇囟賸丕 賵丕乇亘胤賴 亘丨爻丕亘 丕賱鬲丕噩乇 亘乇賯賲 賴丕鬲賮賴 鈥� 賲賳卮賵乇丕鬲 丕賱賲毓乇囟 鬲馗賴乇 賮賷 氐賮丨鬲賴 賮賯胤',
-  roomName: '丕爻賲 丕賱賲毓乇囟',
-  roomGov: '丕賱賲丨丕賮馗丞',
-  ownerPhone: '乇賯賲 賴丕鬲賮 氐丕丨亘 丕賱賲毓乇囟',
-  addRoomBtn: '廿囟丕賮丞 丕賱賲毓乇囟',
-  ownerNotFound: '賱丕 賷賵噩丿 丨爻丕亘 亘賴匕丕 丕賱乇賯賲 鈥� 丕賱鬲丕噩乇 賷爻噩賾賱 丨爻丕亘賴 兀賵賱賸丕',
-  roomAdded: '鬲賲鬲 廿囟丕賮丞 丕賱賲毓乇囟 賵乇亘胤賴 亘丕賱丨爻丕亘',
-  roomsList: '丕賱賲毓丕乇囟 丕賱賲爻噩賱丞',
-  roomDelDone: '鬲賲 丨匕賮 丕賱賲毓乇囟 鈥� 賲賳卮賵乇丕鬲賴 鬲亘賯賶 賰賲賳卮賵乇丕鬲 卮禺氐賷丞',
-  needRoomData: '丕賰鬲亘 丕爻賲 丕賱賲毓乇囟 賵乇賯賲 賴丕鬲賮 丕賱賲丕賱賰',
-  savedCars: '丕賱爻賷丕乇丕鬲 丕賱賲丨賮賵馗丞',
-  noSaved: '賱丕 鬲賵噩丿 爻賷丕乇丕鬲 賲丨賮賵馗丞 亘毓丿',
-  saved: '兀購囟賷賮鬲 廿賱賶 丕賱賲丨賮賵馗丕鬲',
-  unsaved: '兀購夭賷賱鬲 賲賳 丕賱賲丨賮賵馗丕鬲',
-  viewSeller: '氐賮丨丞 丕賱亘丕卅毓',
-  sellerPosts: '廿毓賱丕賳丕鬲 丕賱亘丕卅毓',
-  bookBtn: '丨噩夭 賲毓丕賷賳丞',
-  booked: '鬲賲 廿乇爻丕賱 胤賱亘 丕賱賲毓丕賷賳丞 賱賱亘丕卅毓',
-  bookings: '丕賱丨噩賵夭丕鬲',
-  bookingsSub: '胤賱亘丕鬲 賲毓丕賷賳丞 亘丿賵賳 丿賮毓 鈥� 賳馗丕賲 丕賱毓乇亘賵賳 賵丕賱賲丿賮賵毓丕鬲 賱賲 賷購賮毓賾賱 亘毓丿',
-  noBookings: '賱丕 鬲賵噩丿 丨噩賵夭丕鬲',
-  inBookings: '胤賱亘丕鬲 賵丕乇丿丞 毓賱賶 廿毓賱丕賳丕鬲賷',
-  myBookings: '胤賱亘丕鬲賷',
-  bkPending: '亘丕賳鬲馗丕乇 丕賱鬲兀賰賷丿',
-  bkConfirmed: '賲丐賰丿',
-  bkCanceled: '賲賱睾賷',
-  bkConfirm: '鬲兀賰賷丿',
-  bkCancel: '廿賱睾丕亍',
-  bkConfirmedMsg: '鬲賲 鬲兀賰賷丿 丕賱丨噩夭',
-  bkCanceledMsg: '兀購賱睾賷 丕賱丨噩夭',
-  cantBookOwn: '賱丕 賷賲賰賳 丨噩夭 廿毓賱丕賳賰',
-  openRoom: '氐賮丨丞 丕賱賲毓乇囟',
-  adminDash: '賱賵丨丞 丕賱廿丿丕乇丞',
-  admAccounts: '丕賱丨爻丕亘丕鬲 賵丕賱胤賱亘丕鬲',
-  admStats: '廿丨氐丕卅賷丕鬲 卮賴乇賷丞',
-  admRevenue: '丕賱毓賲賵賱丕鬲 賵丕賱廿賷乇丕丿丕鬲',
-  admUsers: '丨爻丕亘',
-  admPosts: '廿毓賱丕賳',
-  admBookings: '丨噩夭',
-  admThisMonth: '賴匕丕 丕賱卮賴乇',
-  admLastMonth: '丕賱卮賴乇 丕賱賲丕囟賷',
-  admTotal: '丕賱廿噩賲丕賱賷',
-  admPotential: '毓賲賵賱丞 賲丨鬲賲賱丞 (睾賷乇 賲丨氐賱丞)',
-  admNoPay: '丕賱賲丿賮賵毓丕鬲 睾賷乇 賲賮毓賾賱丞 鈥� 賱丕 廿賷乇丕丿丕鬲 賮毓賱賷丞 亘毓丿. 丕賱兀乇賯丕賲 兀丿賳丕賴 丕爻鬲乇卮丕丿丞 賲賳 兀爻毓丕乇 丕賱廿毓賱丕賳丕鬲 賵丕賱丨噩賵夭丕鬲 丕賱賲丐賰丿丞.',
-  admGmv: '廿噩賲丕賱賷 兀爻毓丕乇 丕賱廿毓賱丕賳丕鬲 丕賱賲毓乇賵囟丞',
-  admConfirmed: '丨噩賵夭丕鬲 賲丐賰丿丞',
-  suspend: '廿賷賯丕賮 丕賱丨爻丕亘',
-  reactivate: '廿毓丕丿丞 鬲賮毓賷賱',
-  suspended: '賲賵賯賵賮',
-  suspendedMsg: '鬲賲 廿賷賯丕賮 丕賱丨爻丕亘',
-  reactivatedMsg: '鬲賲鬲 廿毓丕丿丞 鬲賮毓賷賱 丕賱丨爻丕亘',
-  accSuspended: '鬲賲 廿賷賯丕賮 丨爻丕亘賰 賲賳 丕賱廿丿丕乇丞 鈥� 鬲賵丕氐賱 賲毓 禺丿賲丞 丕賱毓賲賱丕亍',
-  cProfile: '廿毓丿丕丿丕鬲 丕賱賲賱賮 丕賱卮禺氐賷',
-  cProfileSub: '賯賷丿 丕賱鬲胤賵賷乇: 鬲睾賷賷乇 丕賱氐賵乇丞 賵丕賱賰賳賷丞 賵乇賯賲 丕賱賴丕鬲賮 賵丕賱廿賷賲賷賱',
-  cLang: '廿毓丿丕丿丕鬲 丕賱賱睾丞',
-  cLangSub: '毓乇亘賷 / English',
-  cPosts: '賲賳卮賵乇丕鬲賷',
-  cPostsSub: '廿丿丕乇丞 廿毓賱丕賳丕鬲賰 丕賱賲賳卮賵乇丞',
-  cDocs: '丕爻鬲禺乇丕噩 賵孬丕卅賯',
-  cDocsSub: '賯賷丿 丕賱鬲胤賵賷乇: 賵孬賷賯丞 亘賷毓 兀賵 卮乇丕亍 兀賵 賰卮賮 亘氐賷睾丞 PDF',
-  cAcc: '廿毓丿丕丿丕鬲 丕賱丨爻丕亘',
-  cAccSub: '賯賷丿 丕賱鬲胤賵賷乇: 廿賷賯丕賮 丕賱丨爻丕亘 賲丐賯鬲賸丕 兀賵 丨匕賮賴 賳賴丕卅賷賸丕',
-  logout: '鬲爻噩賷賱 丕賱禺乇賵噩',
-  sold: '鬲賲 丕賱亘賷毓',
-  soldDone: '賲亘乇賵賰! 丨購匕賮 丕賱廿毓賱丕賳 賰賲丕 賮賷 丕賱賯賵丕毓丿',
-  delPost: '丨匕賮 丕賱廿毓賱丕賳',
-  noPosts: '賱丕 鬲賵噩丿 賲賳卮賵乇丕鬲 亘毓丿',
-  localNote: '丨爻丕亘賰 賵賲賳卮賵乇丕鬲賰 賲丨賮賵馗丞 毓賱賶 賯丕毓丿丞 亘賷丕賳丕鬲 賲卮乇賵毓賰 賮賷 Supabase.',
+  tagline: 'بيع وشراء السيارات بثقة',
+  signIn: 'تسجيل الدخول',
+  signUp: 'إنشاء حساب',
+  guest: 'تصفح كضيف',
+  phone: 'رقم الهاتف',
+  pass: 'كلمة المرور',
+  noAcc: 'ليس لديك حساب؟',
+  haveAcc: 'لديك حساب بالفعل؟',
+  needAcc: 'سجل حسابًا أولًا لاستخدام هذه الميزة',
+  needMail: 'اكتب بريدًا إلكترونيًا أو رقم موبايل صحيح',
+  phoneOrMail: 'البريد الإلكتروني أو رقم الموبايل',
+  legacyPhone: 'حسابك مسجل برقم هاتف قبل التحديث؟ اكتب الرقم بدل الإيميل',
+  otpSentWa: 'أرسلنا رمز التحقق على واتساب',
+  otpSentMail: 'أرسلنا رمز التحقق إلى بريدك',
+  resent: 'أعدنا إرسال الرمز إلى بريدك',
+  resendFail: 'تعذر إرسال الرمز — حاول بعد قليل',
+  resetBtn: 'نسيت كلمة المرور؟',
+  resetSent: 'أرسلنا رابط استعادة كلمة المرور إلى بريدك',
+  deletedMsg: 'تم حذف الإعلان',
+  grantVip: 'منح VIP',
+  revokeVip: 'إلغاء VIP',
+  pubPrivFail: 'اتنشر إعلانك، لكن البيانات الخاصة (الشاسيه/الرخصة) لم تُحفظ — يمكنك إعادة إدخالها لاحقًا',
+  first: 'الاسم الأول',
+  middle: 'الاسم الأوسط',
+  last: 'الاسم الأخير',
+  nick: 'الكنية (دكتور / مهندس / آخر)',
+  nid: 'الرقم القومي',
+  idPhoto: 'صورة البطاقة (الوش)',
+  idBack: 'صورة البطاقة (الظهر)',
+  mail: 'البريد الإلكتروني أو رقم الموبايل',
+  attach: 'إرفاق',
+  attached: 'تم إرفاق الصورة',
+  captureId: 'تصوير البطاقة',
+  captureFront: 'التقط الصورة الأمامية',
+  captureBack: 'اقلب البطاقة والتقط الصورة الخلفية',
+  captureBtn: 'التقاط',
+  usePhoto: 'استخدام الصورة',
+  retake: 'إعادة التصوير',
+  camFail: 'المتصفح مش قادر يفتح الكاميرا — ارفع صور البطاقة من المعرض',
+  idBoth: '✓ الوش والظهر',
+  waDoneNextMail: 'رقمك اتأكد ✓ — باقي خطوة أخيرة: اكتب الكود اللي اتبعت على بريدك',
+  testOnlyTitle: 'وضع تجريبي فقط',
+  testOnlyMsg: 'اتسجل حساب تجريبي، لكن تأكيد الهوية لسه مش متفعّل على السيرفر. عشان أمانك، صورة بطاقتك مش هتتخزن في الوضع ده. استنى لحد ما التفعيل يجهز وسجّل تاني.',
+  otpTitle: 'أدخل رمز التحقق',
+  otpSent: 'رمز التحقق لرقم',
+  otpDemo: 'نسخة تجريبية: في التطبيق النهائي يصلك الرمز برسالة SMS. رمزك الآن:',
+  otpWrong: 'الرمز غير صحيح',
+  confirm: 'تأكيد',
+  resend: 'إعادة الإرسال بعد',
+  sec: 'ثانية',
+  pending: 'حسابك قيد المراجعة',
+  pendingSub: 'الإدارة بتراجع حسابك الجديد. ارجع بعد فترة ودوس دخول التطبيق — لو اتقبل هيدخلك على طول.',
+  enter: 'دخول التطبيق',
+  stillPending: 'حسابك لسه قيد المراجعة',
+  signFail: 'تعذر إنشاء الحساب. هل رقم الهاتف مسجل من قبل؟',
+  pubFail: 'فشل النشر، حاول مرة أخرى',
+  adminPending: 'طلبات الحسابات الجديدة',
+  approve: 'قبول',
+  reject: 'رفض',
+  approvedMsg: 'تم قبول الحساب ✓',
+  rejectedMsg: 'تم رفض الحساب',
+  noPending: 'لا توجد طلبات جديدة',
+  checking: 'جارٍ التحقق…',
+  ocrBusy: 'جاري قراءة بيانات البطاقة…',
+  ocrFound: 'تمت قراءة البطاقة — راجع البيانات وعدّلها لو فيها خطأ',
+  ocrMiss: 'تعذرت القراءة الآلية — اكتب البيانات يدويًا',
+  ocrData: 'بيانات البطاقة المقروءة',
+  viewId: 'عرض البطاقة (الوش)',
+  viewIdBack: 'عرض البطاقة (الظهر)',
+  allAccounts: 'كل الحسابات',
+  idSaveFail: 'اتسجل حسابك، بس صورة البطاقة متخزنتش — الأدمن ممكن يطلبها منك لاحقًا',
+  forYou: 'لك',
+  showrooms: 'المعارض',
+  addPost: 'إضافة منشور',
+  messages: 'الرسائل',
+  control: 'مركز التحكم',
+  searchPh: 'ابحث عن سيارة أو ماركة…',
+  dealer: 'تاجر',
+  person: 'شخص عادي',
+  msg: 'مراسلة',
+  egp: 'جنيه',
+  vipRooms: 'معارض VIP',
+  normalRooms: 'المعارض',
+  vipLock: 'دخول قسم VIP يتطلب دفع مبلغ لمرة واحدة أو شراء سيارات بأكثر من مليون جنيه، لحماية بيانات هذه المعارض.',
+  vipReq: 'طلب انضمام VIP',
+  vipSent: 'تم استلام طلب VIP وسيُراجع',
+  mostVisited: 'مرتبة من الأكثر زيارة',
+  viewRoom: 'صفحة المعرض',
+  location: 'الموقع',
+  call: 'اتصال',
+  available: 'السيارات المتاحة',
+  drafts: 'المشاريع (Drafts)',
+  draftsNote: 'حفظ المسودات ومسح الصور بالذكاء الاصطناعي AI Scan ميزة قيد التطوير — ستتاح لمعارض VIP والتجار الذين تخطت مبيعاتهم مليوني جنيه.',
+  step1: 'الصور',
+  step2: 'بيانات السيارة',
+  step3: 'بيانات خاصة (لا تظهر)',
+  step4: 'السعر والنشر',
+  photoGuide: 'الترتيب الموصى به للتصوير',
+  tapPhoto: 'اضغط لإضافة صورة من هاتفك',
+  brand: 'ماركة وموديل السيارة',
+  modelYear: 'سنة الموديل',
+  km: 'الكيلومترات',
+  lic: 'مدة الرخصة واسم المرور',
+  fabrika: 'هل السيارة فابريكا؟',
+  painted: 'أماكن الدهان',
+  chassis: 'رقم الشاسيه',
+  licPhoto: 'صورة الرخصة',
+  notes: 'ملاحظات عامة',
+  modified: 'هل السيارة معدلة؟',
+  modValue: 'قيمة التعديلات بالجنيه',
+  appNotes: 'ملاحظات للبرنامج',
+  price: 'السعر المطلوب',
+  suggested: 'السعر المقترح من VELOR',
+  priceDemo: 'سعر استرشادي من جدول سوق تجريبي. في الإنتاج يعمل محرك ذكاء اصطناعي مدرب على أسعار السوق.',
+  capNote: 'لا يمكن تجاوز السعر المقترح بأكثر من 30,000 جنيه.',
+  warnPrice: 'لا تضيف سعرًا مبالغًا فيه حتى لا يتجاهل المشتري المنشور. التجاوز المتكرر للسعر العادل يعرّض الحساب للمراجعة من الإدارة وقد يصل للحظر وفق سياسة VELOR.',
+  next: 'التالي',
+  backBtn: 'السابق',
+  publish: 'نشر الإعلان',
+  published: 'تم نشر إعلانك بنجاح',
+  needPhotos: 'أضف 4 صور على الأقل',
+  needData: 'أكمل بيانات السيارة أولًا',
+  msgsNote: 'محادثات الحسابات الحقيقية محفوظة وتصل للطرفين — محادثات البيانات التجريبية للمعاينة فقط.',
+  support: 'خدمة عملاء VELOR',
+  chatPh: 'اكتب رسالتك…',
+  autoReply: 'شكرًا لتواصلك، سنرد عليك قريبًا. (رد تلقائي تجريبي)',
+  send: 'إرسال',
+  commission: 'عمولة VELOR 2.25% مقسومة: يدفع البائع',
+  andBuyer: 'ويدفع المشتري',
+  cRooms: 'إضافة معرض',
+  cRoomsSub: 'سجّل معرضًا واربطه بحساب التاجر برقم هاتفه — منشورات المعرض تظهر في صفحته فقط',
+  roomName: 'اسم المعرض',
+  roomGov: 'المحافظة',
+  ownerPhone: 'رقم هاتف صاحب المعرض',
+  addRoomBtn: 'إضافة المعرض',
+  ownerNotFound: 'لا يوجد حساب بهذا الرقم — التاجر يسجّل حسابه أولًا',
+  roomAdded: 'تمت إضافة المعرض وربطه بالحساب',
+  roomsList: 'المعارض المسجلة',
+  roomDelDone: 'تم حذف المعرض — منشوراته تبقى كمنشورات شخصية',
+  needRoomData: 'اكتب اسم المعرض ورقم هاتف المالك',
+  savedCars: 'السيارات المحفوظة',
+  noSaved: 'لا توجد سيارات محفوظة بعد',
+  saved: 'أُضيفت إلى المحفوظات',
+  unsaved: 'أُزيلت من المحفوظات',
+  viewSeller: 'صفحة البائع',
+  sellerPosts: 'إعلانات البائع',
+  bookBtn: 'حجز معاينة',
+  booked: 'تم إرسال طلب المعاينة للبائع',
+  bookings: 'الحجوزات',
+  bookingsSub: 'طلبات معاينة بدون دفع — نظام العربون والمدفوعات لم يُفعّل بعد',
+  noBookings: 'لا توجد حجوزات',
+  inBookings: 'طلبات واردة على إعلاناتي',
+  myBookings: 'طلباتي',
+  bkPending: 'بانتظار التأكيد',
+  bkConfirmed: 'مؤكد',
+  bkCanceled: 'ملغي',
+  bkConfirm: 'تأكيد',
+  bkCancel: 'إلغاء',
+  bkConfirmedMsg: 'تم تأكيد الحجز',
+  bkCanceledMsg: 'أُلغي الحجز',
+  cantBookOwn: 'لا يمكن حجز إعلانك',
+  openRoom: 'صفحة المعرض',
+  adminDash: 'لوحة الإدارة',
+  admAccounts: 'الحسابات والطلبات',
+  admStats: 'إحصائيات شهرية',
+  admRevenue: 'العمولات والإيرادات',
+  admUsers: 'حساب',
+  admPosts: 'إعلان',
+  admBookings: 'حجز',
+  admThisMonth: 'هذا الشهر',
+  admLastMonth: 'الشهر الماضي',
+  admTotal: 'الإجمالي',
+  admPotential: 'عمولة محتملة (غير محصلة)',
+  admNoPay: 'المدفوعات غير مفعّلة — لا إيرادات فعلية بعد. الأرقام أدناه استرشادة من أسعار الإعلانات والحجوزات المؤكدة.',
+  admGmv: 'إجمالي أسعار الإعلانات المعروضة',
+  admConfirmed: 'حجوزات مؤكدة',
+  suspend: 'إيقاف الحساب',
+  reactivate: 'إعادة تفعيل',
+  suspended: 'موقوف',
+  suspendedMsg: 'تم إيقاف الحساب',
+  reactivatedMsg: 'تمت إعادة تفعيل الحساب',
+  accSuspended: 'تم إيقاف حسابك من الإدارة — تواصل مع خدمة العملاء',
+  cProfile: 'إعدادات الملف الشخصي',
+  cProfileSub: 'قيد التطوير: تغيير الصورة والكنية ورقم الهاتف والإيميل',
+  cLang: 'إعدادات اللغة',
+  cLangSub: 'عربي / English',
+  cPosts: 'منشوراتي',
+  cPostsSub: 'إدارة إعلاناتك المنشورة',
+  cDocs: 'استخراج وثائق',
+  cDocsSub: 'قيد التطوير: وثيقة بيع أو شراء أو كشف بصيغة PDF',
+  cAcc: 'إعدادات الحساب',
+  cAccSub: 'قيد التطوير: إيقاف الحساب مؤقتًا أو حذفه نهائيًا',
+  logout: 'تسجيل الخروج',
+  sold: 'تم البيع',
+  soldDone: 'مبروك! حُذف الإعلان كما في القواعد',
+  delPost: 'حذف الإعلان',
+  noPosts: 'لا توجد منشورات بعد',
+  localNote: 'حسابك ومنشوراتك محفوظة على قاعدة بيانات مشروعك في Supabase.',
   sirTitle: 'VELOR Sir',
-  sirSub: '賱亘賷毓 賵卮乇丕亍 丕賱爻賷丕乇丕鬲 丕賱賮丕乇賴丞 丕賱鬲賷 鬲鬲禺胤賶 7 賲賱賷賵賳 噩賳賷賴',
-  sirFee: '乇爻賵賲 丕賱鬲賯丿賷賲 鬲購丨丿丿 毓賳丿 丕賱廿胤賱丕賯貙 賵丕賱丨爻丕亘 賷購乇丕噩毓 賯亘賱 丕賱賯亘賵賱.',
-  sirInspect: '丕賱賰卮賮 賮賷 賲乇丕賰夭 VELOR 賮賯胤貙 賲毓 廿賲賰丕賳賷丞 廿乇爻丕賱 賮乇賷賯 VELOR 賱賲賰丕賳 丕賱爻賷丕乇丞 賵丕爻鬲賱丕賲 丕賱鬲賯乇賷乇 亘丕賱亘乇賷丿.',
-  sirApply: '鬲賯丿賷賲 胤賱亘 丕賳囟賲丕賲',
-  sirSent: '鬲賲 丕爻鬲賱丕賲 胤賱亘賰 賵爻賷購乇丕噩毓',
-  live: '亘丿亍 亘孬 賲亘丕卮乇',
-  liveOff: '丕賱亘孬 丕賱賲亘丕卮乇 丕賱丨賯賷賯賷 睾賷乇 賲賮毓賾賱 亘毓丿 鈥� 丕賱卮丕卮丞 丿賷 賲毓丕賷賳丞 賱賱卮賰賱.',
-  liveNow: '亘孬賵孬 賲亘丕卮乇丞 丕賱丌賳',
-  noLive: '賱丕 賷賵噩丿 亘孬 賲亘丕卮乇 丨丕賱賷賸丕',
-  startLive: '丕亘丿兀 亘孬 賲亘丕卮乇',
-  endLive: '廿賳賴丕亍 丕賱亘孬',
-  watchLive: '賲卮丕賴丿丞',
-  liveGuest: '丕賱亘孬 丕賱賲亘丕卮乇 賱兀毓囟丕亍 VELOR 丕賱賲爻噩賱賷賳 鈥� 爻噩賾賱 丿禺賵賱賰 賱賱賲卮丕賴丿丞',
-  liveVipOnly: '亘丿亍 丕賱亘孬 賲鬲丕丨 賱丨爻丕亘丕鬲 VIP 丕賱賲毓鬲賲丿丞 賲賳 丕賱廿丿丕乇丞',
-  liveFail: '鬲毓匕乇 丕賱丕鬲氐丕賱 亘丕賱亘孬貙 丨丕賵賱 賲乇丞 兀禺乇賶',
-  liveConnecting: '噩丕乇賷 丕賱丕鬲氐丕賱 亘丕賱亘孬鈥�',
-  liveNote: '丕賱亘孬 丕賱賲亘丕卮乇 賲鬲丕丨 賱賲毓丕乇囟 VIP 賵丕賱鬲噩丕乇 丕賱匕賷賳 鬲禺胤鬲 賲亘賷毓丕鬲賴賲 5 賲賱賷賵賳 噩賳賷賴 賮賷 丌禺乇 卮賴乇. 賷購丨賮馗 丕賱亘孬 24 爻丕毓丞 賮賯胤.',
-  liveDemo: '毓乇囟 鬲噩乇賷亘賷 賱賵丕噩賴丞 丕賱亘孬. 丕賱亘孬 丕賱丨賯賷賯賷 賷毓賲賱 賮賷 賲乇丨賱丞 丕賱廿賳鬲丕噩 毓亘乇 禺丿賲丞 亘孬 爻丨丕亘賷丞.',
-  liveStart: '賷賮鬲丨 亘毓丿 5 孬賵丕賳賺 賲賳 丕賱囟睾胤',
-  capture: '丕賱鬲賯丕胤 5 氐賵乇',
-  captured: '毓乇囟 鬲噩乇賷亘賷 鈥� 丕賱鬲賯丕胤 丕賱氐賵乇 賵丨賮馗 丕賱賲爻賵丿丞 賷毓賲賱 賮賷 丕賱賳爻禺丞 丕賱賲賮毓賾賱丞',
-  expired: '丕賳鬲賴賶 丕賱亘孬貙 EXPIRED 亘毓丿 24 爻丕毓丞',
-  results: '賳鬲賷噩丞',
-  noRes: '賱丕 鬲賵噩丿 賳鬲丕卅噩',
-  loading: '噩丕乇賺 丕賱鬲丨賲賷賱鈥�',
-  clear: '賲爻丨',
-  search: '丕賱亘丨孬',
-  loginFirst: '爻噩賱 丿禺賵賱賰 兀賵賱賸丕',
-  wrongLogin: '乇賯賲 丕賱賴丕鬲賮 兀賵 賰賱賲丞 丕賱賲乇賵乇 睾賷乇 氐丨賷丨丞',
-  yes: '賳毓賲',
-  no: '賱丕',
-  myPost: '廿毓賱丕賳賷',
-  fairIndex: '賲丐卮乇 VELOR 賱賱爻毓乇 丕賱毓丕丿賱',
-  inspQ: '賰卮賮 丕賱爻賷丕乇丞',
-  inspVelor: '賲賰卮賵賮丞 亘賲乇賰夭 賲鬲毓丕賯丿 賲毓 VELOR',
-  inspNone: '睾賷乇 賲賰卮賵賮丞',
-  inspZero: '夭賷乇賵貙 賱丕 鬲丨鬲丕噩 賰卮賮',
-  badgeVelor: '兀賮丕丿 丕賱亘丕卅毓: 賲賰卮賵賮丞 亘賲乇賰夭 賲鬲毓丕賯丿 賲毓 VELOR 鈥� 丕賱鬲兀賰賷丿 亘賲爻鬲賳丿 丕賱賰卮賮',
-  badgeNone: '賱賲 鬲購賰卮賮 亘賲乇丕賰夭 VELOR',
-  badgeZero: '夭賷乇賵貙 賲毓賮丕丞 賲賳 丕賱賰卮賮',
-  cCenters: '賲乇丕賰夭 丕賱賰卮賮 丕賱賲鬲毓丕賯丿丞',
-  cCentersSub: '丕賱賰卮賮 亘賲乇丕賰夭 VELOR 賷賱夭賲 VELOR 亘丕賱鬲毓賵賷囟 毓賳 兀賷 禺胤兀 賮賳賷 賮賷 丕賱鬲賯乇賷乇貙 囟賲丕賳 6 卮賴賵乇. 丕賱賰卮賮 禺丕乇噩賴丕 賷毓賮賷 VELOR.',
-  centersNote: '丕賱賰卮賮 賮賷 丕賱賲乇丕賰夭 丕賱賲鬲毓丕賯丿丞 賲毓 VELOR 賷賱夭賲 VELOR 亘丕賱鬲毓賵賷囟 毓賳 兀賷 禺胤兀 賮賳賷 兀賵 賲卮賰賱丞 賱賲 鬲購賰鬲亘 賮賷 丕賱賰卮賮貙 亘囟賲丕賳 6 卮賴賵乇. 丕賱賰卮賮 賮賷 睾賷乇 賲乇丕賰夭 VELOR 賷毓賮賷 VELOR 賲賳 兀賷 賲爻丐賵賱賷丞.',
-  report: '廿亘賱丕睾',
-  reported: '鬲賲 丕爻鬲賱丕賲 丕賱亘賱丕睾 賵爻賷購乇丕噩毓 賲賳 丕賱廿丿丕乇丞',
-  comingSoon: '賴匕賴 丕賱賲賷夭丞 賯賷丿 丕賱鬲胤賵賷乇 鈥� 爻鬲鬲賵賮乇 賮賷 鬲丨丿賷孬 賯乇賷亘',
-  adminReq: '丕賱胤賱亘丕鬲 賵丕賱亘賱丕睾丕鬲',
-  reqVip: '胤賱亘 丕賳囟賲丕賲 VIP',
-  reqSir: '胤賱亘 丕賳囟賲丕賲 VELOR Sir',
-  reqReport: '亘賱丕睾 毓賳 賲丨鬲賵賶',
-  markDone: '鬲賲鬲 丕賱賲乇丕噩毓丞',
-  noReq: '賱丕 鬲賵噩丿 胤賱亘丕鬲 兀賵 亘賱丕睾丕鬲',
-  reqFail: '鬲毓匕乇 廿乇爻丕賱 丕賱胤賱亘 鈥� 鬲兀賰丿 賲賳 鬲丨丿賷孬 賯丕毓丿丞 丕賱亘賷丕賳丕鬲 兀賵 丨丕賵賱 賱丕丨賯賸丕'
+  sirSub: 'لبيع وشراء السيارات الفارهة التي تتخطى 7 مليون جنيه',
+  sirFee: 'رسوم التقديم تُحدد عند الإطلاق، والحساب يُراجع قبل القبول.',
+  sirInspect: 'الكشف في مراكز VELOR فقط، مع إمكانية إرسال فريق VELOR لمكان السيارة واستلام التقرير بالبريد.',
+  sirApply: 'تقديم طلب انضمام',
+  sirSent: 'تم استلام طلبك وسيُراجع',
+  live: 'بدء بث مباشر',
+  liveOff: 'البث المباشر الحقيقي غير مفعّل بعد — الشاشة دي معاينة للشكل.',
+  liveNow: 'بثوث مباشرة الآن',
+  noLive: 'لا يوجد بث مباشر حاليًا',
+  startLive: 'ابدأ بث مباشر',
+  endLive: 'إنهاء البث',
+  watchLive: 'مشاهدة',
+  liveGuest: 'البث المباشر لأعضاء VELOR المسجلين — سجّل دخولك للمشاهدة',
+  liveVipOnly: 'بدء البث متاح لحسابات VIP المعتمدة من الإدارة',
+  liveFail: 'تعذر الاتصال بالبث، حاول مرة أخرى',
+  liveConnecting: 'جاري الاتصال بالبث…',
+  liveNote: 'البث المباشر متاح لمعارض VIP والتجار الذين تخطت مبيعاتهم 5 مليون جنيه في آخر شهر. يُحفظ البث 24 ساعة فقط.',
+  liveDemo: 'عرض تجريبي لواجهة البث. البث الحقيقي يعمل في مرحلة الإنتاج عبر خدمة بث سحابية.',
+  liveStart: 'يفتح بعد 5 ثوانٍ من الضغط',
+  capture: 'التقاط 5 صور',
+  captured: 'عرض تجريبي — التقاط الصور وحفظ المسودة يعمل في النسخة المفعّلة',
+  expired: 'انتهى البث، EXPIRED بعد 24 ساعة',
+  results: 'نتيجة',
+  noRes: 'لا توجد نتائج',
+  loading: 'جارٍ التحميل…',
+  clear: 'مسح',
+  search: 'البحث',
+  loginFirst: 'سجل دخولك أولًا',
+  wrongLogin: 'رقم الهاتف أو كلمة المرور غير صحيحة',
+  yes: 'نعم',
+  no: 'لا',
+  myPost: 'إعلاني',
+  fairIndex: 'مؤشر VELOR للسعر العادل',
+  inspQ: 'كشف السيارة',
+  inspVelor: 'مكشوفة بمركز متعاقد مع VELOR',
+  inspNone: 'غير مكشوفة',
+  inspZero: 'زيرو، لا تحتاج كشف',
+  badgeVelor: 'أفاد البائع: مكشوفة بمركز متعاقد مع VELOR — التأكيد بمستند الكشف',
+  badgeNone: 'لم تُكشف بمراكز VELOR',
+  badgeZero: 'زيرو، معفاة من الكشف',
+  cCenters: 'مراكز الكشف المتعاقدة',
+  cCentersSub: 'الكشف بمراكز VELOR يلزم VELOR بالتعويض عن أي خطأ فني في التقرير، ضمان 6 شهور. الكشف خارجها يعفي VELOR.',
+  centersNote: 'الكشف في المراكز المتعاقدة مع VELOR يلزم VELOR بالتعويض عن أي خطأ فني أو مشكلة لم تُكتب في الكشف، بضمان 6 شهور. الكشف في غير مراكز VELOR يعفي VELOR من أي مسؤولية.',
+  report: 'إبلاغ',
+  reported: 'تم استلام البلاغ وسيُراجع من الإدارة',
+  comingSoon: 'هذه الميزة قيد التطوير — ستتوفر في تحديث قريب',
+  adminReq: 'الطلبات والبلاغات',
+  reqVip: 'طلب انضمام VIP',
+  reqSir: 'طلب انضمام VELOR Sir',
+  reqReport: 'بلاغ عن محتوى',
+  markDone: 'تمت المراجعة',
+  noReq: 'لا توجد طلبات أو بلاغات',
+  reqFail: 'تعذر إرسال الطلب — تأكد من تحديث قاعدة البيانات أو حاول لاحقًا'
 };
 const EN = {
   tagline: 'Buy and sell cars with trust',
@@ -624,13 +624,13 @@ const EN = {
   otpSentWa: 'We sent the verification code on WhatsApp',
   otpSentMail: 'We sent the verification code to your email',
   resent: 'Code resent to your email',
-  resendFail: 'Could not send the code 鈥� try again shortly',
+  resendFail: 'Could not send the code — try again shortly',
   resetBtn: 'Forgot password?',
   resetSent: 'We sent a password reset link to your email',
   deletedMsg: 'Post deleted',
   grantVip: 'Grant VIP',
   revokeVip: 'Revoke VIP',
-  pubPrivFail: 'Your post is live, but the private data (chassis/license) was not saved 鈥� you can re-enter it later',
+  pubPrivFail: 'Your post is live, but the private data (chassis/license) was not saved — you can re-enter it later',
   first: 'First name',
   middle: 'Middle name',
   last: 'Last name',
@@ -647,9 +647,9 @@ const EN = {
   captureBtn: 'Capture',
   usePhoto: 'Use this photo',
   retake: 'Retake',
-  camFail: 'The browser cannot open the camera here 鈥� upload the ID photos from your gallery',
-  idBoth: '鉁� front + back',
-  waDoneNextMail: 'Phone verified 鉁� 鈥� one last step: enter the code sent to your email',
+  camFail: 'The browser cannot open the camera here — upload the ID photos from your gallery',
+  idBoth: '✓ front + back',
+  waDoneNextMail: 'Phone verified ✓ — one last step: enter the code sent to your email',
   testOnlyTitle: 'Test-only mode',
   testOnlyMsg: 'A test account was registered, but identity verification is not activated on the server yet. For your safety, your ID photo will not be stored in this mode. Wait until activation is done and sign up again.',
   otpTitle: 'Enter the code',
@@ -660,7 +660,7 @@ const EN = {
   resend: 'Resend in',
   sec: 's',
   pending: 'Account under review',
-  pendingSub: 'The team is reviewing your new account. Come back later and tap Enter the app 鈥� if approved you will go straight in.',
+  pendingSub: 'The team is reviewing your new account. Come back later and tap Enter the app — if approved you will go straight in.',
   enter: 'Enter the app',
   stillPending: 'Your account is still under review',
   signFail: 'Could not create the account. Phone already registered?',
@@ -668,31 +668,31 @@ const EN = {
   adminPending: 'New account requests',
   approve: 'Approve',
   reject: 'Reject',
-  approvedMsg: 'Account approved 鉁�',
+  approvedMsg: 'Account approved ✓',
   rejectedMsg: 'Account rejected',
   noPending: 'No new requests',
-  checking: 'Checking鈥�',
-  ocrBusy: 'Reading the ID card鈥�',
-  ocrFound: 'ID read 鈥� review the data and fix any mistake',
-  ocrMiss: 'Could not read automatically 鈥� enter the data manually',
+  checking: 'Checking…',
+  ocrBusy: 'Reading the ID card…',
+  ocrFound: 'ID read — review the data and fix any mistake',
+  ocrMiss: 'Could not read automatically — enter the data manually',
   ocrData: 'Data read from ID',
   viewId: 'View ID (front)',
   viewIdBack: 'View ID (back)',
   allAccounts: 'All accounts',
-  idSaveFail: 'Account created, but the ID photo was not stored 鈥� the admin may ask you for it later',
+  idSaveFail: 'Account created, but the ID photo was not stored — the admin may ask you for it later',
   forYou: 'For You',
   showrooms: 'Showrooms',
   addPost: 'Add Post',
   messages: 'Messages',
   control: 'Control Center',
-  searchPh: 'Search a car or brand鈥�',
+  searchPh: 'Search a car or brand…',
   dealer: 'Dealer',
   person: 'Individual',
   msg: 'Message',
   egp: 'EGP',
   vipRooms: 'VIP Showrooms',
   normalRooms: 'Showrooms',
-  vipLock: 'VIP section needs a one-time fee or purchases over 1M EGP, to protect these showrooms鈥� data.',
+  vipLock: 'VIP section needs a one-time fee or purchases over 1M EGP, to protect these showrooms’ data.',
   vipReq: 'Request VIP membership',
   vipSent: 'VIP request received and under review',
   mostVisited: 'Sorted by most visited',
@@ -701,7 +701,7 @@ const EN = {
   call: 'Call',
   available: 'Available cars',
   drafts: 'Drafts',
-  draftsNote: 'Drafts and AI Scan are in development 鈥� coming for VIP showrooms and traders over 2M EGP in sales.',
+  draftsNote: 'Drafts and AI Scan are in development — coming for VIP showrooms and traders over 2M EGP in sales.',
   step1: 'Photos',
   step2: 'Car data',
   step3: 'Private data (hidden)',
@@ -731,23 +731,23 @@ const EN = {
   published: 'Your post is live',
   needPhotos: 'Add at least 4 photos',
   needData: 'Complete the car data first',
-  msgsNote: 'Chats with real accounts are saved and delivered 鈥� demo listings open preview chats only.',
+  msgsNote: 'Chats with real accounts are saved and delivered — demo listings open preview chats only.',
   support: 'VELOR Support',
-  chatPh: 'Write a message鈥�',
+  chatPh: 'Write a message…',
   autoReply: 'Thanks for reaching out, we will reply soon. (Demo auto-reply)',
   send: 'Send',
   commission: 'VELOR commission 2.25% split: seller pays',
   andBuyer: 'and buyer pays',
   cRooms: 'Add showroom',
-  cRoomsSub: "Register a showroom and link it to the trader's account by phone 鈥� its posts show on its page only",
+  cRoomsSub: "Register a showroom and link it to the trader's account by phone — its posts show on its page only",
   roomName: 'Showroom name',
   roomGov: 'Governorate',
   ownerPhone: "Showroom owner's phone",
   addRoomBtn: 'Add showroom',
-  ownerNotFound: 'No account with this number 鈥� the trader signs up first',
+  ownerNotFound: 'No account with this number — the trader signs up first',
   roomAdded: 'Showroom added and linked to the account',
   roomsList: 'Registered showrooms',
-  roomDelDone: 'Showroom deleted 鈥� its posts remain as personal posts',
+  roomDelDone: 'Showroom deleted — its posts remain as personal posts',
   needRoomData: "Enter the showroom name and owner's phone",
   savedCars: 'Saved cars',
   noSaved: 'No saved cars yet',
@@ -758,7 +758,7 @@ const EN = {
   bookBtn: 'Book a viewing',
   booked: 'Viewing request sent to the seller',
   bookings: 'Bookings',
-  bookingsSub: 'Viewing requests with no payment 鈥� deposit and payments are not enabled yet',
+  bookingsSub: 'Viewing requests with no payment — deposit and payments are not enabled yet',
   noBookings: 'No bookings',
   inBookings: 'Incoming requests on my posts',
   myBookings: 'My requests',
@@ -782,7 +782,7 @@ const EN = {
   admLastMonth: 'Last month',
   admTotal: 'Total',
   admPotential: 'Potential commission (not collected)',
-  admNoPay: 'Payments are not enabled 鈥� no actual revenue yet. The figures below are indicative from listed post prices and confirmed bookings.',
+  admNoPay: 'Payments are not enabled — no actual revenue yet. The figures below are indicative from listed post prices and confirmed bookings.',
   admGmv: 'Total listed post prices',
   admConfirmed: 'Confirmed bookings',
   suspend: 'Suspend account',
@@ -790,7 +790,7 @@ const EN = {
   suspended: 'Suspended',
   suspendedMsg: 'Account suspended',
   reactivatedMsg: 'Account reactivated',
-  accSuspended: 'Your account was suspended by admin 鈥� contact support',
+  accSuspended: 'Your account was suspended by admin — contact support',
   cProfile: 'Profile settings',
   cProfileSub: 'In development: photo, title, phone and email changes',
   cLang: 'Language settings',
@@ -814,25 +814,25 @@ const EN = {
   sirApply: 'Apply for membership',
   sirSent: 'Application received and under review',
   live: 'Start live stream',
-  liveOff: 'Real streaming is not enabled yet 鈥� this screen is a preview.',
+  liveOff: 'Real streaming is not enabled yet — this screen is a preview.',
   liveNow: 'Live now',
   noLive: 'No live streams right now',
   startLive: 'Start live stream',
   endLive: 'End stream',
   watchLive: 'Watch',
-  liveGuest: 'Live streaming is for registered VELOR members 鈥� sign in to watch',
+  liveGuest: 'Live streaming is for registered VELOR members — sign in to watch',
   liveVipOnly: 'Broadcasting is for admin-approved VIP accounts',
   liveFail: 'Could not connect to the stream, try again',
-  liveConnecting: 'Connecting to the stream鈥�',
+  liveConnecting: 'Connecting to the stream…',
   liveNote: 'Live streaming is for VIP showrooms and traders over 5M EGP in sales last month. Saved for 24 hours only.',
   liveDemo: 'Demo of the streaming interface. Real streaming ships in production via a cloud streaming service.',
   liveStart: 'Opens 5 seconds after tapping',
   capture: 'Capture 5 photos',
-  captured: 'Demo 鈥� photo capture and draft saving work in the enabled version',
+  captured: 'Demo — photo capture and draft saving work in the enabled version',
   expired: 'Stream ended, EXPIRED after 24h',
   results: 'results',
   noRes: 'No results',
-  loading: 'Loading鈥�',
+  loading: 'Loading…',
   noMsgs: 'No conversations yet',
   clear: 'Clear',
   search: 'Search',
@@ -846,7 +846,7 @@ const EN = {
   inspVelor: 'Inspected at a VELOR partner center',
   inspNone: 'Not inspected',
   inspZero: 'Zero km, no inspection needed',
-  badgeVelor: 'Seller-declared: inspected at a VELOR partner center 鈥� confirmed by the inspection document',
+  badgeVelor: 'Seller-declared: inspected at a VELOR partner center — confirmed by the inspection document',
   badgeNone: 'Not inspected at VELOR centers',
   badgeZero: 'Zero km, inspection exempt',
   cCenters: 'Partner inspection centers',
@@ -854,14 +854,14 @@ const EN = {
   centersNote: 'Inspection at VELOR partner centers holds VELOR liable to compensate any technical error or undisclosed issue in the report, with a 6-month guarantee. Inspection elsewhere exempts VELOR.',
   report: 'Report',
   reported: 'Report received and will be reviewed',
-  comingSoon: 'This feature is in development 鈥� coming in a future update',
+  comingSoon: 'This feature is in development — coming in a future update',
   adminReq: 'Requests & reports',
   reqVip: 'VIP membership request',
   reqSir: 'VELOR Sir application',
   reqReport: 'Content report',
   markDone: 'Mark reviewed',
   noReq: 'No requests or reports',
-  reqFail: 'Could not send the request 鈥� make sure the database is updated or try later'
+  reqFail: 'Could not send the request — make sure the database is updated or try later'
 };
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
@@ -1032,7 +1032,7 @@ function PostCard({
     className: "vp-tag-seller"
   }, p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("div", {
     className: "vp-stars"
-  }, "鈽� ", p.rating)), /*#__PURE__*/React.createElement("div", {
+  }, "★ ", p.rating)), /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     style: {
       width: 38,
@@ -1047,9 +1047,9 @@ function PostCard({
       }
       const r = await sb.from('requests').insert({
         user_id: db.profile.id,
-        requester: db.profile.first_name + ' ' + db.profile.last_name + ' 鈥� ' + db.profile.phone,
+        requester: db.profile.first_name + ' ' + db.profile.last_name + ' — ' + db.profile.phone,
         kind: 'report',
-        payload: 'post:' + p.id + ' 鈥� ' + p.seller + ' 鈥� ' + p.brand + ' ' + p.model,
+        payload: 'post:' + p.id + ' — ' + p.seller + ' — ' + p.brand + ' ' + p.model,
         status: 'new'
       });
       if (r.error) {
@@ -1058,7 +1058,7 @@ function PostCard({
       }
       toast(t.reported);
     }
-  }, "鈿�"), p.user_id && /*#__PURE__*/React.createElement("div", {
+  }, "⚑"), p.user_id && /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     style: {
       width: 38,
@@ -1141,7 +1141,7 @@ function PostCard({
       e.stopPropagation();
       setG((g + 1) % n);
     }
-  }, "鈥�"), n > 1 && /*#__PURE__*/React.createElement("button", {
+  }, "‹"), n > 1 && /*#__PURE__*/React.createElement("button", {
     className: "vp-gal-nav",
     style: {
       insetInlineEnd: 10
@@ -1150,7 +1150,7 @@ function PostCard({
       e.stopPropagation();
       setG((g - 1 + n) % n);
     }
-  }, "鈥�"), n > 1 && /*#__PURE__*/React.createElement("div", {
+  }, "›"), n > 1 && /*#__PURE__*/React.createElement("div", {
     className: "vp-gal-dots"
   }, Array.from({
     length: n
@@ -1171,7 +1171,7 @@ function PostCard({
       fontSize: 12.5,
       marginInlineStart: 8
     }
-  }, p.km, " 賰賲"), /*#__PURE__*/React.createElement("p", {
+  }, p.km, " كم"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 13.5,
@@ -1184,13 +1184,13 @@ function PostCard({
       marginTop: 8,
       color: p.inspected == 'velor' ? 'var(--green)' : p.inspected == 'zero' ? 'var(--gold2)' : 'var(--gray)'
     }
-  }, p.inspected == 'velor' ? '鉁� ' + t.badgeVelor : p.inspected == 'zero' ? '鈸� ' + t.badgeZero : '鈿� ' + t.badgeNone), fairLine(p) && /*#__PURE__*/React.createElement("p", {
+  }, p.inspected == 'velor' ? '✓ ' + t.badgeVelor : p.inspected == 'zero' ? 'ⓘ ' + t.badgeZero : '⚠ ' + t.badgeNone), fairLine(p) && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11.5,
       color: 'var(--gray)',
       marginTop: 6
     }
-  }, t.fairIndex, ": 鈮� ", fairLine(p), " ", t.egp), /*#__PURE__*/React.createElement("p", {
+  }, t.fairIndex, ": ≈ ", fairLine(p), " ", t.egp), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11.5,
       color: 'var(--gold2)',
@@ -1276,7 +1276,7 @@ function Login({
       padding: '0 14px'
     },
     onClick: () => setLang(lang == 'ar' ? 'en' : 'ar')
-  }, lang == 'ar' ? 'Aa' : '毓'), /*#__PURE__*/React.createElement("div", {
+  }, lang == 'ar' ? 'Aa' : 'ع'), /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     style: {
       fontSize: 15,
@@ -1454,7 +1454,7 @@ function SignUp({
     first: '',
     middle: '',
     last: '',
-    nick: '丿賰鬲賵乇',
+    nick: 'دكتور',
     nid: '',
     phone: '',
     mail: '',
@@ -1609,7 +1609,7 @@ function SignUp({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('login')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -1671,9 +1671,9 @@ function SignUp({
       ...f,
       nick: e.target.value
     })
-  }, /*#__PURE__*/React.createElement("option", null, "丿賰鬲賵乇"), /*#__PURE__*/React.createElement("option", null, "賲賴賳丿爻"), /*#__PURE__*/React.createElement("option", null, "丌禺乇"), /*#__PURE__*/React.createElement("option", {
+  }, /*#__PURE__*/React.createElement("option", null, "دكتور"), /*#__PURE__*/React.createElement("option", null, "مهندس"), /*#__PURE__*/React.createElement("option", null, "آخر"), /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "鈥�")), /*#__PURE__*/React.createElement("span", {
+  }, "—")), /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--gray)',
       fontSize: 12
@@ -1719,7 +1719,7 @@ function SignUp({
       color: 'var(--gold)',
       fontSize: 13
     }
-  }, idOk && idDataBack ? t.idBoth : idOk ? '鉁� ' + t.idPhoto : t.captureBtn)), camFail && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, idOk && idDataBack ? t.idBoth : idOk ? '✓ ' + t.idPhoto : t.captureBtn)), camFail && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
   }, t.camFail), /*#__PURE__*/React.createElement("div", {
     className: "vp-field",
@@ -1734,7 +1734,7 @@ function SignUp({
     style: {
       cursor: 'pointer'
     },
-    value: idOk ? '鉁�' : ''
+    value: idOk ? '✓' : ''
   }), /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--gold)',
@@ -1753,7 +1753,7 @@ function SignUp({
     style: {
       cursor: 'pointer'
     },
-    value: idDataBack ? '鉁�' : ''
+    value: idDataBack ? '✓' : ''
   }), /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--gold)',
@@ -1766,7 +1766,7 @@ function SignUp({
     style: {
       borderColor: 'rgba(47,191,113,.5)'
     }
-  }, "鉁� ", t.ocrFound), fld('phone', t.phone, 'tel'), fld('mail', t.mail, 'email'), fld('pass', t.pass), /*#__PURE__*/React.createElement("button", {
+  }, "✓ ", t.ocrFound), fld('phone', t.phone, 'tel'), fld('mail', t.mail, 'email'), fld('pass', t.pass), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-gold",
     style: {
       marginTop: 6
@@ -1900,7 +1900,7 @@ function IdCam({
       color: 'var(--gold)',
       width: 24
     }
-  }, "鉁�"), /*#__PURE__*/React.createElement("b", {
+  }, "✕"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 15.5
     }
@@ -2049,7 +2049,7 @@ function Otp({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('signup')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -2224,7 +2224,7 @@ function Pending({
     style: {
       fontSize: 60
     }
-  }, "鈴�"), /*#__PURE__*/React.createElement("h2", {
+  }, "⏳"), /*#__PURE__*/React.createElement("h2", {
     style: {
       fontSize: 21,
       margin: '18px 0 8px'
@@ -2261,7 +2261,7 @@ function Sir({
     if (sb && db.profile) {
       const r = await sb.from('requests').insert({
         user_id: db.profile.id,
-        requester: db.profile.title + ' ' + db.profile.first_name + ' ' + db.profile.last_name + ' 鈥� ' + db.profile.phone,
+        requester: db.profile.title + ' ' + db.profile.first_name + ' ' + db.profile.last_name + ' — ' + db.profile.phone,
         kind: 'sir',
         payload: ph,
         status: 'new'
@@ -2283,7 +2283,7 @@ function Sir({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('login')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     className: "vp-gold-text",
     style: {
       fontSize: 17,
@@ -2342,7 +2342,7 @@ function Sir({
     className: "vp-btn vp-btn-gold",
     disabled: db.sir,
     onClick: apply
-  }, db.sir ? '鉁� ' + t.sirSent : t.sirApply)));
+  }, db.sir ? '✓ ' + t.sirSent : t.sirApply)));
 }
 
 /* ---------- main tabs ---------- */
@@ -2416,7 +2416,7 @@ function Search({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('foryou')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -2531,7 +2531,7 @@ function CarDetails({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go(back)
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17,
       flex: 1
@@ -2574,11 +2574,11 @@ function CarDetails({
       color: 'var(--gray)',
       fontSize: 12
     }
-  }, p.seller, " 鈥� ", p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("span", {
+  }, p.seller, " • ", p.kind == 'dealer' ? t.dealer : t.person)), /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--gray)'
     }
-  }, '鈥�')), real && !mine && /*#__PURE__*/React.createElement("button", {
+  }, '‹')), real && !mine && /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-gold",
     disabled: busy,
     onClick: book
@@ -2618,7 +2618,7 @@ function SellerPage({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('foryou')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17,
       flex: 1
@@ -2646,7 +2646,7 @@ function SellerPage({
         id: room.id,
         owner_id: id,
         name: room.name,
-        letter: (room.name || '').trim().charAt(0) || '責',
+        letter: (room.name || '').trim().charAt(0) || '؟',
         stars: 0,
         gov: room.gov || '',
         vip: !!room.vip,
@@ -2715,7 +2715,7 @@ function Saved({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17,
       flex: 1
@@ -2803,7 +2803,7 @@ function Bookings({
       color: 'var(--gray)',
       fontSize: 12
     }
-  }, r.incoming ? r.buyer_name : r.seller_name, " 鈥� ", st(r.status)), r.status == 'pending' && /*#__PURE__*/React.createElement("div", {
+  }, r.incoming ? r.buyer_name : r.seller_name, " • ", st(r.status)), r.status == 'pending' && /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 8,
@@ -2835,7 +2835,7 @@ function Bookings({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17,
       flex: 1
@@ -2887,7 +2887,7 @@ function Showrooms({
         id: r.id,
         owner_id: r.owner_id || undefined,
         name: r.name,
-        letter: (r.name || '').trim().charAt(0) || '責',
+        letter: (r.name || '').trim().charAt(0) || '؟',
         stars: 0,
         gov: r.gov || '',
         vip: !!r.vip,
@@ -2915,7 +2915,7 @@ function Showrooms({
     }
   }, r.name), r.stars > 0 && /*#__PURE__*/React.createElement("div", {
     className: "vp-stars"
-  }, '鈽�'.repeat(r.stars), '鈽�'.repeat(5 - r.stars)), /*#__PURE__*/React.createElement("div", {
+  }, '★'.repeat(r.stars), '☆'.repeat(5 - r.stars)), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 12,
       color: 'var(--gray)'
@@ -2924,7 +2924,7 @@ function Showrooms({
     style: {
       color: 'var(--gray)'
     }
-  }, '鈥�'));
+  }, '‹'));
   const rooms = [...liveRooms, ...ROOMS].filter(r => !q || r.name.includes(q));
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
@@ -2945,7 +2945,7 @@ function Showrooms({
     html: ICONS.search,
     w: 18
   })), /*#__PURE__*/React.createElement("input", {
-    placeholder: t.showrooms + '鈥�',
+    placeholder: t.showrooms + '…',
     value: q,
     onChange: e => setQ(e.target.value)
   })), /*#__PURE__*/React.createElement("div", {
@@ -2958,7 +2958,7 @@ function Showrooms({
       color: 'var(--purple)',
       fontWeight: 700
     }
-  }, "鈼�")), /*#__PURE__*/React.createElement("div", {
+  }, "●")), /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
   }, t.vipLock), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2975,7 +2975,7 @@ function Showrooms({
       if (sb && db.profile) {
         const r = await sb.from('requests').insert({
           user_id: db.profile.id,
-          requester: db.profile.title + ' ' + db.profile.first_name + ' ' + db.profile.last_name + ' 鈥� ' + db.profile.phone,
+          requester: db.profile.title + ' ' + db.profile.first_name + ' ' + db.profile.last_name + ' — ' + db.profile.phone,
           kind: 'vip',
           payload: '',
           status: 'new'
@@ -2990,7 +2990,7 @@ function Showrooms({
       });
       toast(t.vipSent);
     }
-  }, db.vip ? '鉁� ' + t.vipSent : t.vipReq)), rooms.filter(r => r.vip).map(r => /*#__PURE__*/React.createElement(Row, {
+  }, db.vip ? '✓ ' + t.vipSent : t.vipReq)), rooms.filter(r => r.vip).map(r => /*#__PURE__*/React.createElement(Row, {
     key: r.name,
     r: r
   })), /*#__PURE__*/React.createElement("div", {
@@ -3037,7 +3037,7 @@ function Showroom({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('showrooms')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -3075,7 +3075,7 @@ function Showroom({
     style: {
       fontSize: 15
     }
-  }, '鈽�'.repeat(room.stars), '鈽�'.repeat(5 - room.stars))), /*#__PURE__*/React.createElement("div", {
+  }, '★'.repeat(room.stars), '☆'.repeat(5 - room.stars))), /*#__PURE__*/React.createElement("div", {
     className: "vp-big-ico",
     style: {
       justifyContent: 'center',
@@ -3247,7 +3247,7 @@ function Live({
       stop();
       go('showrooms');
     }
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -3291,7 +3291,7 @@ function Live({
       color: '#f44',
       fontWeight: 800
     }
-  }, "鈼� LIVE"), /*#__PURE__*/React.createElement("b", {
+  }, "● LIVE"), /*#__PURE__*/React.createElement("b", {
     style: {
       flex: 1,
       fontSize: 14.5
@@ -3326,7 +3326,7 @@ function Live({
     style: {
       insetInlineStart: 14
     }
-  }, exp ? '' : '鈼� LIVE'), /*#__PURE__*/React.createElement("div", {
+  }, exp ? '' : '● LIVE'), /*#__PURE__*/React.createElement("div", {
     className: "vp-logo vp-gold-text",
     style: {
       position: 'absolute',
@@ -3368,7 +3368,7 @@ function Live({
       fontWeight: 800,
       fontSize: 15
     }
-  }, "賲毓乇囟 丕賱賳賷賱")), /*#__PURE__*/React.createElement("div", {
+  }, "معرض النيل")), /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '0 14px 18px',
       display: 'flex',
@@ -3400,7 +3400,7 @@ function Live({
     style: {
       insetInlineStart: 14
     }
-  }, "鈼� LIVE"), /*#__PURE__*/React.createElement("div", {
+  }, "● LIVE"), /*#__PURE__*/React.createElement("div", {
     style: {
       position: 'absolute',
       bottom: 12,
@@ -3417,11 +3417,11 @@ function Live({
   }, /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     onClick: stop
-  }, mode === 'bcast' ? t.endLive : '鈫�'))));
+  }, mode === 'bcast' ? t.endLive : '←'))));
 }
 
 /* ---------- add post wizard (functional) ---------- */
-const SHOTS = ['噩丕賳亘賷丞 賲賳 兀賲丕賲 丕賱賮丕賳賵爻 (兀賵賱賶)', '兀賲丕賲賷丞', '禺賱賮賷丞', '丕賱噩丕賳亘丕賳', '丕賱賰乇丕爻賷 丕賱兀賲丕賲賷丞', '丕賱賰乇丕爻賷 丕賱禺賱賮賷丞', '丕賱賲丕鬲賵乇', '丕賱卮賳胤丞 賲賮鬲賵丨丞'];
+const SHOTS = ['جانبية من أمام الفانوس (أولى)', 'أمامية', 'خلفية', 'الجانبان', 'الكراسي الأمامية', 'الكراسي الخلفية', 'الماتور', 'الشنطة مفتوحة'];
 function readPhoto(file) {
   return new Promise(res => {
     const img = new Image();
@@ -3511,7 +3511,7 @@ function AddRoom({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -3575,7 +3575,7 @@ function AddRoom({
       color: 'var(--gray)',
       marginTop: 3
     }
-  }, r.gov || '鈥�')), /*#__PURE__*/React.createElement("div", {
+  }, r.gov || '—')), /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     style: {
       width: 36,
@@ -3726,9 +3726,9 @@ function AddPost({
       price: finalAsked.toLocaleString('en'),
       km: km || '0',
       desc,
-      seller: db.account ? (db.account.nick + ' ' + db.account.first).trim() : '兀賳丕',
+      seller: db.account ? (db.account.nick + ' ' + db.account.first).trim() : 'أنا',
       kind: 'person',
-      rating: '鈥�',
+      rating: '—',
       colors: ['#1f4d8a'],
       photos: shots,
       mine: true,
@@ -3754,7 +3754,7 @@ function AddPost({
       color: 'var(--gray)',
       fontWeight: 400
     }
-  }, photoCount, "/8 鈥� ", t.tapPhoto)), /*#__PURE__*/React.createElement("div", {
+  }, photoCount, "/8 — ", t.tapPhoto)), /*#__PURE__*/React.createElement("div", {
     className: "vp-photo-grid"
   }, SHOTS.map((x, i) => /*#__PURE__*/React.createElement("div", {
     key: x,
@@ -3935,7 +3935,7 @@ function AddPost({
     style: {
       cursor: 'pointer'
     },
-    value: licOk ? '鉁�' : ''
+    value: licOk ? '✓' : ''
   }), /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--gold)',
@@ -3977,7 +3977,7 @@ function AddPost({
       color: 'var(--red)',
       background: 'rgba(229,72,77,.08)'
     }
-  }, "鈿� ", t.capNote), /*#__PURE__*/React.createElement("div", {
+  }, "⚠ ", t.capNote), /*#__PURE__*/React.createElement("div", {
     className: "vp-note",
     style: {
       margin: '0 0 12px'
@@ -3997,7 +3997,7 @@ function AddPost({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('foryou')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -4079,7 +4079,7 @@ function Messages({
         const nm = mine ? m.recipient_name : m.sender_name;
         if (!by[id] || by[id].at < m.created_at) by[id] = {
           id,
-          name: nm || '鈥�',
+          name: nm || '—',
           last: m.body,
           at: m.created_at
         };
@@ -4111,7 +4111,7 @@ function Messages({
     })
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-avatar"
-  }, th.name[0] || '責'), /*#__PURE__*/React.createElement("div", {
+  }, th.name[0] || '؟'), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1
     }
@@ -4265,7 +4265,7 @@ function Chat({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('messages')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -4325,7 +4325,7 @@ function Centers({
   go,
   t
 }) {
-  const centers = [['賲乇賰夭 VELOR 賱賱賮丨氐 鈥� 丕賱賯丕賴乇丞', '丕賱賲毓丕丿賷貙 卮丕乇毓 9'], ['賲乇賰夭 VELOR 賱賱賮丨氐 鈥� 丕賱噩賷夭丞', '賮賷氐賱 丕賱乇卅賷爻賷'], ['賲乇賰夭 VELOR 賱賱賮丨氐 鈥� 兀爻賷賵胤', '卮丕乇毓 丕賱噩賲賴賵乇賷丞']];
+  const centers = [['مركز VELOR للفحص — القاهرة', 'المعادي، شارع 9'], ['مركز VELOR للفحص — الجيزة', 'فيصل الرئيسي'], ['مركز VELOR للفحص — أسيوط', 'شارع الجمهورية']];
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
@@ -4333,7 +4333,7 @@ function Centers({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -4430,7 +4430,7 @@ function AdminPanel({
       color: 'var(--gray)',
       textAlign: 'center'
     }
-  }, "鈥�"), rows && rows.length == 0 && /*#__PURE__*/React.createElement("p", {
+  }, "…"), rows && rows.length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       textAlign: 'center',
@@ -4455,7 +4455,7 @@ function AdminPanel({
       marginTop: 4,
       color: r.verified_channel == 'whatsapp' || r.verified_channel == 'email' ? 'var(--green)' : '#b06f0e'
     }
-  }, r.verified_channel == 'whatsapp' ? '鉁� 賲賵孬賯 毓亘乇 賵丕鬲爻丕亘' : r.verified_channel == 'email' ? '鉁� 賲賵孬賯 毓亘乇 丕賱廿賷賲賷賱' : '鈿� 睾賷乇 賲賵孬賯'), r.id_ocr && (r.id_ocr.nid || r.id_ocr.name) && /*#__PURE__*/React.createElement("p", {
+  }, r.verified_channel == 'whatsapp' ? '✓ موثق عبر واتساب' : r.verified_channel == 'email' ? '✓ موثق عبر الإيميل' : '⚠ غير موثق'), r.id_ocr && (r.id_ocr.nid || r.id_ocr.name) && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12,
@@ -4463,7 +4463,7 @@ function AdminPanel({
     }
   }, t.ocrData, ": ", /*#__PURE__*/React.createElement("b", {
     dir: "ltr"
-  }, r.id_ocr.nid || '鈥�'), r.id_ocr.name ? ' 路 ' + r.id_ocr.name : ''), r.id_photo_path && /*#__PURE__*/React.createElement("button", {
+  }, r.id_ocr.nid || '—'), r.id_ocr.name ? ' · ' + r.id_ocr.name : ''), r.id_photo_path && /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
       marginTop: 8,
@@ -4499,7 +4499,7 @@ function AdminPanel({
       fontSize: 14
     },
     onClick: () => act(r.id, 'approved')
-  }, "鉁� ", t.approve), /*#__PURE__*/React.createElement("button", {
+  }, "✓ ", t.approve), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
       flex: 1,
@@ -4507,7 +4507,7 @@ function AdminPanel({
       fontSize: 14
     },
     onClick: () => act(r.id, 'rejected')
-  }, "鉁� ", t.reject)))), /*#__PURE__*/React.createElement("div", {
+  }, "✕ ", t.reject)))), /*#__PURE__*/React.createElement("div", {
     className: "vp-section",
     style: {
       padding: '18px 2px 6px'
@@ -4517,7 +4517,7 @@ function AdminPanel({
       color: 'var(--gray)',
       textAlign: 'center'
     }
-  }, "鈥�"), reqs && reqs.length == 0 && /*#__PURE__*/React.createElement("p", {
+  }, "…"), reqs && reqs.length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       textAlign: 'center',
@@ -4556,7 +4556,7 @@ function AdminPanel({
       toast(t.markDone);
       load();
     }
-  }, "鉁� ", t.markDone))), /*#__PURE__*/React.createElement("div", {
+  }, "✓ ", t.markDone))), /*#__PURE__*/React.createElement("div", {
     className: "vp-section",
     style: {
       padding: '18px 2px 6px'
@@ -4566,7 +4566,7 @@ function AdminPanel({
       color: 'var(--gray)',
       textAlign: 'center'
     }
-  }, "鈥�"), all && all.map(r => /*#__PURE__*/React.createElement("div", {
+  }, "…"), all && all.map(r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
     className: "vp-post",
     style: {
@@ -4577,7 +4577,7 @@ function AdminPanel({
       fontSize: 11,
       color: r.status === 'approved' ? 'var(--green)' : 'var(--gray)'
     }
-  }, r.status === 'approved' ? '鉁� 賲賯亘賵賱' : '鉁� 賲乇賮賵囟'), /*#__PURE__*/React.createElement("p", {
+  }, r.status === 'approved' ? '✓ مقبول' : '✕ مرفوض'), /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12.5,
@@ -4590,7 +4590,7 @@ function AdminPanel({
       marginTop: 4,
       color: r.verified_channel == 'whatsapp' || r.verified_channel == 'email' ? 'var(--green)' : '#b06f0e'
     }
-  }, r.verified_channel == 'whatsapp' ? '鉁� 賲賵孬賯 毓亘乇 賵丕鬲爻丕亘' : r.verified_channel == 'email' ? '鉁� 賲賵孬賯 毓亘乇 丕賱廿賷賲賷賱' : '鈿� 睾賷乇 賲賵孬賯'), r.id_ocr && (r.id_ocr.nid || r.id_ocr.name) && /*#__PURE__*/React.createElement("p", {
+  }, r.verified_channel == 'whatsapp' ? '✓ موثق عبر واتساب' : r.verified_channel == 'email' ? '✓ موثق عبر الإيميل' : '⚠ غير موثق'), r.id_ocr && (r.id_ocr.nid || r.id_ocr.name) && /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12,
@@ -4598,7 +4598,7 @@ function AdminPanel({
     }
   }, t.ocrData, ": ", /*#__PURE__*/React.createElement("b", {
     dir: "ltr"
-  }, r.id_ocr.nid || '鈥�'), r.id_ocr.name ? ' 路 ' + r.id_ocr.name : ''), /*#__PURE__*/React.createElement("div", {
+  }, r.id_ocr.nid || '—'), r.id_ocr.name ? ' · ' + r.id_ocr.name : ''), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 10,
@@ -4645,7 +4645,7 @@ function AdminPanel({
         toast(t.pubFail);
         return;
       }
-      toast((nv ? t.grantVip : t.revokeVip) + ' 鉁�');
+      toast((nv ? t.grantVip : t.revokeVip) + ' ✓');
       load();
     }
   }, r.vip ? t.revokeVip : t.grantVip)))));
@@ -4701,7 +4701,7 @@ function AdminDash({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -4739,11 +4739,11 @@ function AdminDash({
     style: {
       color: 'var(--gold)'
     }
-  }, total), " 鈥� ", t.admThisMonth, ": ", /*#__PURE__*/React.createElement("b", {
+  }, total), " • ", t.admThisMonth, ": ", /*#__PURE__*/React.createElement("b", {
     style: {
       color: 'var(--gold)'
     }
-  }, cur), " 鈥� ", t.admLastMonth, ": ", last));
+  }, cur), " • ", t.admLastMonth, ": ", last));
   const setStatus = async (id, st) => {
     const r = await sb.from('profiles').update({
       status: st
@@ -4780,7 +4780,7 @@ function AdminDash({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17,
       flex: 1
@@ -4817,7 +4817,7 @@ function AdminDash({
     style: {
       padding: '4px 18px 6px'
     }
-  }, t.admAccounts, " 鈥� ", t.suspend, "/", t.reactivate), /*#__PURE__*/React.createElement("div", {
+  }, t.admAccounts, " — ", t.suspend, "/", t.reactivate), /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '0 16px 14px'
     }
@@ -4826,7 +4826,7 @@ function AdminDash({
       color: 'var(--gray)',
       textAlign: 'center'
     }
-  }, "鈥�"), all && all.map(r => /*#__PURE__*/React.createElement("div", {
+  }, "…"), all && all.map(r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
     className: "vp-post",
     style: {
@@ -4837,7 +4837,7 @@ function AdminDash({
       fontSize: 11,
       color: r.status == 'approved' ? 'var(--green)' : r.status == 'suspended' ? '#b06f0e' : 'var(--gray)'
     }
-  }, r.status == 'approved' ? '鉁� 賲賯亘賵賱' : r.status == 'suspended' ? '鈴� ' + t.suspended : '鉁� 賲乇賮賵囟'), /*#__PURE__*/React.createElement("p", {
+  }, r.status == 'approved' ? '✓ مقبول' : r.status == 'suspended' ? '⏸ ' + t.suspended : '✕ مرفوض'), /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12.5,
@@ -4855,14 +4855,14 @@ function AdminDash({
       fontSize: 12.5
     },
     onClick: () => setStatus(r.id, 'suspended')
-  }, "鈴� ", t.suspend) : /*#__PURE__*/React.createElement("button", {
+  }, "⏸ ", t.suspend) : /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-gold",
     style: {
       padding: 8,
       fontSize: 12.5
     },
     onClick: () => setStatus(r.id, 'approved')
-  }, "鈻� ", t.reactivate)))))), tabx == 'stats' && /*#__PURE__*/React.createElement("div", {
+  }, "▶ ", t.reactivate)))))), tabx == 'stats' && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
@@ -4967,7 +4967,7 @@ function Control({
     style: {
       color: 'var(--gray)'
     }
-  }, "鈥�"));
+  }, "‹"));
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement(TopBar, {
@@ -4984,12 +4984,12 @@ function Control({
     style: {
       marginBottom: 14
     }
-  }, db.account.nick, " ", db.account.first, " ", db.account.last, " 鈥� ", /*#__PURE__*/React.createElement("b", {
+  }, db.account.nick, " ", db.account.first, " ", db.account.last, " — ", /*#__PURE__*/React.createElement("b", {
     dir: "ltr"
   }, db.account.phone)), db.profile && db.profile.role == 'admin' && /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.shield,
     title: t.adminDash,
-    sub: t.admAccounts + ' 鈥� ' + t.admStats + ' 鈥� ' + t.admRevenue,
+    sub: t.admAccounts + ' • ' + t.admStats + ' • ' + t.admRevenue,
     fn: () => go('admin')
   }), db.profile && db.profile.role == 'admin' && /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.store,
@@ -5084,7 +5084,7 @@ function MyPosts({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     onClick: () => go('control')
-  }, "鈫�"), /*#__PURE__*/React.createElement("b", {
+  }, "→"), /*#__PURE__*/React.createElement("b", {
     style: {
       fontSize: 17
     }
@@ -5130,7 +5130,7 @@ function MyPosts({
       fontSize: 14
     },
     onClick: () => mark(p.id, t.soldDone)
-  }, "鉁� ", t.sold), /*#__PURE__*/React.createElement("button", {
+  }, "✓ ", t.sold), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
     style: {
       flex: 1,
@@ -5138,7 +5138,7 @@ function MyPosts({
       fontSize: 14
     },
     onClick: () => mark(p.id, t.delPost)
-  }, "馃棏 ", t.delPost))))));
+  }, "🗑 ", t.delPost))))));
 }
 
 /* ---------- root ---------- */
