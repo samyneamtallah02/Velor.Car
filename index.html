@@ -452,6 +452,17 @@ const audit = async (actor, action, entity, entityId, meta) => {
   } catch (e) {}
 };
 const numPrice = s => parseFloat(String(s || '').replace(/[^\d.]/g, '')) || 0;
+const AR_DIG = '٠١٢٣٤٥٦٧٨٩',
+  FA_DIG = '۰۱۲۳۴۵۶۷۸۹';
+const normDigits = s => (s || '').replace(/[٠-٩]/g, c => String(AR_DIG.indexOf(c))).replace(/[۰-۹]/g, c => String(FA_DIG.indexOf(c))).replace(/[^\d]/g, '');
+const normPhone = s => {
+  let d = normDigits(s);
+  if (d.startsWith('0020') && d.length == 14) d = '0' + d.slice(4);else if (d.startsWith('20') && d.length == 12) d = '0' + d.slice(2);
+  return d;
+};
+const isStaff = p => !!p && (p.role == 'admin' || p.role == 'owner');
+const PERM_KEYS = ['users', 'listings', 'showrooms', 'inspection', 'support', 'finance', 'sir', 'stats'];
+const canP = (p, k) => !!p && (p.role == 'owner' || p.role == 'admin' && (!p.perms || !!p.perms[k]));
 
 /* ---------- i18n ---------- */
 const AR = {
@@ -561,6 +572,43 @@ const AR = {
   reqComplaint: 'شكوى',
   auditLog: 'سجل العمليات',
   noAudit: 'لا توجد عمليات مسجلة بعد',
+  adminSir: 'Sir',
+  sirApps: 'طلبات عضوية Sir',
+  sirMembers: 'حسابات Sir الحالية',
+  sirRooms: 'معارض Sir',
+  sirCreate: 'إنشاء حساب معرض Sir',
+  sirNoApps: 'لا توجد طلبات Sir جديدة',
+  sirNoMembers: 'لا توجد حسابات Sir بعد',
+  sirApproved: 'تم قبول عضوية Sir ✓',
+  sirRejected: 'تم رفض طلب Sir',
+  sirRoomCreated: 'تم إنشاء معرض Sir وربطه بالحساب ✓',
+  sirApplyNote: 'الرسوم والمعايير النهائية تُحدد عند الإطلاق',
+  makeAdmin: 'تعيينه أدمن',
+  removeAdmin: 'إزالة الأدمن',
+  adminGranted: 'تم تعيينه أدمن ✓',
+  adminRevoked: 'تمت إزالة صلاحيات الأدمن ✓',
+  ownerBadge: 'أدمن أعلى',
+  adminBadge: 'أدمن',
+  staffTab: 'الموظفون',
+  staffNew: 'إنشاء حساب موظف',
+  stName: 'اسم الموظف',
+  stMail: 'الإيميل',
+  stPass: 'كلمة السر',
+  stCreate: 'إنشاء الحساب',
+  stCreated: 'تم إنشاء حساب الموظف ✓ سلّمه الإيميل وكلمة السر بنفسك',
+  stPerms: 'الصلاحيات',
+  stPresets: 'قوالب جاهزة',
+  presetFull: 'أدمن كامل',
+  perm_users: 'الحسابات',
+  perm_listings: 'الإعلانات',
+  perm_showrooms: 'المعارض',
+  perm_inspection: 'الفحص',
+  perm_support: 'الشكاوى',
+  perm_finance: 'المالية',
+  perm_sir: 'SIR',
+  perm_stats: 'الإحصائيات',
+  stNone: 'لا يوجد موظفون بعد',
+  stFail: 'تعذر إنشاء الحساب — تأكد من الإيميل وكلمة السر',
   docsSub: 'مستنداتك ومستندات إعلاناتك في مكان واحد',
   docsLic: 'صورة الرخصة',
   docsNone: 'لا توجد مستندات محفوظة بعد',
@@ -901,6 +949,43 @@ const EN = {
   reqComplaint: 'Complaint',
   auditLog: 'Audit log',
   noAudit: 'No recorded actions yet',
+  adminSir: 'Sir',
+  sirApps: 'Sir membership applications',
+  sirMembers: 'Current Sir accounts',
+  sirRooms: 'Sir showrooms',
+  sirCreate: 'Create a Sir showroom account',
+  sirNoApps: 'No new Sir applications',
+  sirNoMembers: 'No Sir accounts yet',
+  sirApproved: 'Sir membership approved ✓',
+  sirRejected: 'Sir application rejected',
+  sirRoomCreated: 'Sir showroom created and linked ✓',
+  sirApplyNote: 'Fees and final criteria are set at launch',
+  makeAdmin: 'Make admin',
+  removeAdmin: 'Remove admin',
+  adminGranted: 'Made admin ✓',
+  adminRevoked: 'Admin rights removed ✓',
+  ownerBadge: 'Owner admin',
+  adminBadge: 'Admin',
+  staffTab: 'Staff',
+  staffNew: 'Create staff account',
+  stName: 'Staff name',
+  stMail: 'Email',
+  stPass: 'Password',
+  stCreate: 'Create account',
+  stCreated: 'Staff account created ✓ hand over the email and password yourself',
+  stPerms: 'Permissions',
+  stPresets: 'Presets',
+  presetFull: 'Full admin',
+  perm_users: 'Accounts',
+  perm_listings: 'Listings',
+  perm_showrooms: 'Showrooms',
+  perm_inspection: 'Inspection',
+  perm_support: 'Complaints',
+  perm_finance: 'Finance',
+  perm_sir: 'SIR',
+  perm_stats: 'Stats',
+  stNone: 'No staff yet',
+  stFail: 'Could not create the account - check the email and password',
   docsSub: 'Your documents and your ads documents in one place',
   docsLic: 'License photo',
   docsNone: 'No saved documents yet',
@@ -1363,7 +1448,7 @@ function PostCard({
   }, /*#__PURE__*/React.createElement(Svg, {
     html: ICONS.chat,
     w: 18
-  })), db && db.profile && db.profile.role == 'admin' && /*#__PURE__*/React.createElement("div", {
+  })), db && canP(db.profile, 'listings') && /*#__PURE__*/React.createElement("div", {
     className: "vp-icon-btn",
     style: {
       width: 38,
@@ -1495,9 +1580,13 @@ function Login({
     if (sb) {
       setBusy(true);
       let em;
-      if (phone.includes('@')) em = phone.trim().toLowerCase();else {
-        const digits = phone.replace(/[^\d]/g, '');
-        em = phoneMail(phone);
+      if (phone.includes('@')) {
+        const raw = phone.trim().toLowerCase();
+        const m = raw.match(/^(.+)@(\d+)$/);
+        em = m && /[a-z]/.test(m[1]) ? m[2] + '@' + m[1] : raw;
+      } else {
+        const digits = normPhone(phone);
+        em = phoneMail(digits);
         try {
           const r = await sb.rpc('email_by_phone', {
             p: digits
@@ -1505,13 +1594,21 @@ function Login({
           if (r.data && typeof r.data === 'string') em = r.data;
         } catch (e) {}
       }
-      const {
+      let {
         data,
         error
       } = await sb.auth.signInWithPassword({
         email: em,
         password: pass
       });
+      if (error && /[٠-٩۰-۹]/.test(pass)) {
+        const retry = await sb.auth.signInWithPassword({
+          email: em,
+          password: normDigits(pass)
+        });
+        data = retry.data;
+        error = retry.error;
+      }
       if (!error && data.session) {
         const {
           data: prof
@@ -1692,7 +1789,7 @@ const finishProfile = async (db, setDb, toast, t) => {
     last_name: a.last,
     title: a.nick,
     national_id: a.nid,
-    phone: a.phone.replace(/[^\d]/g, ''),
+    phone: normPhone(a.phone),
     email: a.mail,
     id_photo_path: idPath,
     id_back_path: idBackPath,
@@ -4077,7 +4174,7 @@ function AddRoom({
     load();
   }, []);
   const add = async () => {
-    if (!sb || !db.profile || db.profile.role != 'admin') {
+    if (!sb || !canP(db.profile, 'showrooms')) {
       toast(t.needAcc);
       return;
     }
@@ -5014,7 +5111,7 @@ function Centers({
   const [phone, setPhone] = useState('');
   const [ownPh, setOwnPh] = useState('');
   const [busy, setBusy] = useState(false);
-  const isAdmin = !!(db.profile && db.profile.role == 'admin');
+  const isAdmin = canP(db.profile, 'inspection');
   const load = async () => {
     if (!sb) {
       setRows([]);
@@ -5265,7 +5362,14 @@ function AdminPanel({
       marginTop: 4
     },
     dir: "ltr"
-  }, r.phone), /*#__PURE__*/React.createElement("p", {
+  }, r.phone), r.email && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 2
+    },
+    dir: "ltr"
+  }, r.email), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11.5,
       marginTop: 4,
@@ -5395,14 +5499,33 @@ function AdminPanel({
       fontSize: 11,
       color: r.status === 'approved' ? 'var(--green)' : 'var(--gray)'
     }
-  }, r.status === 'approved' ? '✓ مقبول' : '✕ مرفوض'), /*#__PURE__*/React.createElement("p", {
+  }, r.status === 'approved' ? '✓ مقبول' : '✕ مرفوض'), r.sir && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 11,
+      fontWeight: 800
+    }
+  }, " Sir"), r.vip && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--gold)',
+      fontSize: 11,
+      fontWeight: 800
+    }
+  }, " VIP"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: 'var(--gray)',
       fontSize: 12.5,
       marginTop: 4
     },
     dir: "ltr"
-  }, r.phone), /*#__PURE__*/React.createElement("p", {
+  }, r.phone), r.email && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 2
+    },
+    dir: "ltr"
+  }, r.email), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 11.5,
       marginTop: 4,
@@ -5479,9 +5602,15 @@ function AdminDash({
   const [stats, setStats] = useState(null);
   const [all, setAll] = useState(null);
   const [logs, setLogs] = useState(null);
+  const [sirRooms, setSirRooms] = useState(null);
+  const [sirReqs, setSirReqs] = useState(null);
+  const [srName, setSrName] = useState('');
+  const [srGov, setSrGov] = useState('');
+  const [srPhone, setSrPhone] = useState('');
+  const [srBusy, setSrBusy] = useState(false);
   useEffect(() => {
     (async () => {
-      if (!sb || !db.profile || db.profile.role != 'admin') return;
+      if (!sb || !isStaff(db.profile)) return;
       const P = await sb.from('profiles').select('id,status,created_at');
       const Po = await sb.from('posts').select('id,price,created_at');
       const B = await sb.from('bookings').select('id,status,created_at');
@@ -5522,9 +5651,29 @@ function AdminDash({
       } catch (e) {
         setLogs([]);
       }
+      try {
+        const {
+          data: sw
+        } = await sb.from('showrooms').select('*').order('created_at', {
+          ascending: false
+        });
+        setSirRooms(sw || []);
+      } catch (e) {
+        setSirRooms([]);
+      }
+      try {
+        const {
+          data: rq
+        } = await sb.from('requests').select('*').eq('kind', 'sir').eq('status', 'new').order('created_at', {
+          ascending: false
+        });
+        setSirReqs(rq || []);
+      } catch (e) {
+        setSirReqs([]);
+      }
     })();
   }, [tabx]);
-  if (!db.profile || db.profile.role != 'admin') return /*#__PURE__*/React.createElement("div", {
+  if (!isStaff(db.profile)) return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-topbar"
@@ -5592,6 +5741,218 @@ function AdminDash({
     }).limit(100);
     setAll(ad || []);
   };
+  const reloadSir = async () => {
+    const {
+      data: ad
+    } = await sb.from('profiles').select('*').neq('status', 'pending').order('created_at', {
+      ascending: false
+    }).limit(100);
+    setAll(ad || []);
+    const {
+      data: sw
+    } = await sb.from('showrooms').select('*').order('created_at', {
+      ascending: false
+    });
+    setSirRooms(sw || []);
+    const {
+      data: rq
+    } = await sb.from('requests').select('*').eq('kind', 'sir').eq('status', 'new').order('created_at', {
+      ascending: false
+    });
+    setSirReqs(rq || []);
+  };
+  const sirAct = async (q, ok) => {
+    if (ok) {
+      const r = await sb.from('profiles').update({
+        sir: true
+      }).eq('id', q.user_id);
+      if (r.error) {
+        toast(t.reqFail);
+        return;
+      }
+      if (q.user_id) notify(q.user_id, 'تم قبول عضويتك في Sir ✓', 'مبروك! حسابك اتفعّل في VELOR Sir', 'account');
+      audit(db.profile, 'grant_sir', 'profiles', q.user_id, '');
+      toast(t.sirApproved);
+    } else {
+      if (q.user_id) notify(q.user_id, 'طلب عضوية Sir', 'للأسف طلبك اترفض — تواصل مع الإدارة', 'account');
+      audit(db.profile, 'reject_sir', 'profiles', q.user_id, '');
+      toast(t.sirRejected);
+    }
+    await sb.from('requests').update({
+      status: ok ? 'done' : 'rejected'
+    }).eq('id', q.id);
+    reloadSir();
+  };
+  const sirMemberToggle = async r => {
+    const nv = !r.sir;
+    const {
+      error
+    } = await sb.from('profiles').update({
+      sir: nv
+    }).eq('id', r.id);
+    if (error) {
+      toast(t.reqFail);
+      return;
+    }
+    audit(db.profile, nv ? 'grant_sir' : 'revoke_sir', 'profiles', r.id, '');
+    toast((nv ? t.grantSir : t.revokeSir) + ' ✓');
+    reloadSir();
+  };
+  const sirRoomToggle = async r => {
+    const nv = !r.sir;
+    const {
+      error
+    } = await sb.from('showrooms').update({
+      sir: nv
+    }).eq('id', r.id);
+    if (error) {
+      toast(t.reqFail);
+      return;
+    }
+    audit(db.profile, nv ? 'grant_sir' : 'revoke_sir', 'showrooms', r.id, r.name);
+    toast((nv ? t.grantSir : t.revokeSir) + ' ✓');
+    reloadSir();
+  };
+  const sirRoomCreate = async () => {
+    if (!srName.trim() || !srPhone.trim()) {
+      toast(t.needRoomData);
+      return;
+    }
+    setSrBusy(true);
+    const pr = await sb.from('profiles').select('id').eq('phone', srPhone.trim()).limit(1);
+    const owner = pr.data && pr.data[0];
+    if (!owner) {
+      setSrBusy(false);
+      toast(t.ownerNotFound);
+      return;
+    }
+    const r = await sb.from('showrooms').insert({
+      name: srName.trim(),
+      gov: srGov.trim(),
+      owner_id: owner.id,
+      sir: true
+    });
+    setSrBusy(false);
+    if (r.error) {
+      toast(t.reqFail);
+      return;
+    }
+    notify(owner.id, 'معرضك اتسجّل في Sir ✓', srName.trim() + ' — حساب معرض Sir اتفعل على حسابك', 'account');
+    audit(db.profile, 'add_sir_showroom', 'showrooms', srName.trim(), srGov.trim());
+    toast(t.sirRoomCreated);
+    setSrName('');
+    setSrGov('');
+    setSrPhone('');
+    reloadSir();
+  };
+  const isOwner = db.profile && db.profile.role == 'owner';
+  const [stName, setStName] = useState('');
+  const [stMail, setStMail] = useState('');
+  const [stPass, setStPass] = useState('');
+  const [stPerms, setStPerms] = useState({});
+  const [stBusy, setStBusy] = useState(false);
+  const stToggle = k => setStPerms(s => ({
+    ...s,
+    [k]: !s[k]
+  }));
+  const stPreset = ks => {
+    const p = {};
+    PERM_KEYS.forEach(k => p[k] = ks.includes(k));
+    setStPerms(p);
+  };
+  const staffCreate = async () => {
+    if (!sb || !isOwner || stBusy) return;
+    if (!stName.trim() || !/.+@.+\..+/.test(stMail.trim()) || stPass.length < 6) {
+      toast(t.stFail);
+      return;
+    }
+    setStBusy(true);
+    const sb2 = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+      auth: {
+        persistSession: false
+      }
+    });
+    const {
+      data,
+      error
+    } = await sb2.auth.signUp({
+      email: stMail.trim().toLowerCase(),
+      password: stPass
+    });
+    if (error || !data.user) {
+      setStBusy(false);
+      toast(t.stFail);
+      return;
+    }
+    const ins = await sb2.from('profiles').insert({
+      id: data.user.id,
+      first_name: stName.trim(),
+      last_name: stName.trim(),
+      phone: null,
+      email: stMail.trim().toLowerCase(),
+      role: 'admin',
+      status: 'approved',
+      perms: stPerms
+    });
+    if (ins.error) {
+      setStBusy(false);
+      toast(t.stFail);
+      return;
+    }
+    audit(db.profile, 'add_staff', 'profiles', data.user.id, stName.trim());
+    setAll([...(all || []), {
+      id: data.user.id,
+      first_name: stName.trim(),
+      last_name: '',
+      phone: '',
+      email: stMail.trim().toLowerCase(),
+      role: 'admin',
+      status: 'approved',
+      perms: stPerms
+    }]);
+    setStName('');
+    setStMail('');
+    setStPass('');
+    setStPerms({});
+    setStBusy(false);
+    toast(t.stCreated);
+  };
+  const permToggle = async (r, k) => {
+    if (!sb || !isOwner) return;
+    const perms = {
+      ...(r.perms || {}),
+      [k]: !(r.perms && r.perms[k])
+    };
+    const u = await sb.from('profiles').update({
+      perms
+    }).eq('id', r.id);
+    if (u.error) {
+      toast(t.pubFail);
+      return;
+    }
+    audit(db.profile, 'edit_staff_perms', 'profiles', r.id, k);
+    setAll(all.map(x => x.id == r.id ? {
+      ...x,
+      perms
+    } : x));
+  };
+  const setRole = async (id, role, uid) => {
+    if (!sb || !isOwner) return;
+    const r = await sb.from('profiles').update({
+      role
+    }).eq('id', id);
+    if (r.error) {
+      toast(t.pubFail);
+      return;
+    }
+    await notify(uid, role == 'admin' ? t.adminGranted : t.adminRevoked, '', 'account');
+    audit(db.profile, role == 'admin' ? 'grant_admin' : 'revoke_admin', 'profiles', id, '');
+    setAll(all.map(x => x.id == id ? {
+      ...x,
+      role
+    } : x));
+    toast(role == 'admin' ? t.adminGranted : t.adminRevoked);
+  };
   const Tab2 = ({
     id,
     label
@@ -5627,18 +5988,24 @@ function AdminDash({
       gap: 8,
       padding: '10px 14px 0'
     }
-  }, /*#__PURE__*/React.createElement(Tab2, {
+  }, canP(db.profile, 'users') && /*#__PURE__*/React.createElement(Tab2, {
     id: "accounts",
     label: t.admAccounts
-  }), /*#__PURE__*/React.createElement(Tab2, {
+  }), canP(db.profile, 'stats') && /*#__PURE__*/React.createElement(Tab2, {
     id: "stats",
     label: t.admStats
-  }), /*#__PURE__*/React.createElement(Tab2, {
+  }), canP(db.profile, 'finance') && /*#__PURE__*/React.createElement(Tab2, {
     id: "revenue",
     label: t.admRevenue
-  }), /*#__PURE__*/React.createElement(Tab2, {
+  }), isOwner && /*#__PURE__*/React.createElement(Tab2, {
     id: "log",
     label: t.auditLog
+  }), canP(db.profile, 'sir') && /*#__PURE__*/React.createElement(Tab2, {
+    id: "sir",
+    label: t.adminSir
+  }), isOwner && /*#__PURE__*/React.createElement(Tab2, {
+    id: "staff",
+    label: t.staffTab
   })), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll",
     style: {
@@ -5668,7 +6035,19 @@ function AdminDash({
     style: {
       padding: '12px 14px'
     }
-  }, /*#__PURE__*/React.createElement("b", null, r.title, " ", r.first_name, " ", r.last_name), " ", /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("b", null, r.title, " ", r.first_name, " ", r.last_name), " ", r.role == 'owner' ? /*#__PURE__*/React.createElement("span", {
+    className: "vp-chip",
+    style: {
+      background: '#7b5ea7',
+      color: '#fff'
+    }
+  }, t.ownerBadge) : r.role == 'admin' ? /*#__PURE__*/React.createElement("span", {
+    className: "vp-chip",
+    style: {
+      background: 'var(--gold)',
+      color: '#fff'
+    }
+  }, t.adminBadge) : null, " ", /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 11,
       color: r.status == 'approved' ? 'var(--green)' : r.status == 'suspended' ? '#b06f0e' : 'var(--gray)'
@@ -5680,7 +6059,13 @@ function AdminDash({
       marginTop: 4
     },
     dir: "ltr"
-  }, r.phone), r.role != 'admin' && /*#__PURE__*/React.createElement("div", {
+  }, r.phone), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12
+    },
+    dir: "ltr"
+  }, r.email), r.role != 'owner' && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8
     }
@@ -5698,7 +6083,25 @@ function AdminDash({
       fontSize: 12.5
     },
     onClick: () => setStatus(r.id, 'approved')
-  }, "▶ ", t.reactivate)))))), tabx == 'stats' && /*#__PURE__*/React.createElement("div", {
+  }, "▶ ", t.reactivate), isOwner && (r.role == 'admin' ? /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    style: {
+      padding: 8,
+      fontSize: 12.5,
+      width: 'auto',
+      marginRight: 6
+    },
+    onClick: () => setRole(r.id, 'user', r.id)
+  }, "✕ ", t.removeAdmin) : /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    style: {
+      padding: 8,
+      fontSize: 12.5,
+      width: 'auto',
+      marginRight: 6
+    },
+    onClick: () => setRole(r.id, 'admin', r.id)
+  }, "🛡 ", t.makeAdmin))))))), tabx == 'stats' && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '6px 16px'
     }
@@ -5798,7 +6201,367 @@ function AdminDash({
     style: {
       color: 'var(--gold)'
     }
-  }, stats.confirmed))))));
+  }, stats.confirmed)))), tabx == 'sir' && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'rgba(138,77,219,.45)'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontWeight: 800
+    }
+  }, "VELOR Sir"), " — ", t.sirApplyNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '8px 2px'
+    }
+  }, t.sirApps), sirReqs === null && /*#__PURE__*/React.createElement("div", {
+    className: "vp-note"
+  }, t.loading), sirReqs && sirReqs.length == 0 && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      textAlign: 'center',
+      fontSize: 13
+    }
+  }, t.sirNoApps), sirReqs && sirReqs.map(q => /*#__PURE__*/React.createElement("div", {
+    key: q.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 14
+    }
+  }, q.requester), q.payload && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginTop: 4
+    },
+    dir: "auto"
+  }, q.payload), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    style: {
+      flex: 1,
+      padding: 9,
+      fontSize: 13
+    },
+    onClick: () => sirAct(q, true)
+  }, "✓ ", t.approve), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      flex: 1,
+      padding: 9,
+      fontSize: 13
+    },
+    onClick: () => sirAct(q, false)
+  }, "✕ ", t.reject)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '14px 2px 6px'
+    }
+  }, t.sirMembers), all && all.filter(r => r.sir).length == 0 && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      textAlign: 'center',
+      fontSize: 13
+    }
+  }, t.sirNoMembers), all && all.filter(r => r.sir).map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-post",
+    style: {
+      padding: '12px 14px'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, r.title, " ", r.first_name, " ", r.last_name), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 11,
+      fontWeight: 800
+    }
+  }, "Sir"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12.5,
+      marginTop: 4
+    },
+    dir: "ltr"
+  }, r.phone, r.email ? ' • ' + r.email : ''), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      marginTop: 8,
+      padding: 9,
+      fontSize: 13,
+      color: '#e74c3c'
+    },
+    onClick: () => sirMemberToggle(r)
+  }, t.revokeSir))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '14px 2px 6px'
+    }
+  }, t.sirRooms), sirRooms && sirRooms.filter(r => r.sir).map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-ctrl-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.store,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15
+    }
+  }, r.name), " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: 'var(--purple)',
+      fontSize: 11,
+      fontWeight: 800
+    }
+  }, "Sir"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      marginTop: 3
+    }
+  }, r.gov || '—')), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      width: 'auto',
+      padding: '7px 12px',
+      fontSize: 12,
+      color: '#e74c3c'
+    },
+    onClick: () => sirRoomToggle(r)
+  }, t.revokeSir))), sirRooms && sirRooms.filter(r => !r.sir).length > 0 && /*#__PURE__*/React.createElement(React.Fragment, null, sirRooms.filter(r => !r.sir).map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-ctrl-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-ci"
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.store,
+    w: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 15
+    }
+  }, r.name), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: 'var(--gray)',
+      marginTop: 3
+    }
+  }, r.gov || '—')), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      width: 'auto',
+      padding: '7px 12px',
+      fontSize: 12,
+      color: 'var(--purple)'
+    },
+    onClick: () => sirRoomToggle(r)
+  }, t.grantSir)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '14px 2px 6px'
+    }
+  }, t.sirCreate), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.roomName,
+    value: srName,
+    onChange: e => setSrName(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: srGov,
+    onChange: e => setSrGov(e.target.value),
+    style: {
+      flex: 1,
+      border: 'none',
+      background: 'transparent',
+      fontFamily: 'inherit',
+      fontSize: 15,
+      color: srGov ? 'var(--white)' : 'var(--gray)',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t.govPh), GOVS.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }, g)))), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.ownerPhone,
+    inputMode: "tel",
+    value: srPhone,
+    onChange: e => setSrPhone(e.target.value)
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: srBusy,
+    onClick: sirRoomCreate
+  }, t.sirCreate)), tabx == 'staff' && isOwner && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '6px 16px'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "vp-card"
+  }, /*#__PURE__*/React.createElement("b", null, t.staffNew), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.stName,
+    value: stName,
+    onChange: e => setStName(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.stMail,
+    dir: "ltr",
+    value: stMail,
+    onChange: e => setStMail(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-field"
+  }, /*#__PURE__*/React.createElement("input", {
+    placeholder: t.stPass,
+    dir: "ltr",
+    value: stPass,
+    onChange: e => setStPass(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '6px 0 4px'
+    }
+  }, t.stPresets), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      flexWrap: 'wrap',
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(PERM_KEYS)
+  }, t.presetFull), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['users'])
+  }, t.perm_users), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['listings'])
+  }, t.perm_listings), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['showrooms'])
+  }, t.perm_showrooms), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['inspection'])
+  }, t.perm_inspection), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['support'])
+  }, t.perm_support), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['finance'])
+  }, t.perm_finance), /*#__PURE__*/React.createElement("button", {
+    className: "vp-chip vp-chip-btn",
+    onClick: () => stPreset(['sir'])
+  }, "SIR")), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '2px 0 4px'
+    }
+  }, t.stPerms), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      flexWrap: 'wrap',
+      marginBottom: 8
+    }
+  }, PERM_KEYS.map(k => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: "vp-chip vp-chip-btn",
+    style: stPerms[k] ? {
+      background: 'var(--gold)',
+      color: '#fff'
+    } : {},
+    onClick: () => stToggle(k)
+  }, t['perm_' + k]))), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-gold",
+    disabled: stBusy,
+    onClick: staffCreate
+  }, stBusy ? '…' : t.stCreate)), /*#__PURE__*/React.createElement("div", {
+    className: "vp-section",
+    style: {
+      padding: '12px 2px 6px'
+    }
+  }, t.staffTab), all && all.filter(r => r.role == 'admin').length == 0 && /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      textAlign: 'center'
+    }
+  }, t.stNone), all && all.filter(r => r.role == 'admin').map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "vp-card"
+  }, /*#__PURE__*/React.createElement("b", null, r.first_name, " ", r.last_name), " ", /*#__PURE__*/React.createElement("span", {
+    className: "vp-chip",
+    style: {
+      background: 'var(--gold)',
+      color: '#fff'
+    }
+  }, t.adminBadge), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: 'var(--gray)',
+      fontSize: 12,
+      marginTop: 4
+    },
+    dir: "ltr"
+  }, r.email), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6,
+      flexWrap: 'wrap',
+      marginTop: 6
+    }
+  }, PERM_KEYS.map(k => {
+    const on = !r.perms || !!r.perms[k];
+    return /*#__PURE__*/React.createElement("button", {
+      key: k,
+      className: "vp-chip vp-chip-btn",
+      style: on ? {
+        background: 'var(--gold)',
+        color: '#fff'
+      } : {
+        opacity: .55
+      },
+      onClick: () => permToggle(r, k)
+    }, t['perm_' + k]);
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-ghost",
+    style: {
+      marginTop: 8,
+      padding: 8,
+      fontSize: 12.5,
+      width: 'auto'
+    },
+    onClick: () => setRole(r.id, 'user', r.id)
+  }, "✕ ", t.removeAdmin))))));
 }
 function Control({
   go,
@@ -5873,12 +6636,12 @@ function Control({
     }
   }, db.account.nick, " ", db.account.first, " ", db.account.last, " — ", /*#__PURE__*/React.createElement("b", {
     dir: "ltr"
-  }, db.account.phone)), db.profile && db.profile.role == 'admin' && /*#__PURE__*/React.createElement(Row, {
+  }, db.account.phone)), db.profile && isStaff(db.profile) && /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.shield,
     title: t.adminDash,
     sub: t.admAccounts + ' • ' + t.admStats + ' • ' + t.admRevenue,
     fn: () => go('admin')
-  }), db.profile && db.profile.role == 'admin' && /*#__PURE__*/React.createElement(Row, {
+  }), db.profile && canP(db.profile, 'showrooms') && /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.store,
     title: t.cRooms,
     sub: t.cRoomsSub,
