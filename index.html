@@ -135,11 +135,11 @@ html,body{margin:0;padding:0;background:#000}
 
 @media (max-width:480px){.vp-outer{padding:0}.vp-phone{max-width:100%;height:100vh;height:100dvh;border-radius:0;border:none}}
 </style>
-<script crossorigin src="https://unpkg.com/@supabase/supabase-js@2"></script>
-<script crossorigin src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
-<script crossorigin src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin="anonymous" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" referrerpolicy="no-referrer" src="https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script crossorigin="anonymous" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" referrerpolicy="no-referrer" src="https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script crossorigin="anonymous" integrity="sha384-aX65yraO8QS/oFwfZYrwxwYQNOd5fnZLlEeTht+DzWet1pPZsczbP7Ha9FaRWYnY" referrerpolicy="no-referrer" src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
+<script crossorigin="anonymous" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" referrerpolicy="no-referrer" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin="anonymous" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" referrerpolicy="no-referrer" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -422,10 +422,33 @@ function loadDB() {
     return blank;
   }
 }
+/* v3: مش بنحفظ كلمة السر ولا الرقم القومي ولا صور البطاقة على الجهاز */
+function safeDB(db) {
+  try {
+    const c = JSON.parse(JSON.stringify(db || {}));
+    delete c.pendingIdData;
+    delete c.pendingIdDataBack;
+    delete c.pendingOcr;
+    delete c.pendingUid;
+    if (c.account) {
+      c.account = Object.assign({}, c.account);
+      delete c.account.pass;
+      delete c.account.nid;
+    }
+    if (c.profile) {
+      c.profile = Object.assign({}, c.profile);
+      delete c.profile.national_id;
+      delete c.profile.id_ocr;
+    }
+    return c;
+  } catch (e) {
+    return {};
+  }
+}
 function saveDB(db) {
   memDB = db;
   try {
-    localStorage.setItem(KEY, JSON.stringify(db));
+    localStorage.setItem(KEY, JSON.stringify(safeDB(db)));
   } catch (e) {}
 }
 
@@ -774,7 +797,7 @@ const AR = {
   stFail: 'تعذر إنشاء الحساب — تأكد من الإيميل وكلمة السر',
   forgotNote: 'نسيت كلمة السر؟ تواصل مع الإدارة وهي تعيّنلك كلمة سر مؤقتة',
   resetPass: '🔑 كلمة سر',
-  rpPh: 'كلمة سر مؤقتة (6 أحرف على الأقل)',
+  rpPh: 'كلمة سر مؤقتة (8 أحرف على الأقل)',
   rpSave: 'حفظ',
   rpDone: 'اتعينت كلمة السر ✓ سلّمها لصاحب الحساب بنفسك',
   rpFail: 'تعذر تعيين كلمة السر',
@@ -953,7 +976,7 @@ const AR = {
   chPassBtn: 'حفظ كلمة السر',
   chPassDone: 'تم تغيير كلمة السر ✓',
   chPassMismatch: 'كلمتا السر غير متطابقتين',
-  chPassShort: 'كلمة السر لازم 6 حروف على الأقل',
+  chPassShort: 'كلمة السر لازم 8 حروف على الأقل',
   logout: 'تسجيل الخروج',
   sold: 'تم البيع',
   soldDone: 'مبروك! حُذف الإعلان كما في القواعد',
@@ -1189,7 +1212,7 @@ const AR = {
   secLock: 'محاولات دخول كتير غلط — استنى {n} ثانية وجرّب تاني',
   secNum: 'فيه رقم غير صحيح — راجع الحقول',
   secDesc: 'الوصف طويل أوي — اختصره شوية',
-  secPassShort: 'كلمة المرور لازم 6 حروف أو أرقام على الأقل'
+  secPassShort: 'كلمة المرور لازم 8 حروف أو أرقام على الأقل'
 };
 const EN = {
   tagline: 'Buy and sell cars with trust',
@@ -1348,7 +1371,7 @@ const EN = {
   stFail: 'Could not create the account - check the email and password',
   forgotNote: 'Forgot your password? Contact the admin for a temporary password',
   resetPass: '🔑 Password',
-  rpPh: 'Temporary password (6+ characters)',
+  rpPh: 'Temporary password (8+ characters)',
   rpSave: 'Save',
   rpDone: 'Password set ✓ hand it to the account owner yourself',
   rpFail: 'Could not set the password',
@@ -1527,7 +1550,7 @@ const EN = {
   chPassBtn: 'Save password',
   chPassDone: 'Password changed ✓',
   chPassMismatch: 'Passwords do not match',
-  chPassShort: 'Password must be at least 6 characters',
+  chPassShort: 'Password must be at least 8 characters',
   logout: 'Log out',
   sold: 'Mark as sold',
   soldDone: 'Congrats! Post deleted per the rules',
@@ -1650,7 +1673,7 @@ const EN = {
   loading: 'Loading…',
   noMsgs: 'No conversations yet',
   clear: 'Clear',
-  search: 'Search',
+  search: 'Search',o
   loginFirst: 'Sign in first',
   wrongLogin: 'Wrong phone or password',
   yes: 'Yes',
@@ -1764,7 +1787,7 @@ const EN = {
   secLock: 'Too many wrong attempts — wait {n} seconds and try again',
   secNum: 'A number in the form is not valid — check the fields',
   secDesc: 'The description is too long — shorten it',
-  secPassShort: 'Password must be at least 6 characters'
+  secPassShort: 'Password must be at least 8 characters'
 };
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
@@ -2454,7 +2477,9 @@ function Login({
       }
       const {
         error
-      } = await sb.auth.resetPasswordForEmail(em);
+      } = await sb.auth.resetPasswordForEmail(em, {
+        redirectTo: location.origin + location.pathname
+      });
       toast(error ? t.resendFail : t.resetSent);
     }
   }, t.resetBtn)), sb && /*#__PURE__*/React.createElement("p", {
@@ -2624,7 +2649,7 @@ function SignUp({
       toast(t.needData, true);
       return;
     }
-    if (f.pass.length < 6) {
+    if (f.pass.length < 8) {
       toast(t.secPassShort, true);
       return;
     }
@@ -2674,8 +2699,7 @@ function SignUp({
           nick: f.nick,
           phone: f.phone,
           mail: em2,
-          nid: f.nid,
-          pass: f.pass
+          nid: f.nid
         },
         pendingUid: data.user.id,
         pendingIdData: idData,
@@ -2694,8 +2718,7 @@ function SignUp({
             nick: f.nick,
             phone: f.phone,
             mail: em2,
-            nid: f.nid,
-            pass: f.pass
+            nid: f.nid
           },
           pendingUid: data.user.id,
           pendingIdData: idData,
@@ -2718,8 +2741,7 @@ function SignUp({
         nick: f.nick,
         phone: f.phone,
         mail: f.mail,
-        nid: f.nid,
-        pass: f.pass
+        nid: f.nid
       }
     });
     setOtpCode(String(Math.floor(100000 + Math.random() * 900000)));
@@ -7661,7 +7683,7 @@ function AdminPanel({
     },
     onClick: async () => {
       const u = await sb.storage.from('id-photos').createSignedUrl(r.id_photo_path, 3600);
-      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank');else toast(t.pubFail);
+      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank', 'noopener');else toast(t.pubFail);
     }
   }, t.viewId), r.id_back_path && /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
@@ -7672,7 +7694,7 @@ function AdminPanel({
     },
     onClick: async () => {
       const u = await sb.storage.from('id-photos').createSignedUrl(r.id_back_path, 3600);
-      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank');else toast(t.pubFail);
+      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank', 'noopener');else toast(t.pubFail);
     }
   }, t.viewIdBack), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -7823,7 +7845,7 @@ function AdminPanel({
     },
     onClick: async () => {
       const u = await sb.storage.from('id-photos').createSignedUrl(r.id_photo_path, 3600);
-      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank');else toast(t.pubFail);
+      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank', 'noopener');else toast(t.pubFail);
     }
   }, t.viewId), r.id_back_path && /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
@@ -7834,7 +7856,7 @@ function AdminPanel({
     },
     onClick: async () => {
       const u = await sb.storage.from('id-photos').createSignedUrl(r.id_back_path, 3600);
-      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank');else toast(t.pubFail);
+      if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank', 'noopener');else toast(t.pubFail);
     }
   }, t.viewIdBack), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-dark",
@@ -8700,7 +8722,7 @@ function AdminDash({
   };
   const staffCreate = async () => {
     if (!sb || !isOwner || stBusy) return;
-    if (!stName.trim() || stPass.length < 6) {
+    if (!stName.trim() || stPass.length < 8) {
       toast(t.stFail);
       return;
     }
@@ -8726,7 +8748,7 @@ function AdminDash({
       toast(t.stFail);
       return;
     }
-    const ins = await sb2.from('profiles').insert({
+    const ins = await sb.from('profiles').insert({
       id: data.user.id,
       first_name: stName.trim(),
       last_name: stName.trim(),
@@ -8764,15 +8786,21 @@ function AdminDash({
   const [rpBusy, setRpBusy] = useState(false);
   const rpDo = async id => {
     if (!sb || rpBusy) return;
-    if (rpPass.length < 6) {
+    if (rpPass.length < 8) {
       toast(t.chPassShort);
       return;
     }
     setRpBusy(true);
-    const r = await sb.rpc('admin_set_password', {
+    let r = await sb.rpc('velor_admin_set_password', {
       target: id,
       new_pass: rpPass
     });
+    if (r.error && (r.error.code == 'PGRST202' || /could not find|does not exist|not found/i.test(String(r.error.message || '')))) {
+      r = await sb.rpc('admin_set_password', {
+        target: id,
+        new_pass: rpPass
+      });
+    }
     setRpBusy(false);
     if (r.error) {
       toast(t.rpFail);
@@ -9916,7 +9944,7 @@ function ChangePass({
       toast(t.loginFirst);
       return;
     }
-    if (p1.length < 6) {
+    if (p1.length < 8) {
       toast(t.chPassShort);
       return;
     }
@@ -10170,12 +10198,24 @@ function Control({
       margin: '22px 0 6px'
     },
     onClick: async () => {
-      if (sb) await sb.auth.signOut();
+      try {
+        if (sb) await sb.auth.signOut();
+      } catch (e) {}
+      /* v3: الخروج بيمسح كل حاجة متخزنة على الجهاز */
+      try {
+        localStorage.removeItem(KEY);
+        localStorage.removeItem('velor_lk');
+      } catch (e) {}
+      memDB = null;
       setDb({
+        account: null,
         authed: false,
         profile: null,
-        account: null,
-        posts: []
+        posts: [],
+        threads: {},
+        saved: [],
+        sir: false,
+        vip: false
       });
       go('login');
     }
@@ -10648,7 +10688,7 @@ function Docs({
   const viewLic = async path => {
     if (!sb) return;
     const u = await sb.storage.from('post-docs').createSignedUrl(path, 3600);
-    if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank');else toast(t.pubFail);
+    if (u && u.data && u.data.signedUrl) window.open(u.data.signedUrl, '_blank', 'noopener');else toast(t.pubFail);
   };
   const postTitle = id => {
     const p = db.posts.find(x => x.id == id);
