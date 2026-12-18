@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in; media-src 'self' data: blob: https://*.supabase.co; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in https://unpkg.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.livekit.cloud wss://*.livekit.cloud; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
 <title>VELOR Car</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -27,6 +30,9 @@ html,body{margin:0;padding:0;background:#000}
 .vp-btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#8a6d1a);color:#171205}
 .vp-btn-ghost{background:transparent;border:1.5px solid #d9d2bd;color:var(--white)}
 .vp-btn-dark{background:var(--card2);color:var(--white)}
+.vp-sec-badge{display:inline-flex;align-items:center;gap:5px;background:#f6f2e6;border:1px solid #e6dfc9;color:#8a7534;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;line-height:1.6}
+.vp-sec-line{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--gray);font-size:11.5px;margin:10px 0 0;text-align:center}
+.vp-sec-line svg{width:13px;height:13px;color:#8a7534}
 .vp-field{background:var(--card);border:1.5px solid #e4ddc9;border-radius:14px;padding:15px 16px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .vp-field:focus-within{border-color:var(--gold)}
 .vp-field input,.vp-field select{flex:1;background:none;border:none;outline:none;color:var(--white);font-family:inherit;font-size:16px}
@@ -131,12 +137,22 @@ html,body{margin:0;padding:0;background:#000}
 </style>
 <script crossorigin src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script crossorigin src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
-<script crossorigin src="https://unpkg.com/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 </head>
 <body>
 <div id="root"></div>
+<script>
+/* v2: منع تحميل الموقع جوه إطار موقع تاني (clickjacking) */
+(function () {
+  try {
+    if (window.top !== window.self) { window.top.location = window.self.location.href; }
+  } catch (e) {
+    document.documentElement.style.display = 'none';
+  }
+})();
+</script>
 <script>
 const {
   useEffect,
@@ -418,6 +434,100 @@ const SUPA_URL = 'https://tgqsvfwcivfgwimrmygm.supabase.co';
 const SUPA_KEY = 'sb_publishable_FkD0l9cceac45Xsc2optTA_D_mEDoc-';
 const LK_URL = '__LIVEKIT_URL__'; // wss://... من مشروع LiveKit — فاضي يعني البث لسه مش مفعّل
 const sb = window.supabase && SUPA_URL.indexOf('https://') == 0 ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
+
+/* ==================== VELOR SECURITY LAYER (v2) ====================
+   المفتاح اللي فوق "publishable" ومسموح يبان في الصفحة (ده تصميمه).
+   ممنوع في أي وقت يتحط هنا service_role أو أي مفتاح سري.
+   كل الدوال دي بتتنفذ في المتصفح: بتمنع الغلط والعبث قبل ما البيانات توصل السيرفر،
+   والقاعدة نفسها (RLS) هي الخط الدفاع الأخير.
+==================================================================== */
+const SEC = Object.freeze({
+  MAX_IMG_MB: 8,
+  MIN_IMG_PX: 120,
+  MAX_IMG_PX: 12000,
+  NAME: 40,
+  DESC: 1200,
+  MSG: 2000,
+  LOGIN_TRIES: 5,
+  LOGIN_LOCK_MS: 60000
+});
+const SEC_CTRL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g;
+function cleanText(v, max, keepLines) {
+  if (v == null) return '';
+  let t = String(v).replace(SEC_CTRL, '');
+  t = t.replace(/[<>]/g, ' ');
+  t = keepLines ? t.replace(/\r\n?/g, '\n') : t.replace(/[\r\n\t]+/g, ' ');
+  t = t.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (max && t.length > max) t = t.slice(0, max).trim();
+  return t;
+}
+function cleanNum(v, min, max) {
+  const n = parseInt(normDigits(v), 10);
+  if (!isFinite(n) || n < min || n > max) return null;
+  return n;
+}
+function secSafeUrl(u) {
+  const v = String(u || '').trim();
+  if (/^data:image\/(jpeg|png|webp);base64,/i.test(v)) return v;
+  if (/^https:\/\/[^\s"'<>]+$/i.test(v) && /(supabase\.co|supabase\.in|livekit\.cloud)/i.test(v)) return v;
+  return '';
+}
+const SEC_IMG_MAGIC = [
+  { m: 'image/jpeg', b: [0xFF, 0xD8, 0xFF] },
+  { m: 'image/png', b: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A] },
+  { m: 'image/webp', b: [0x52, 0x49, 0x46, 0x46], at8: [0x57, 0x45, 0x42, 0x50] }
+];
+/* بنقرا أول 16 بايت من الملف نفسه — مش بنصدّق الامتداد ولا نوع الملف اللي المتصفح بيقوله */
+async function sniffImage(file) {
+  if (!file || typeof file.size !== 'number' || file.size < 64) return { ok: false, reason: 'type' };
+  if (file.size > SEC.MAX_IMG_MB * 1024 * 1024) return { ok: false, reason: 'big' };
+  let head;
+  try {
+    head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  } catch (e) {
+    return { ok: false, reason: 'read' };
+  }
+  const eq = (off, arr) => arr.every((v, i) => head[off + i] === v);
+  for (let i = 0; i < SEC_IMG_MAGIC.length; i++) {
+    const m = SEC_IMG_MAGIC[i];
+    if (eq(0, m.b) && (!m.at8 || eq(8, m.at8))) return { ok: true, mime: m.m };
+  }
+  return { ok: false, reason: 'type' };
+}
+function secImgMsg(t, e) {
+  const m = String((e && e.message) || '');
+  if (m.indexOf('big') > -1) return t.secImgBig;
+  if (m.indexOf('huge') > -1) return t.secImgHuge;
+  if (m.indexOf('small') > -1) return t.secImgSmall;
+  if (m.indexOf('type') > -1) return t.secImgType;
+  return t.secImgBad;
+}
+/* قفل محاولات الدخول: 5 محاولات غلط = دقيقة انتظار (على الجهاز ده) */
+function secLockLeft() {
+  try {
+    const s = JSON.parse(localStorage.getItem('velor_lk') || '{}');
+    return s && s.until && s.until > Date.now() ? Math.ceil((s.until - Date.now()) / 1000) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+function secFailLogin() {
+  try {
+    const s = JSON.parse(localStorage.getItem('velor_lk') || '{}');
+    const n = ((s && s.n) || 0) + 1;
+    if (n >= SEC.LOGIN_TRIES) {
+      localStorage.setItem('velor_lk', JSON.stringify({ n: 0, until: Date.now() + SEC.LOGIN_LOCK_MS }));
+      return true;
+    }
+    localStorage.setItem('velor_lk', JSON.stringify({ n, until: 0 }));
+  } catch (e) {}
+  return false;
+}
+function secResetLogin() {
+  try {
+    localStorage.removeItem('velor_lk');
+  } catch (e) {}
+}
 const phoneMail = ph => ph.replace(/[^\d]/g, '') + '@velor.car';
 const profileToAccount = p => ({
   first: p.first_name,
@@ -430,17 +540,17 @@ const profileToAccount = p => ({
 });
 const rowToPost = r => ({
   id: r.id,
-  brand: r.brand,
-  model: r.model,
+  brand: cleanText(r.brand, 40),
+  model: cleanText(r.model, 40),
   year: r.year || 2022,
   price: r.price,
   km: r.km || '0',
-  desc: r.description || '',
-  seller: r.seller_name || '—',
+  desc: cleanText(r.description || '', SEC.DESC, true),
+  seller: cleanText(r.seller_name || '—', 60),
   kind: r.seller_kind == 'dealer' ? 'dealer' : 'person',
   rating: '—',
   colors: ['#1f4d8a'],
-  photos: r.photos && r.photos.length ? r.photos : undefined,
+  photos: r.photos && r.photos.length ? r.photos.map(secSafeUrl).filter(Boolean) : undefined,
   inspected: r.inspected || 'none',
   showroom_id: r.showroom_id || undefined,
   user_id: r.user_id || undefined,
@@ -743,6 +853,7 @@ const AR = {
   step4: 'السعر والنشر',
   photoGuide: 'الترتيب الموصى به للتصوير',
   tapPhoto: 'اضغط لإضافة صورة من هاتفك',
+  shotCam: 'كاميرا',
   brand: 'ماركة وموديل السيارة',
   modelYear: 'سنة الموديل',
   km: 'الكيلومترات',
@@ -1063,7 +1174,22 @@ const AR = {
   sirResend: 'إعادة إرسال المستند',
   sirDocsAsked: 'تم طلب المستندات من العميل ✓',
   sirAskDoc: 'طلب مستند',
-  sirResent2: 'تم إعادة إرسال الطلب للمراجعة ✓'
+  sirResent2: 'تم إعادة إرسال الطلب للمراجعة ✓',
+  secBadge: 'محمي',
+  secSignupNote: 'بياناتك بتتنقل مشفّرة (HTTPS)، ورقمك وصورك مش ظاهرة لأي مستخدم تاني.',
+  secLoginNote: 'الدخول محمي — بعد 5 محاولات غلط بيتقفل دقيقة.',
+  secFooter: 'اتصال مشفّر · بياناتك مش ظاهرة لباقي المستخدمين',
+  secPrivacy: 'صورك وبياناتك محفوظة في حسابك، ومحدش يقدر يشوفها غيرك وغير الإدارة. بنستخدمها لتأكيد الهوية والتواصل بين البائع والمشتري بس.',
+  secImgBig: 'الصورة كبيرة أوي (الحد 8 ميجا) — اختار صورة أصغر',
+  secImgHuge: 'أبعاد الصورة كبيرة جدًا — صغّرها وجرب تاني',
+  secImgSmall: 'الصورة صغيرة جدًا — اختار صورة أوضح',
+  secImgType: 'الملف ده مش صورة حقيقية — المسموح JPG أو PNG أو WebP',
+  secImgBad: 'مش عرفنا نقرا الصورة — جرّب صورة تانية',
+  secImgSkip: 'صورة اتشالت لأنها مش صورة صالحة',
+  secLock: 'محاولات دخول كتير غلط — استنى {n} ثانية وجرّب تاني',
+  secNum: 'فيه رقم غير صحيح — راجع الحقول',
+  secDesc: 'الوصف طويل أوي — اختصره شوية',
+  secPassShort: 'كلمة المرور لازم 6 حروف أو أرقام على الأقل'
 };
 const EN = {
   tagline: 'Buy and sell cars with trust',
@@ -1301,6 +1427,7 @@ const EN = {
   step4: 'Price & publish',
   photoGuide: 'Recommended photo order',
   tapPhoto: 'Tap to add a photo from your phone',
+  shotCam: 'Camera',
   brand: 'Brand & model',
   modelYear: 'Model year',
   km: 'Kilometers',
@@ -1622,7 +1749,22 @@ const EN = {
   sirResend: 'Resend document',
   sirDocsAsked: 'Documents requested from the applicant ✓',
   sirAskDoc: 'Request docs',
-  sirResent2: 'Application resent for review ✓'
+  sirResent2: 'Application resent for review ✓',
+  secBadge: 'Protected',
+  secSignupNote: 'Your data travels encrypted (HTTPS). Your phone and photos are not visible to other users.',
+  secLoginNote: 'Sign-in is protected — after 5 wrong tries it locks for a minute.',
+  secFooter: 'Encrypted connection · your data is not visible to other users',
+  secPrivacy: 'Your photos and data stay in your account. Only you and the admin can see them, and they are used for identity checks and buyer-seller contact only.',
+  secImgBig: 'This image is too large (8 MB max) — pick a smaller one',
+  secImgHuge: 'Image dimensions are too large — resize it and try again',
+  secImgSmall: 'This image is too small — pick a clearer one',
+  secImgType: 'This file is not a real image — JPG, PNG or WebP only',
+  secImgBad: 'We could not read this image — try another one',
+  secImgSkip: 'image(s) removed because they are not valid images',
+  secLock: 'Too many wrong attempts — wait {n} seconds and try again',
+  secNum: 'A number in the form is not valid — check the fields',
+  secDesc: 'The description is too long — shorten it',
+  secPassShort: 'Password must be at least 6 characters'
 };
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
@@ -1647,6 +1789,25 @@ const ICONS = {
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
 };
+const SecBadge = ({
+  t,
+  style
+}) => /*#__PURE__*/React.createElement("span", {
+  className: "vp-sec-badge",
+  style: style || null,
+  title: t.secSignupNote
+}, /*#__PURE__*/React.createElement(Svg, {
+  html: ICONS.lock,
+  w: 13
+}), t.secBadge);
+const SecLine = ({
+  t
+}) => /*#__PURE__*/React.createElement("p", {
+  className: "vp-sec-line"
+}, /*#__PURE__*/React.createElement(Svg, {
+  html: ICONS.shield,
+  w: 13
+}), /*#__PURE__*/React.createElement("span", null, t.secFooter));
 const Svg = ({
   html,
   w
@@ -2062,7 +2223,9 @@ function Welcome({
       fontSize: 14
     },
     onClick: () => go('foryou')
-  }, t.guest)), /*#__PURE__*/React.createElement("div", {
+  }, t.guest)), /*#__PURE__*/React.createElement(SecLine, {
+    t: t
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 20,
       background: '#0E0E0F',
@@ -2100,6 +2263,11 @@ function Login({
   const [busy, setBusy] = useState(false);
   const enter = async () => {
     if (busy) return;
+    const wait = secLockLeft();
+    if (wait > 0) {
+      toast(String(t.secLock).replace('{n}', wait), true);
+      return;
+    }
     if (sb) {
       setBusy(true);
       let em;
@@ -2142,6 +2310,7 @@ function Login({
           data: prof
         } = await sb.from('profiles').select('*').eq('id', data.session.user.id).single();
         if (prof) {
+          secResetLogin();
           const posts = await fetchServerPosts(data.session.user.id);
           setDb({
             profile: prof,
@@ -2155,10 +2324,11 @@ function Login({
         }
       }
       setBusy(false);
-      toast(t.wrongLogin, true);
+      const locked = secFailLogin();
+      toast(locked ? String(t.secLock).replace('{n}', Math.round(SEC.LOGIN_LOCK_MS / 1000)) : t.wrongLogin, true);
       return;
     }
-    if (db.account && normPhone(db.account.phone) == normPhone(phone) && db.account.pass == pass) {
+    if (db.account && db.account.pass && normPhone(db.account.phone) == normPhone(phone) && db.account.pass == pass) {
       setDb({
         authed: true
       });
@@ -2231,7 +2401,21 @@ function Login({
     placeholder: t.pass,
     value: pass,
     onChange: e => setPass(e.target.value)
-  })), /*#__PURE__*/React.createElement("button", {
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      margin: '2px 2px 10px'
+    }
+  }, /*#__PURE__*/React.createElement(SecBadge, {
+    t: t
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11.5,
+      color: 'var(--gray)'
+    }
+  }, t.secLoginNote)), /*#__PURE__*/React.createElement("button", {
     className: "vp-btn vp-btn-gold",
     style: {
       marginTop: 6
@@ -2285,7 +2469,16 @@ function Login({
 const finishProfile = async (db, setDb, toast, t) => {
   if (!sb || !db.pendingUid || !db.account) return true;
   const uid = db.pendingUid;
-  const a = db.account;
+  const a0 = db.account || {};
+  const a = {
+    first: cleanText(a0.first, SEC.NAME),
+    middle: cleanText(a0.middle, SEC.NAME),
+    last: cleanText(a0.last, SEC.NAME),
+    nick: cleanText(a0.nick, 20),
+    nid: normDigits(a0.nid || '').slice(0, 14),
+    phone: normPhone(a0.phone || ''),
+    mail: String(a0.mail || '').trim().toLowerCase()
+  };
   let idPath = null;
   if (db.pendingIdData) {
     const blob = await (await fetch(db.pendingIdData)).blob();
@@ -2394,7 +2587,13 @@ function SignUp({
   };
   const pickId = async f => {
     if (!f) return;
-    const d = await readPhoto(f);
+    let d;
+    try {
+      d = await readPhoto(f);
+    } catch (e) {
+      toast(secImgMsg(t, e), true);
+      return;
+    }
     if (!alive.current) return;
     setIdData(d);
     setIdOk(true);
@@ -2407,6 +2606,26 @@ function SignUp({
   const submit = async () => {
     if (!f.first || !f.phone || !f.pass) {
       toast(t.needData);
+      return;
+    }
+    /* v2: تنظيف كل حقل قبل أي حفظ */
+    const f0 = f;
+    const f = {
+      first: cleanText(f0.first, SEC.NAME),
+      middle: cleanText(f0.middle, SEC.NAME),
+      last: cleanText(f0.last, SEC.NAME),
+      nick: cleanText(f0.nick, 20),
+      nid: normDigits(f0.nid).slice(0, 14),
+      phone: normPhone(f0.phone),
+      mail: String(f0.mail || '').trim().toLowerCase(),
+      pass: String(f0.pass || '')
+    };
+    if (!f.first) {
+      toast(t.needData, true);
+      return;
+    }
+    if (f.pass.length < 6) {
+      toast(t.secPassShort, true);
       return;
     }
     if (f.nid.trim() && !validNid(f.nid)) {
@@ -2546,6 +2765,20 @@ function SignUp({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      margin: '0 2px 10px'
+    }
+  }, /*#__PURE__*/React.createElement(SecBadge, {
+    t: t
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11.5,
+      color: 'var(--gray)'
+    }
+  }, t.secSignupNote)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
       gap: 10
     }
   }, /*#__PURE__*/React.createElement("div", {
@@ -2599,7 +2832,12 @@ function SignUp({
       color: 'var(--gray)',
       fontSize: 12
     }
-  }, t.nick)), fld('nid', t.nid, 'numeric'), /*#__PURE__*/React.createElement("input", {
+  }, t.nick)), fld('nid', t.nid, 'numeric'), /*#__PURE__*/React.createElement(SecBadge, {
+    t: t,
+    style: {
+      margin: '-4px 0 10px'
+    }
+  }), /*#__PURE__*/React.createElement("input", {
     ref: fileRef,
     type: "file",
     accept: "image/*",
@@ -2614,7 +2852,20 @@ function SignUp({
     style: {
       display: 'none'
     },
-    onChange: e => setIdDataBack(e.target.files && e.target.files[0] ? URL.createObjectURL(e.target.files[0]) : null)
+    onChange: async e => {
+      const bf = e.target.files && e.target.files[0];
+      if (!bf) {
+        setIdDataBack(null);
+        return;
+      }
+      try {
+        setIdDataBack(await readPhoto(bf));
+        toast(t.attached);
+      } catch (er) {
+        setIdDataBack(null);
+        toast(secImgMsg(t, er), true);
+      }
+    }
   }), !camFail && /*#__PURE__*/React.createElement("div", {
     className: "vp-field",
     style: {
@@ -3619,7 +3870,12 @@ function Sir({
     onChange: async e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      setADoc(await readPhoto(f));
+      try {
+        setADoc(await readPhoto(f));
+      } catch (er) {
+        toast(secImgMsg(t, er), true);
+        return;
+      }
       toast(t.attached);
     }
   }), /*#__PURE__*/React.createElement("div", {
@@ -5929,19 +6185,40 @@ function Live({
 
 /* ---------- add post wizard (functional) ---------- */
 const SHOTS = ['أمامية مراية', 'الأمام', 'الخلف', 'الداخل', 'الجانب', 'إضافية'];
-function readPhoto(file) {
-  return new Promise(res => {
+async function readPhoto(file) {
+  const v = await sniffImage(file);
+  if (!v.ok) throw new Error('SEC_IMG_' + v.reason);
+  return await new Promise((res, rej) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      const sc = Math.min(1, 480 / Math.max(img.width, img.height));
-      c.width = img.width * sc;
-      c.height = img.height * sc;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', 0.55));
+    const fail = code => {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      rej(new Error('SEC_IMG_' + code));
     };
+    img.onload = () => {
+      try {
+        const W = img.naturalWidth || img.width,
+          H = img.naturalHeight || img.height;
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        if (!W || !H) return fail('decode');
+        if (Math.min(W, H) < SEC.MIN_IMG_PX) return fail('small');
+        if (Math.max(W, H) > SEC.MAX_IMG_PX) return fail('huge');
+        const c = document.createElement('canvas');
+        const sc = Math.min(1, 900 / Math.max(W, H));
+        c.width = Math.round(W * sc);
+        c.height = Math.round(H * sc);
+        const g = c.getContext('2d');
+        if (!g) return fail('decode');
+        g.drawImage(img, 0, 0, c.width, c.height);
+        let out = c.toDataURL('image/webp', 0.8);
+        if (!out || out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', 0.8);
+        if (!out || out.length < 200) return fail('decode');
+        res(out);
+      } catch (e) {
+        fail('decode');
+      }
+    };
+    img.onerror = () => fail('type');
     img.src = url;
   });
 }
@@ -5990,15 +6267,18 @@ function AddRoom({
       toast(t.ownerNotFound);
       return;
     }
+    const cName = cleanText(name, 60),
+      cGov = cleanText(gov, 40),
+      cTel = cleanText(tel, 20);
     let r = await sb.from('showrooms').insert({
-      name: name.trim(),
-      gov: gov.trim(),
+      name: cName,
+      gov: cGov,
       owner_id: owner.id,
-      phone: tel.trim() || null
+      phone: cTel || null
     });
     if (r.error) r = await sb.from('showrooms').insert({
-      name: name.trim(),
-      gov: gov.trim(),
+      name: cName,
+      gov: cGov,
       owner_id: owner.id
     });
     setBusy(false);
@@ -6175,6 +6455,7 @@ function AddPost({
   const [appNotes, setAppNotes] = useState('');
   const [price, setPrice] = useState('');
   const fileRefs = useRef([]);
+  const camRef = useRef(null);
   const licRef = useRef(null);
   const [licOk, setLicOk] = useState(false);
   const [licData, setLicData] = useState(null);
@@ -6184,11 +6465,45 @@ function AddPost({
   const asked = parseInt(price.replace(/[^\d]/g, '')) || 0;
   const over = asked - suggested;
   const photoCount = photos.filter(Boolean).length;
-  const pick = async (i, f) => {
-    if (!f) return;
-    const d = await readPhoto(f);
+  const pickMany = async (i, list) => {
+    const files = Array.from(list || []);
+    if (!files.length) return;
     const n = [...photos];
-    n[i] = d;
+    let k = Math.max(0, Math.min(5, i | 0));
+    let bad = 0,
+      lastErr = null;
+    for (let j = 0; j < files.length; j++) {
+      while (k < 6 && n[k]) k++;
+      if (k > 5) break;
+      try {
+        n[k] = await readPhoto(files[j]);
+      } catch (e) {
+        bad++;
+        lastErr = e;
+        continue;
+      }
+      k++;
+    }
+    setPhotos(n);
+    if (bad) toast(secImgMsg(t, lastErr), true);
+  };
+  const pickCam = async f => {
+    if (!f) return;
+    let k = 0;
+    while (k < 6 && photos[k]) k++;
+    if (k > 5) return;
+    const n = [...photos];
+    try {
+      n[k] = await readPhoto(f);
+    } catch (e) {
+      toast(secImgMsg(t, e), true);
+      return;
+    }
+    setPhotos(n);
+  };
+  const dropPhoto = i => {
+    const n = [...photos];
+    n[i] = null;
     setPhotos(n);
   };
   const steps = [t.step1, t.step2, t.step3, t.step4];
@@ -6202,12 +6517,30 @@ function AddPost({
       toast(t.needData);
       return;
     }
+    if (wz == 1) {
+      if (cleanNum(km, 0, 2000000) === null) {
+        toast(t.secNum, true);
+        return;
+      }
+      if (cleanNum(year, 1950, 2027) === null) {
+        toast(t.secNum, true);
+        return;
+      }
+      if (cleanText(desc, SEC.DESC + 1, true).length > SEC.DESC) {
+        toast(t.secDesc, true);
+        return;
+      }
+    }
     if (wz < 3) {
       setWz(wz + 1);
       return;
     }
     if (pubBusy) return;
     const finalAsked = asked || suggested;
+    if (finalAsked < 1000 || finalAsked > 100000000) {
+      toast(t.secNum, true);
+      return;
+    }
     const inspVal = (parseInt(km.replace(/[^\d]/g, '')) || 0) <= 10 ? 'zero' : insp;
     const shots = photos.filter(Boolean);
     if (sb && db.profile && db.authed) {
@@ -6230,23 +6563,29 @@ function AddPost({
       }
       const rr = await sb.from('showrooms').select('id,name,sir,vip').eq('owner_id', uid).limit(1);
       const roomRow = rr.data && rr.data[0] ? rr.data[0] : null;
-      const seller = roomRow ? roomRow.name : ((db.account.nick ? db.account.nick + ' ' : '') + (db.account.first + ' ' + db.account.last).trim()).trim();
+      const seller = cleanText(roomRow ? roomRow.name : ((db.account.nick ? db.account.nick + ' ' : '') + (db.account.first + ' ' + db.account.last).trim()).trim(), 60);
+      const cDesc = cleanText(desc, SEC.DESC, true);
+      if (!cDesc) {
+        setPubBusy(false);
+        toast(t.needData, true);
+        return;
+      }
       const row = {
         user_id: uid,
         seller_name: seller,
         seller_kind: roomRow ? 'dealer' : 'person',
         showroom_id: roomRow ? roomRow.id : null,
         seller_sir: !!(roomRow && roomRow.sir),
-        seller_title: db.account.nick,
-        brand,
-        model: modelF,
+        seller_title: cleanText(db.account.nick, 20),
+        brand: cleanText(brand, 40),
+        model: cleanText(modelF, 40),
         year: parseInt(year) || 2022,
-        km: km || '0',
+        km: String(cleanNum(km, 0, 2000000) || 0),
         price: finalAsked.toLocaleString('en'),
-        description: desc,
+        description: cDesc,
         inspected: inspVal,
         photos: urls,
-        gov,
+        gov: cleanText(gov, 40),
         transmission: trans,
         seller_vip: !!(roomRow && roomRow.vip)
       };
@@ -6269,8 +6608,8 @@ function AddPost({
         const pv = await sb.from('post_private').insert({
           post_id: ins.data.id,
           user_id: uid,
-          chassis: chassis || '',
-          app_notes: appNotes || '',
+          chassis: cleanText(chassis, 40),
+          app_notes: cleanText(appNotes, 300, true),
           lic_photo_path: licPath
         });
         if (pv.error || licData && !licPath) toast(t.pubPrivFail);
@@ -6324,7 +6663,40 @@ function AddPost({
       color: 'var(--gray)',
       fontWeight: 400
     }
-  }, photoCount, "/6 — ", t.tapPhoto)), /*#__PURE__*/React.createElement("div", {
+  }, photoCount, "/6 — ", t.tapPhoto), /*#__PURE__*/React.createElement("span", {
+    onClick: () => camRef.current?.click(),
+    style: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 4,
+      marginRight: 8,
+      padding: '4px 10px',
+      borderRadius: 999,
+      background: 'var(--card2)',
+      border: '1px solid #e4ddc9',
+      fontSize: 11.5,
+      fontWeight: 700,
+      color: 'var(--white)',
+      cursor: 'pointer',
+      verticalAlign: 'middle'
+    }
+  }, /*#__PURE__*/React.createElement(Svg, {
+    html: ICONS.camera,
+    w: 14
+  }), t.shotCam), /*#__PURE__*/React.createElement("input", {
+    ref: camRef,
+    type: "file",
+    accept: "image/*",
+    capture: "environment",
+    style: {
+      display: 'none'
+    },
+    onChange: e => {
+      const f = e.target.files?.[0] || null;
+      pickCam(f);
+      e.target.value = '';
+    }
+  })), /*#__PURE__*/React.createElement("div", {
     className: "vp-photo-grid"
   }, SHOTS.map((x, i) => /*#__PURE__*/React.createElement("div", {
     key: x,
@@ -6336,11 +6708,14 @@ function AddPost({
     },
     type: "file",
     accept: "image/*",
-    capture: "environment",
+    multiple: true,
     style: {
       display: 'none'
     },
-    onChange: e => pick(i, e.target.files?.[0] || null)
+    onChange: e => {
+      pickMany(i, e.target.files);
+      e.target.value = '';
+    }
   }), photos[i] && /*#__PURE__*/React.createElement("img", {
     src: photos[i],
     style: {
@@ -6350,7 +6725,30 @@ function AddPost({
       height: '100%',
       objectFit: 'cover'
     }
-  }), /*#__PURE__*/React.createElement("span", {
+  }), photos[i] && /*#__PURE__*/React.createElement("span", {
+    onClick: e => {
+      e.stopPropagation();
+      dropPhoto(i);
+    },
+    style: {
+      position: 'absolute',
+      top: 5,
+      left: 5,
+      zIndex: 3,
+      width: 26,
+      height: 26,
+      borderRadius: '50%',
+      background: 'rgba(12,12,14,.75)',
+      color: '#fff',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 16,
+      fontWeight: 700,
+      lineHeight: 1,
+      cursor: 'pointer'
+    }
+  }, '\u00d7'), /*#__PURE__*/React.createElement("span", {
     className: "vp-cap"
   }, x), !photos[i] && /*#__PURE__*/React.createElement(Svg, {
     html: ICONS.camera,
@@ -6526,7 +6924,12 @@ function AddPost({
     onChange: async e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      setLicData(await readPhoto(f));
+      try {
+        setLicData(await readPhoto(f));
+      } catch (er) {
+        toast(secImgMsg(t, er), true);
+        return;
+      }
       setLicOk(true);
       toast(t.attached);
     }
@@ -6840,8 +7243,8 @@ function Chat({
     return () => clearInterval(iv);
   }, [chatKey]);
   const send = async () => {
-    if (!text.trim()) return;
-    const body = text.trim();
+    const body = cleanText(text, SEC.MSG, true);
+    if (!body) return;
     setText('');
     if (real) {
       const r = await sb.from('messages').insert({
@@ -7015,10 +7418,10 @@ function Centers({
       ownerId = owner.id;
     }
     const r = await sb.from('inspection_centers').insert({
-      name: name.trim(),
-      gov: gov.trim(),
-      address: addr.trim(),
-      phone: phone.trim(),
+      name: cleanText(name, 60),
+      gov: cleanText(gov, 40),
+      address: cleanText(addr, 120),
+      phone: cleanText(phone, 20),
       owner_id: ownerId
     });
     setBusy(false);
@@ -7476,7 +7879,7 @@ function ReportPage({
   const yr = new Date(r.updated_at || r.created_at || Date.now()).getFullYear();
   const no = 'FR-' + yr + '-' + String(r.id).replace(/[^0-9A-Za-z]/g, '').slice(-5).toUpperCase();
   const stClr = x => x == 'سليم' ? 'var(--green)' : '#b06f0e';
-  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const print = () => {
     const w = window.open('', '_blank');
     if (!w) return;
@@ -9914,11 +10317,18 @@ function EditPost({
     setBusy(true);
     const np = price ? parseInt(price).toLocaleString('en') : p.price;
     if (sb && db.authed && p.user_id) {
+      const kmN = cleanNum(km, 0, 2000000);
+      const prN = cleanNum(price, 1000, 100000000);
+      if (kmN === null || prN === null) {
+        setBusy(false);
+        toast(t.secNum, true);
+        return;
+      }
       const r = await sb.from('posts').update({
-        price: np,
-        km: km || '0',
-        description: desc,
-        gov
+        price: prN.toLocaleString('en'),
+        km: String(kmN),
+        description: cleanText(desc, SEC.DESC, true),
+        gov: cleanText(gov, 40)
       }).eq('id', p.id);
       if (r.error) {
         setBusy(false);
@@ -10126,7 +10536,7 @@ function Complaints({
       user_id: db.profile.id,
       requester: ((db.profile.title ? db.profile.title + ' ' : '') + db.profile.first_name + ' ' + db.profile.last_name).trim() + ' — ' + db.profile.phone,
       kind: 'complaint',
-      payload: subj.trim() + '\n' + body.trim(),
+      payload: cleanText(subj, 120) + '\n' + cleanText(body, 2000, true),
       status: 'new'
     });
     setBusy(false);
@@ -10267,6 +10677,11 @@ function Docs({
   }, /*#__PURE__*/React.createElement("div", {
     className: "vp-note"
   }, t.docsSub), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      borderColor: 'rgba(201,162,79,.45)'
+    }
+  }, t.secPrivacy), /*#__PURE__*/React.createElement("div", {
     style: {
       background: 'var(--surface)',
       border: '1px solid var(--line)',
