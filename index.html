@@ -590,6 +590,8 @@ function suggestPrice(key, year, km, fabrika, modValue) {
 }
 
 const fairLine = p => {
+  const srv = velorSrvCached(p);
+  if (srv) return srv.price.toLocaleString('en');
   const lv = velorLiveCell(p.brand, p.model, p.year);
   if (lv) return lv.price.toLocaleString('en');
   const k = findBase(p.brand, p.model) || (p.brand + ' ' + p.model).trim();
@@ -991,6 +993,362 @@ function fpWhy(info, ar) {
 }
 
 /* ============================================================
+   VELOR v27 — محرك السعر الجديد على السيرفر
+   velor_fair_price / velor_explain في Supabase (مشروع فلور).
+   القاعدة الحاكمة: لو المحرك رد بحالة مش ok (insufficient_data
+   أو خطأ شبكة أو الدالة مش موجودة)، بنرجع بالظبط لحساب التطبيق
+   القديم — مفيش شاشة فاضية ومفيش رقم مخترع.
+   ============================================================ */
+const VELOR_SRV = {
+  style: { fair: 'p', explain: 'p' },
+  cache: Object.create(null),
+  inflight: Object.create(null)
+};
+
+const _srvNum = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const _srvDigits = v => parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10) || 0;
+const _srvNotFound = e => /could not find the function|does not exist|schema cache|no function matches/i
+  .test(String((e && (e.message || e.details || e.hint)) || e));
+
+/* أسماء الماركة والموديل: المحرك بيطابق إنجليزي بالحرف، فبنحوّل العربي للإنجليزي */
+function velorSrvBrand(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  const m = VELOR_PRICE.brandAr || {};
+  if (m[s]) return s;
+  for (const en in m) { if (m[en] === s) return en; }
+  return s;
+}
+function velorSrvModel(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  const m = VELOR_PRICE.modelAr || {};
+  if (m[s]) return s;                     /* إنجليزي أصلاً */
+  for (const en in m) { if (m[en] === s) return en; }
+  return s;
+}
+function velorSrvTrans(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase();
+  if (!s) return null;
+  if (s === 'manual' || s === 'مانيوال') return 'Manual';
+  if (s === 'auto' || s === 'automatic' || s === 'أوتوماتيك') return 'Automatic';
+  return null;
+}
+
+function velorSrvReq(q) {
+  const o = q || {};
+  return {
+    brand: velorSrvBrand(o.brand),
+    model: velorSrvModel(o.model),
+    year: parseInt(o.year, 10) || 0,
+    km: _srvDigits(o.km) || null,
+    trans: velorSrvTrans(o.transmission),
+    gov: velorCity(o.gov) || null,
+    asking: _srvDigits(o.price) || null
+  };
+}
+function velorSrvKey(r) {
+  return [r.brand, r.model, r.year, r.km || '', r.trans || '', r.gov || '', r.asking || ''].join('|');
+}
+function velorSrvArgs(r, style) {
+  if (style === 'plain') {
+    return { brand: r.brand, model: r.model, year: r.year, km: r.km,
+             transmission: r.trans, trim: null, governorate: r.gov,
+             defects: [], asking_price: r.asking };
+  }
+  return { p_brand: r.brand, p_model: r.model, p_year: r.year, p_km: r.km,
+           p_transmission: r.trans, p_trim: null, p_governorate: r.gov,
+           p_defects: [], p_asking_price: r.asking };
+}
+
+/* نداء واحد: لو الاسم مش مطابق بنداء تاني بالشكل التاني، وبعدها بنفتكر اللي نفع */
+async function velorSrvRpc(fn, styleKey, r) {
+  const first = VELOR_SRV.style[styleKey] || 'p';
+  let res = await sb.rpc(fn, velorSrvArgs(r, first));
+  if (res && res.error && _srvNotFound(res.error)) {
+    const second = first === 'p' ? 'plain' : 'p';
+    res = await sb.rpc(fn, velorSrvArgs(r, second));
+    if (!res.error) VELOR_SRV.style[styleKey] = second;
+  }
+  return res;
+}
+
+/* تحويل رد المحرك لشكل الكارت بيفهمه */
+function velorSrvNorm(j) {
+  if (!j || typeof j !== 'object') return { ok: false, status: 'empty' };
+  const status = String(j.status || '');
+  if (status !== 'ok') {
+    return { ok: false, status: status || 'unknown', message: String(j.message_ar || '') };
+  }
+  const fair = _srvNum(j.fair_price_after_condition);
+  if (!(fair > 0)) return { ok: false, status: 'no_price' };
+  const c = j.confidence || {};
+  const lvl = String(c.level || 'low');
+  return {
+    ok: true, status: 'ok',
+    price: fair,
+    low: _srvNum(j.range_low) || fair * 0.93,
+    high: _srvNum(j.range_high) || fair * 1.07,
+    expected: _srvNum(j.expected_market_price),
+    deduction: _srvNum(j.damage_deduction),
+    txn: _srvNum(j.expected_transaction_price),
+    repair: _srvNum(j.price_after_repair),
+    confidence: (lvl === 'high' || lvl === 'medium') ? lvl : 'low',
+    comparables: _srvNum(c.comparables),
+    score: _srvNum(c.score),
+    medianComparable: _srvNum(c.median_comparable),
+    reasons: Array.isArray(j.reasons_ar) ? j.reasons_ar.filter(x => typeof x === 'string' && x) : [],
+    comps: Array.isArray(j.comparables) ? j.comparables : [],
+    position: j.position || null,
+    diffPct: j.difference_pct == null ? null : _srvNum(j.difference_pct),
+    official: j.official_reference || null,
+    safety: !!j.safety_flag,
+    asOf: j.data_as_of || null,
+    version: String(j.engine_version || ''),
+    listings: _srvNum((j.data_snapshot || {}).listings)
+  };
+}
+
+/* سعر عادل من المحرك — مخزّن في الذاكرة، وطلب واحد بس لكل عربية */
+async function velorSrvPrice(q) {
+  const r = velorSrvReq(q);
+  if (!r.brand || !r.model || !(r.year >= 1990)) return { ok: false, status: 'bad_input' };
+  const key = velorSrvKey(r);
+  if (VELOR_SRV.cache[key]) return VELOR_SRV.cache[key];
+  if (VELOR_SRV.inflight[key]) return VELOR_SRV.inflight[key];
+  if (!sb) return { ok: false, status: 'no_db' };
+  const job = (async () => {
+    let out;
+    try {
+      const res = await velorSrvRpc('velor_fair_price', 'fair', r);
+      if (res.error) throw new Error(String(res.error.message || 'rpc_error'));
+      out = velorSrvNorm(res.data);
+    } catch (e) {
+      out = { ok: false, status: 'error', error: String((e && e.message) || e) };
+    }
+    /* أخطاء الشبكة مش بنخزنها: محاولة تانية لما الصفحة تتفتح تاني */
+    if (out.status !== 'error') VELOR_SRV.cache[key] = out;
+    delete VELOR_SRV.inflight[key];
+    /* بنبلّغ الشاشات عشان الكروت اللي في القايمة تاخد نفس الرقم */
+    try { velorLiveNotify(); } catch (e) {}
+    return out;
+  })();
+  VELOR_SRV.inflight[key] = job;
+  return job;
+}
+
+function velorSrvCached(q) {
+  const r = velorSrvReq(q);
+  if (!r.brand || !r.model || !(r.year >= 1990)) return null;
+  const c = VELOR_SRV.cache[velorSrvKey(r)];
+  return c && c.ok ? c : null;
+}
+
+/* الشرح الكامل من velor_explain — بيتطلب بس لما المستخدم يضغط */
+async function velorSrvExplain(q) {
+  const r = velorSrvReq(q);
+  if (!sb || !r.brand || !r.model || !(r.year >= 1990)) return null;
+  const key = 'x|' + velorSrvKey(r);
+  if (VELOR_SRV.cache[key]) return VELOR_SRV.cache[key];
+  try {
+    const res = await velorSrvRpc('velor_explain', 'explain', r);
+    if (res.error) throw new Error(String(res.error.message || 'rpc_error'));
+    const j = res.data;
+    if (!j || typeof j !== 'object') return null;
+    const out = {
+      ok: String(j.status) === 'ok',
+      status: String(j.status || ''),
+      verdictAr: String(j.verdict_ar || ''),
+      headline: String(j.headline_ar || ''),
+      sentences: Array.isArray(j.sentences)
+        ? j.sentences.map(s => String((s && s.text_ar) || '')).filter(Boolean) : [],
+      questions: Array.isArray(j.questions) ? j.questions.map(String) : [],
+      risks: Array.isArray(j.risks) ? j.risks.map(x => String((x && x.text_ar) || x || '')).filter(Boolean) : []
+    };
+    VELOR_SRV.cache[key] = out;
+    return out;
+  } catch (e) {
+    return null;
+  }
+}
+
+
+/* تسخين هادي: أول ٨ عربيات في القايمة، واحدة ورا التانية، عشان كارت القايمة
+   وكارت العربية يبقوا بنفس رقم المحرك */
+const VELOR_SRV_SEEN = Object.create(null);
+function velorSrvWarm(list, n) {
+  if (!sb || !Array.isArray(list)) return;
+  const picks = [];
+  const want = n || 8;
+  for (let i = 0; i < list.length && picks.length < want; i++) {
+    const p = list[i];
+    if (!p) continue;
+    const r = velorSrvReq(p);
+    if (!r.brand || !r.model || !(r.year >= 1990)) continue;
+    const k = velorSrvKey(r);
+    if (VELOR_SRV_SEEN[k] || VELOR_SRV.cache[k]) continue;
+    VELOR_SRV_SEEN[k] = 1;
+    picks.push(p);
+  }
+  if (!picks.length) return;
+  (async function () {
+    for (let i = 0; i < picks.length; i++) { await velorSrvPrice(picks[i]); }
+  })();
+}
+
+
+/* اختبار سريع للمحرك من غير ما يلمس الكاش: بيستخدمه مركز التحكم */
+async function velorSrvProbe() {
+  if (!sb) return { ok: false, status: 'no_db' };
+  const r = velorSrvReq({ brand: 'تويوتا', model: 'كورولا', year: 2022 });
+  try {
+    const res = await velorSrvRpc('velor_fair_price', 'fair', r);
+    if (res.error) return { ok: false, status: 'error', error: String(res.error.message || 'rpc_error') };
+    return velorSrvNorm(res.data);
+  } catch (e) {
+    return { ok: false, status: 'error', error: String((e && e.message) || e) };
+  }
+}
+
+/* شكل الكارت: نفس حقول الحساب القديم بالظبط عشان الرسم ما يتغيرش */
+function velorSrvInfo(p, s, local) {
+  const asked = numPrice(p.price);
+  const condF = nz(VELOR_PRICE.condition[p.condition || 'good'], 1);
+  const adj = v => (Math.abs(condF - 1) < 0.001 ? v : Math.max(50000, _round(v * condF, 5000)));
+  const price = adj(s.price);
+  const model = String((p.brand || '') + ' ' + (p.model || '')).trim();
+  const year = parseInt(p.year, 10) || 0;
+  return {
+    ok: true, fromServer: true, live: true, engine: s.version,
+    model: model, year: year,
+    km: _srvDigits(p.km),
+    asked: asked,
+    price: price,
+    low: adj(s.low),
+    high: adj(s.high),
+    confidence: s.confidence,
+    basis: {
+      model: model, year: year,
+      basePrice: s.medianComparable || s.price,
+      basis: 'engine',
+      sampleSize: s.comparables,
+      category: '',
+      month: String(s.asOf || '').slice(0, 7),
+      engineVersion: s.version,
+      source: 'velor_fair_price'
+    },
+    trend: (local && local.ok && local.trend) ? local.trend
+      : velorTrend(VELOR_PRICE.category[model] || 'JPKR_SEDAN'),
+    diff: asked > 0 ? asked / price - 1 : null,
+    raw: s
+  };
+}
+
+/* جُمل «ليه السعر ده؟» من أرقام المحرك نفسه */
+function velorSrvWhy(info, ar) {
+  const s = info.raw || {};
+  const out = [];
+  if (ar) {
+    (s.reasons || []).slice(0, 3).forEach(x => out.push(x));
+    if (!out.length && s.comparables) {
+      out.push('السعر من ' + fpN(s.comparables) + ' عربية مماثلة في قاعدة السوق.');
+    }
+  } else {
+    out.push('Fair price from the market engine: ' + fpN(s.comparables) + ' real comparable listings' +
+      (s.asOf ? ', data as of ' + s.asOf : '') + '.');
+    out.push('The range is the engine band around the fair price; the number moves as new listings come in.');
+  }
+  if (s.official && s.official.official_vs_market_pct != null) {
+    const pct = Number(s.official.official_vs_market_pct);
+    if (isFinite(pct)) {
+      out.push(ar ? 'سعر الوكيل لسنة ' + s.official.model_year + ' مرجع بس — السوق ' +
+        (pct >= 0 ? 'أعلى' : 'أقل') + ' منه ' + Math.abs(pct).toFixed(0) + '٪.'
+        : 'Dealer list price for ' + s.official.model_year + ' is a reference only; the market is ' +
+        Math.abs(pct).toFixed(0) + '% ' + (pct >= 0 ? 'above' : 'below') + ' it.');
+    }
+  }
+  return out;
+}
+
+/* هوك: سعر المحرك لعربية معروضة */
+function useVelorSrvPrice(p) {
+  const r = velorSrvReq(p);
+  const key = velorSrvKey(r);
+  const [st, setSt] = useState(function () {
+    const c = VELOR_SRV.cache[key];
+    return c ? { done: true, data: c } : { done: false, data: null };
+  });
+  useEffect(function () {
+    let alive = true;
+    const c = VELOR_SRV.cache[key];
+    if (c) { setSt({ done: true, data: c }); return function () { alive = false; }; }
+    setSt({ done: false, data: null });
+    velorSrvPrice(p).then(function (d) { if (alive) setSt({ done: true, data: d }); });
+    return function () { alive = false; };
+  }, [key]);
+  return st;
+}
+
+/* هوك: سعر مقترح للبائع وهو بيكتب الإعلان (بـ debounce) */
+function useVelorSrvSuggested(q, disabled) {
+  const r = velorSrvReq(q);
+  const key = velorSrvKey(r);
+  const ready = !disabled && !!r.brand && !!r.model && r.year >= 1990;
+  const [val, setVal] = useState(0);
+  useEffect(function () {
+    if (!ready) { setVal(0); return; }
+    let alive = true;
+    const timer = setTimeout(function () {
+      velorSrvPrice(q).then(function (d) {
+        if (!alive) return;
+        setVal(d && d.ok ? d.price : 0);
+      });
+    }, 700);
+    return function () { alive = false; clearTimeout(timer); };
+  }, [key, ready]);
+  return val;
+}
+
+/* الشرح التفصيلي: بيتفتح لما المستخدم يطلبه */
+function VelorExplainBlock({ p, t }) {
+  const [open, setOpen] = useState(false);
+  const [st, setSt] = useState({ state: 'idle', data: null });
+  const toggle = () => {
+    if (open) { setOpen(false); return; }
+    setOpen(true);
+    if (st.state === 'loading' || st.state === 'done') return;
+    setSt({ state: 'loading', data: null });
+    velorSrvExplain(p).then(d => setSt({ state: 'done', data: d }));
+  };
+  const line = (txt, i) => _h('div', { key: 's' + i, className: 'bp-why' },
+    _h('span', null, '•'), _h('span', { style: { flex: 1 } }, txt));
+  const d = st.data;
+  return _h('div', { style: { marginTop: 8 } },
+    _h('button', {
+      onClick: toggle,
+      style: {
+        width: '100%', background: 'transparent', border: '1px solid var(--line)',
+        borderRadius: 10, padding: '8px 10px', color: 'var(--gold)',
+        fontSize: 12, fontWeight: 800, cursor: 'pointer'
+      }
+    }, open ? 'إخفاء الشرح' : 'اشرحلي بالتفصيل'),
+    open ? _h('div', { style: { marginTop: 8, borderTop: '1px solid var(--line)', paddingTop: 8 } },
+      st.state === 'loading' ? _h('div', { style: { fontSize: 11.5, color: 'var(--gray)' } }, 'بيجيب الشرح…') : null,
+      (st.state === 'done' && !d) ? _h('div', { style: { fontSize: 11.5, color: 'var(--gray)' } },
+        'الشرح مش متاح دلوقتي — الأرقام فوق من محرك السوق زي ما هي.') : null,
+      (d && d.headline) ? _h('div', { style: { fontSize: 12.5, fontWeight: 800, lineHeight: 1.8, marginBottom: 6 } }, d.headline) : null,
+      (d && d.sentences.length) ? d.sentences.slice(0, 6).map(line) : null,
+      (d && d.questions.length) ? _h('div', { style: { marginTop: 8 } },
+        _h('div', { style: { fontSize: 11.5, fontWeight: 800, marginBottom: 3 } }, 'أسئلة لازم تتسأل'),
+        d.questions.slice(0, 4).map((q, i) => _h('div', { key: 'q' + i, className: 'bp-why' },
+          _h('span', null, String(i + 1) + '.'), _h('span', { style: { flex: 1 } }, q)))) : null,
+      (d && d.risks.length) ? _h('div', { style: { marginTop: 8 } },
+        _h('div', { style: { fontSize: 11.5, fontWeight: 800, marginBottom: 3, color: 'var(--orange)' } }, 'علامات خطر'),
+        d.risks.slice(0, 4).map((r, i) => _h('div', { key: 'r' + i, className: 'bp-why' },
+          _h('span', null, '!'), _h('span', { style: { flex: 1 } }, r)))) : null) : null);
+}
+
+/* ============================================================
    VELOR v24 — طبقة سلوك المشتري المصري
    المصدر: تقرير «سلوك المشتري المصري» — ١٨ ديسمبر ٢٠٢٦، القسم ١٥
    القاعدة الحاكمة: مفيش رقم مخترع ومفيش معلومة مخترعة.
@@ -1277,7 +1635,10 @@ function bpInspectRows(p, sig, insp, t) {
 function VelorFairCard({ p, t }) {
   const ar = t === AR;
   const X = bpX(t);
-  const info = velorPriceInfo(p);
+  const local = velorPriceInfo(p);
+  const srvState = useVelorSrvPrice(p);
+  const srv = (srvState.data && srvState.data.ok) ? srvState.data : null;
+  const info = srv ? velorSrvInfo(p, srv, local) : local;
   const card = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, padding: '13px 14px' };
   if (!info.ok) {
     return _h('div', { style: card },
@@ -1294,19 +1655,22 @@ function VelorFairCard({ p, t }) {
   const asked = info.asked;
   const lo = info.low, mid = info.price, hi = info.high;
   const pos = asked > 0 ? Math.max(0, Math.min(1, (asked - lo) / Math.max(1, hi - lo))) : 0.5;
-  const why = fpWhy(info, ar).slice(0, 3);
+  const why = (info.fromServer ? velorSrvWhy(info, ar) : fpWhy(info, ar)).slice(0, 3);
   const tr = info.trend || { pct: 0 };
   const trCol = tr.pct > 0.005 ? 'var(--red)' : tr.pct < -0.005 ? 'var(--green)' : 'var(--gray)';
   const trArrow = tr.pct > 0.005 ? '▲' : tr.pct < -0.005 ? '▼' : '•';
   const diff = asked > 0 ? asked / mid - 1 : null;
   const diffTxt = diff === null ? '' : (diff > 0.02 ? X.fairAbove + ' ' + Math.round(diff * 100) + '%' : diff < -0.02 ? X.fairBelow + ' ' + Math.abs(Math.round(diff * 100)) + '%' : X.fairOk);
   const diffCol = diff === null ? 'var(--gray)' : diff > 0.02 ? 'var(--red)' : diff < -0.02 ? 'var(--green)' : 'var(--gold)';
+  const fellBack = !!(srvState.done && srvState.data && !srvState.data.ok && srvState.data.status === 'insufficient_data');
+  const fromListings = info.basis && (info.basis.basis === 'live_obs' || info.basis.basis === 'engine' || String(info.basis.basis || '').indexOf('live_') === 0);
 
   return _h('div', { style: card },
     _h('div', { className: 'bp-sech' },
       _h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 } },
         _h('b', { className: 'bp-sect' }, X.fairTitle),
-        info.live ? _h('span', { className: 'bp-badge green' }, 'قاعدة البيانات') : null),
+        info.fromServer ? _h('span', { className: 'bp-badge green' }, ar ? 'محرك السوق' : 'Market engine')
+          : info.live ? _h('span', { className: 'bp-badge green' }, 'قاعدة البيانات') : null),
       _h('span', { className: 'bp-badge ' + confCol }, confLbl)),
     _h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8 } },
       _h('b', { dir: 'ltr', style: { fontSize: 27, letterSpacing: '-.5px' } }, fpN(mid)),
@@ -1322,11 +1686,14 @@ function VelorFairCard({ p, t }) {
         X.fairAsk + ' ', _h('b', { dir: 'ltr', style: { color: 'var(--white)', fontSize: 13 } }, asked > 0 ? fpN(asked) : '—'), ' ' + t.egp),
       diffTxt ? _h('div', { style: { fontSize: 11.5, color: diffCol, fontWeight: 800, marginTop: 2 } }, diffTxt) : null),
     _h('div', { style: { fontSize: 11, color: 'var(--gray)', marginTop: 8, lineHeight: 1.7 } }, confSub),
+    fellBack ? _h('div', { style: { fontSize: 10.5, color: 'var(--orange)', marginTop: 6, lineHeight: 1.7 } },
+      ar ? 'محرك السوق لسه مش لاقي مقارنات كفاية للموديل ده — الرقم اللي فوق من حساب التطبيق.' 
+         : 'The market engine has no comparables for this model yet — the number above comes from the app calculation.') : null,
     _h('div', { style: { display: 'flex', gap: 8, marginTop: 11, borderTop: '1px solid var(--line)', paddingTop: 10 } },
       _h('div', { style: { flex: 1 } },
         _h('div', { style: { fontSize: 10.5, color: 'var(--gray)' } }, ar ? 'المقارنات' : 'Comparables'),
-        _h('div', { dir: 'ltr', style: { fontSize: 13, fontWeight: 700, marginTop: 2 } }, fpN(sample) + (ar ? (sample == 1 ? ' إعلان' : ' إعلانات') : (sample == 1 ? ' ad' : ' ads'))),
-        _h('div', { style: { fontSize: 10, color: 'var(--gray)', marginTop: 1 } }, info.basis && info.basis.basis === 'live_obs' ? (ar ? 'من إعلانات حقيقية' : 'from real listings') : (ar ? 'من جدول سوق مرجعي' : 'market reference table'))),
+        _h('div', { dir: 'ltr', style: { fontSize: 13, fontWeight: 700, marginTop: 2 } }, fpN(sample) + (ar ? ((sample >= 3 && sample <= 10) ? ' إعلانات' : ' إعلان') : (sample == 1 ? ' ad' : ' ads'))),
+        _h('div', { style: { fontSize: 10, color: 'var(--gray)', marginTop: 1 } }, fromListings ? (ar ? 'من إعلانات حقيقية' : 'from real listings') : (ar ? 'من جدول سوق مرجعي' : 'market reference table'))),
       _h('div', { style: { flex: 1 } },
         _h('div', { style: { fontSize: 10.5, color: 'var(--gray)' } }, ar ? 'اتجاه السوق' : 'Market trend'),
         _h('div', { dir: 'ltr', style: { fontSize: 13, fontWeight: 700, marginTop: 2, color: trCol } }, trArrow + ' ' + Math.abs(tr.pct * 100).toFixed(1) + '%'),
@@ -1335,12 +1702,12 @@ function VelorFairCard({ p, t }) {
       _h('div', { style: { fontSize: 11.5, fontWeight: 800, marginBottom: 3 } }, X.fairWhy),
       why.map((line, i) => _h('div', { key: i, className: 'bp-why' },
         _h('span', null, '•'),
-        _h('span', { style: { flex: 1 } }, line)))),
+        _h('span', { style: { flex: 1 } }, line))),
+      (info.fromServer && ar) ? _h(VelorExplainBlock, { p: p, t: t }) : null),
     _h('div', { style: { fontSize: 10, color: 'var(--gray)', marginTop: 9, display: 'flex', justifyContent: 'space-between', gap: 6 } },
-      _h('span', null, (info.live ? 'live' : 'v' + VELOR_PRICE.version) + ' · ' + confLbl),
+      _h('span', null, (info.fromServer ? (ar ? 'محرك السوق ' + (info.engine || '') : 'market engine ' + (info.engine || '')) : (info.live ? 'live' : 'v' + VELOR_PRICE.version)) + ' · ' + confLbl),
       _h('span', { dir: 'ltr' }, String((info.basis && info.basis.month) || VELOR_PRICE.anchorMonth))));
 }
-
 
 /* ---------- لوحة الإدارة: سوق الأسعار ---------- */
 function velorModelTrends(rows) {
@@ -1380,6 +1747,12 @@ function VelorAdminMarket({ t }) {
   const [st, setSt] = useState(null);
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState(false);
+  const [eng, setEng] = useState({ state: 'checking', data: null });
+  useEffect(() => {
+    let alive = true;
+    velorSrvProbe().then(d => { if (alive) setEng({ state: 'done', data: d }); });
+    return () => { alive = false; };
+  }, []);
   useEffect(() => {
     (async () => {
       if (!sb) { setErr(true); return; }
@@ -1422,6 +1795,14 @@ function VelorAdminMarket({ t }) {
       tile(X.admModels, live ? fpN(st.models) : fpN(Object.keys(VELOR_PRICE.base).length), ''),
       tile(X.admLast, live && st.last_observed ? String(st.last_observed) : VELOR_PRICE.builtAt, '')),
     _h('div', { className: 'vp-note', style: { fontSize: 11.5 } }, live ? X.admFromDb : X.admFromEngine),
+    _h('div', { className: 'vp-note', style: { fontSize: 11.5, marginTop: 8, borderColor: (eng.state === 'done' && eng.data && eng.data.ok) ? 'rgba(30,158,90,.45)' : undefined } },
+      eng.state === 'checking' ? (ar ? 'بنختبر محرك السعر…' : 'Checking the price engine…')
+        : (eng.data && eng.data.ok)
+          ? (ar ? 'محرك السعر شغال ✓ — ' + fpN(eng.data.comparables) + ' مقارنة حقيقية لكورولا ٢٠٢٢'
+                : 'Price engine live ✓ — ' + fpN(eng.data.comparables) + ' real comparables for Corolla 2022')
+          : (ar ? 'محرك السعر مش رادّ — التطبيق بيحسب لوحده دلوقتي'
+                : 'Price engine not answering — the app is calculating on its own')
+            + ((eng.data && eng.data.error) ? ' · ' + String(eng.data.error).slice(0, 80) : '')),
     _h('div', { style: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, padding: '11px 12px', marginTop: 10 } },
       _h('b', { style: { fontSize: 13 } }, X.admIndex),
       _h('div', { style: { display: 'flex', fontSize: 10, color: 'var(--gray)', margin: '8px 0 4px' } },
@@ -6631,6 +7012,7 @@ function ForYou({
   }, []);
   const [chip, setChip] = useState('all');
   const all = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => !(isBlocked && p.user_id && isBlocked(p.user_id))).filter(p => chip == 'all' || (chip == 'below' ? market(p) == 'below' : p.transmission == 'auto'));
+  useEffect(() => { velorSrvWarm(all, 8); }, [all.length]);
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement(TopBar, {
@@ -8455,7 +8837,11 @@ function AddPost({
   const [licData, setLicData] = useState(null);
   const brand = make == 'ماركة أخرى' ? customMake.trim() || make : make;
   const modelF = make == 'ماركة أخرى' ? customModel.trim() : model;
-  const suggested = suggestPrice(findBase(brand, modelF) || brand + ' ' + modelF, parseInt(year) || 2022, parseInt(km.replace(/[^\d]/g, '')) || 0, fab, parseInt(modValue.replace(/[^\d]/g, '')) || 0);
+  const clientSug = suggestPrice(findBase(brand, modelF) || brand + ' ' + modelF, parseInt(year) || 2022, parseInt(km.replace(/[^\d]/g, '')) || 0, fab, parseInt(modValue.replace(/[^\d]/g, '')) || 0);
+  /* v27: السعر المقترح من محرك السوق على السيرفر، ولو المحرك رجع فاضي بنرجع لحساب التطبيق */
+  const srvSug = useVelorSrvSuggested({ brand: brand, model: modelF, year: year, km: km, transmission: trans, gov: gov }, !fab);
+  const modNum = parseInt(modValue.replace(/[^\d]/g, '')) || 0;
+  const suggested = srvSug > 0 ? Math.max(50000, Math.round((srvSug - modNum * 0.30) / 5000) * 5000) : clientSug;
   const hasSug = suggested > 0;
   const asked = parseInt(price.replace(/[^\d]/g, '')) || 0;
   const over = asked - suggested;
