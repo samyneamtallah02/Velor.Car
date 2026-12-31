@@ -3016,7 +3016,74 @@ const AR = {
   v7CompletedN: 'مكتملة',
   v7Commission: 'عمولة VELOR',
   v7Reports: 'تقارير',
-  v7FilterAll: 'الكل'
+  v7FilterAll: 'الكل',
+  /* v26 — طبقة الأمان والثقة */
+  safeRow: 'الأمان والخصوصية',
+  safeRowSub: 'إيه اللي بنعمله ببياناتك — وإيه اللي مش بنعمله',
+  safeTitle: 'الأمان والخصوصية',
+  safeIntro: 'الكلام ده مكتوب من اللي التطبيق بيعمله فعلاً، مش وعود.',
+  safeF1Q: 'بتتكلم مع حد مش عارفه؟',
+  safeF1A: 'كل حساب بيتفتح بعد مراجعة الإدارة، والاسم والرقم بيتسجلوا وقت التسجيل — والاسم اللي بتشوفه هو اللي اتسجل.',
+  safeF2Q: 'خايف العربية تطلع مش زي الإعلان؟',
+  safeF2A: 'كل معلومة في الإعلان مكتوب جنبها مصدرها: «كلام البائع» أو «متحقق بالفحص». التأكد بيجي من فحص في مركز، مش من كلام.',
+  safeF3Q: 'خايف حد ياخد عربون ويختفي؟',
+  safeF3A: 'التطبيق مبيطلبش منك فلوس ولا عربون، ومفيش دفع إلكتروني جواه. ومتديش عربون قبل الفحص.',
+  safeDoT: 'إيه اللي التطبيق بيعمله',
+  safeDoOk: 'موجود فعلاً',
+  safeDo1: 'حسابك محفوظ في قاعدة بيانات مشروعك في Supabase، والدخول بكلمة سر — وكلمة السر مش بتتحفظ على جهازك.',
+  safeDo2: 'رقم موبايلك مش ظاهر لأي مستخدم تاني، وصور البطاقة (لو رفعتها) في مكان خاص الإدارة بس بتفتحه للمراجعة.',
+  safeDo3: 'الرسايل بين حسابين بس: اللي بيكلمك واللي بتكلمه.',
+  safeDo4: 'أي إعلان أو حساب تقدر تبلّغ عنه، والبلاغ بيتسجل عند الإدارة وبيمشي على حالة.',
+  safeDo5: 'تقدر تحظر أي حساب، فمش هتشوف رسايله ولا إعلاناته عندك.',
+  safeDo6: 'الصور بتتفحص قبل الرفع (النوع والحجم)، والوصف بيتنضف من أي كود قبل النشر.',
+  safeDo7: 'بعد ٥ محاولات دخول غلط الحساب بيتقفل دقيقة.',
+  safeDontT: 'إيه اللي التطبيق مش بيعمله',
+  safeDontBad: 'مش موجود',
+  safeDont1: 'مش بياخد فلوس ولا عربون ولا بيانات كارت — الدفع والعربون لسه مش مفعّلين.',
+  safeDont2: 'مش بيضمن إن العربية سليمة. الفحص بيحصل بعد ما تتفقوا، في مركز متعاقد، والنتيجة بتتسجل على العربية.',
+  safeDont3: 'مش بيقول «حالة ممتازة». الإعلان بيقول كلام البائع، والفحص هو اللي بيأكد.',
+  safeDont4: 'مش بيمنع حد إنه يكلمك بره التطبيق. لو حد طلب تحويل أو عربون قبل الفحص، ده مش من التطبيق — متحوّلش وبلّغ.',
+  safeDont5: 'الحظر بيتحفظ على جهازك. لو عايز حظر كامل على السيرفر، ابعت شكوى للإدارة.',
+  safeDataT: 'بياناتك — بالتفصيل',
+  safeDataTag: 'بيان الخصوصية',
+  safeDataWhat: 'بنجمع: الاسم، رقم الموبايل، الإيميل لو كتبته، صورة البطاقة لو رفعتها، وإعلاناتك وصورها ورسايلك.',
+  safeDataWhy: 'عشان نتأكد إنك شخص حقيقي، ونخلي البائع والمشتري يتكلموا، ونراجع البلاغات.',
+  safeDataWho: 'اللي بيشوفها: إنت، والإدارة للمراجعة والبلاغات. مفيش جهة تانية — التطبيق مش بيبعت بياناتك لأي مكان غير قاعدة بياناته.',
+  safeDataPass: 'كلمة السر مش بتتحفظ على جهازك، وبتتشال من أي نسخة محلية.',
+  safeDataKeep: 'البيانات بتفضل طول ما حسابك موجود. حذف الحساب من جوه التطبيق لسه مش موجود — اطلبه من الإدارة من الشكاوى.',
+  safeGapT: 'اللي لسه ناقص',
+  safeGapTag: 'بصراحة',
+  safeGap: 'تأكيد الموبايل بكود، وحذف الحساب من جوه التطبيق، والحظر الدائم على السيرفر — دول لسه مش مبنيين.',
+  safePathT: 'لو حصلت مشكلة — تعمل إيه',
+  safePathTag: 'خطوات',
+  safePath1: 'حد ضايقك في الشات؟ اضغط ⊘ حظر، وبعدها ⚑ إبلاغ من نفس الشاشة.',
+  safePath2: 'الإعلان فيه حاجة غلط؟ من صفحة العربية اضغط «إبلاغ عن الإعلان».',
+  safePath3: 'مشكلة أكبر (نصب، تهديد، عربون اتاخد)؟ مركز التحكم ← الشكاوى، اكتب التفاصيل وتابع حالتها.',
+  safePath4: 'حد طلب تحويل أو عربون قبل الفحص؟ متحوّلش، وبلّغ عنه من نفس الشات.',
+  safeRule: 'قاعدة VELOR: مفيش دفع قبل الفحص.',
+  safeOpen: 'اقرا بيان الأمان كامل',
+  safeChipData: 'بياناتك مش ظاهرة للآخرين.',
+  safeChipPay: 'مفيش دفع قبل الفحص — والتطبيق مبيطلبش منك أي فلوس جواه.',
+  safeChipNo: 'لو حد طلب تحويل أو عربون قبل الفحص: متحوّلش وبلّغ.',
+  safeSignup: 'قبل ما تكمل: كل حساب بيتراجع قبل ما يشتغل، ورقمك وصورك مش ظاهرة لباقي المستخدمين، والتطبيق مبيطلبش منك أي دفع.',
+  safeFirstT: 'أول حاجة: إنت في أمان هنا',
+  safeFirst1: 'كل حساب بيتفتح بعد مراجعة الإدارة — مش أي حد يقدر يبيع.',
+  safeFirst2: 'مفيش دفع ولا عربون جوه التطبيق، ومتديش عربون قبل الفحص.',
+  safeFirst3: 'أي إعلان أو حساب فيه مشكلة: إبلاغ وحظر من نفس الشاشة.',
+  safeFirstOk: 'تمام، فهمت',
+  safeFirstMore: 'التفاصيل',
+  safeSellerRoom: 'معرض موثّق',
+  safeSellerOk: 'حساب مُراجع',
+  safeSellerTip: 'الحساب ده اتقبل من إدارة VELOR. ده توثيق للحساب، مش فحص للعربية.',
+  safeReportAd: 'إبلاغ عن الإعلان',
+  safeBlockUser: 'حظر البائع',
+  safeBlockedDone: 'تم الحظر — مش هتشوف رسايله ولا إعلاناته',
+  safeBlocked: 'إنت حاظر الحساب ده',
+  safeBlockedShort: 'محظور',
+  safeUnblock: 'إلغاء الحظر',
+  safeBlockedNote: 'الرسايل مش ظاهرة، ومش هتقدر تبعت لحد ما تلغي الحظر.',
+  safeReportChat: 'إبلاغ عن المحادثة',
+  safeSafetyRowSub2: 'إبلاغ وحظر وخطوات لو حصلت مشكلة'
 };
 const EN = {
   tagline: 'Buy and sell cars with trust',
@@ -3690,7 +3757,74 @@ const EN = {
   v7CompletedN: 'Completed',
   v7Commission: 'VELOR commission',
   v7Reports: 'reports',
-  v7FilterAll: 'All'
+  v7FilterAll: 'All',
+  /* v26 - trust & safety layer */
+  safeRow: 'Safety & privacy',
+  safeRowSub: 'What we do with your data, and what we do not',
+  safeTitle: 'Safety & privacy',
+  safeIntro: 'This is written from what the app actually does, not promises.',
+  safeF1Q: 'Dealing with someone you do not know?',
+  safeF1A: 'Every account is reviewed by admin before it can work, and the name and phone are recorded at sign-up.',
+  safeF2Q: 'Afraid the car is not like the ad?',
+  safeF2A: 'Every claim in the ad carries its source: seller words or verified by inspection. Certainty comes from an inspection at a centre.',
+  safeF3Q: 'Afraid someone takes a deposit and disappears?',
+  safeF3A: 'The app asks you for no money and no deposit, and there is no online payment inside it. And do not pay a deposit before inspection.',
+  safeDoT: 'What the app does',
+  safeDoOk: 'Works today',
+  safeDo1: 'Your account is stored in your own Supabase project, and you sign in with a password that is never saved on your device.',
+  safeDo2: 'Your phone number is not shown to other users, and ID photos (if uploaded) sit in a private place only admin opens for review.',
+  safeDo3: 'Messages are between two accounts only: you and the person you talk to.',
+  safeDo4: 'You can report any ad or account, and the report is recorded for admin and carries a status.',
+  safeDo5: 'You can block any account, and you stop seeing its messages and ads.',
+  safeDo6: 'Images are checked before upload (type and size), and the description is cleaned of any code before publishing.',
+  safeDo7: 'After 5 wrong sign-in attempts the account locks for a minute.',
+  safeDontT: 'What the app does not do',
+  safeDontBad: 'Not offered',
+  safeDont1: 'It takes no money, no deposit and no card details - payments and deposits are not enabled.',
+  safeDont2: 'It does not guarantee the car is sound. The inspection happens after you agree, at a partner centre, and the result is recorded on the car.',
+  safeDont3: 'It does not say "excellent condition". The ad says the seller words; the inspection confirms.',
+  safeDont4: 'It cannot stop someone talking to you outside the app. If someone asks for a transfer or deposit before inspection, that is not from the app - do not pay, and report it.',
+  safeDont5: 'Blocking is stored on your device. For a full server-side block, send a complaint to admin.',
+  safeDataT: 'Your data, in detail',
+  safeDataTag: 'Privacy statement',
+  safeDataWhat: 'We collect: name, mobile number, email if you gave it, ID photo if you uploaded it, and your ads, their photos and your messages.',
+  safeDataWhy: 'To confirm you are a real person, let buyer and seller talk, and review reports.',
+  safeDataWho: 'Who sees it: you, and admin for review and reports. Nobody else - the app sends your data nowhere except its own database.',
+  safeDataPass: 'Your password is never saved on your device, and is stripped from any local copy.',
+  safeDataKeep: 'Data stays as long as your account exists. Deleting the account from inside the app is not built yet - ask admin from Complaints.',
+  safeGapT: 'What is still missing',
+  safeGapTag: 'Honest',
+  safeGap: 'Phone verification by code, deleting the account from inside the app, and a permanent server-side block are not built yet.',
+  safePathT: 'If something goes wrong',
+  safePathTag: 'Steps',
+  safePath1: 'Someone bothering you in chat? Tap block, then report from the same screen.',
+  safePath2: 'Something wrong in the ad? From the car page tap "Report ad".',
+  safePath3: 'Bigger problem (fraud, threat, money taken)? Control centre then Complaints, write the details and track the status.',
+  safePath4: 'Asked for a transfer or deposit before inspection? Do not pay, and report it from the same chat.',
+  safeRule: 'VELOR rule: no payment before inspection.',
+  safeOpen: 'Read the full safety statement',
+  safeChipData: 'Your data is not visible to others.',
+  safeChipPay: 'No payment before inspection - and the app asks you for no money at all.',
+  safeChipNo: 'If someone asks for a transfer or deposit before inspection: do not pay, and report it.',
+  safeSignup: 'Before you continue: every account is reviewed before it works, your phone and photos are not visible to other users, and the app asks you for no payment.',
+  safeFirstT: 'First thing: you are safe here',
+  safeFirst1: 'Every account is opened after admin review - not anyone can sell.',
+  safeFirst2: 'No payment and no deposit inside the app, and no deposit before inspection.',
+  safeFirst3: 'Any ad or account with a problem: report and block from the same screen.',
+  safeFirstOk: 'Got it',
+  safeFirstMore: 'Details',
+  safeSellerRoom: 'Verified showroom',
+  safeSellerOk: 'Reviewed account',
+  safeSellerTip: 'This account was approved by VELOR admin. That verifies the account, not the car.',
+  safeReportAd: 'Report ad',
+  safeBlockUser: 'Block seller',
+  safeBlockedDone: 'Blocked - you will not see their messages or ads',
+  safeBlocked: 'You blocked this account',
+  safeBlockedShort: 'Blocked',
+  safeUnblock: 'Unblock',
+  safeBlockedNote: 'Messages are hidden, and you cannot send until you unblock.',
+  safeReportChat: 'Report this chat',
+  safeSafetyRowSub2: 'Report, block, and what to do if something goes wrong'
 };
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
@@ -3747,6 +3881,99 @@ const Svg = ({
     __html: html
   }
 });
+/* ============================================================
+   VELOR v26 — طبقة الأمان والثقة
+   كل سطر هنا مبني على حاجة التطبيق بيعملها فعلاً.
+   مفيش وعد بفحص أو ضمان مش موجود، ومفيش رقم مخترع.
+   ============================================================ */
+
+/* شارة البائع: معرض موثّق (اتعمل بحساب معرض اتقبل من الإدارة)
+   أو حساب مُراجع (أي حساب حقيقي لازم يبقى approved قبل ما ينشر).
+   دي توثيق للحساب — مش فحص للعربية، والفرق مكتوب في التلميح. */
+function sellerBadge(p, ar) {
+  if (!p) return null;
+  if (p.showroom_id) return { tone: 'green', txt: ar ? 'معرض موثّق' : 'Verified showroom' };
+  if (p.user_id) return { tone: 'gold', txt: ar ? 'حساب مُراجع' : 'Reviewed account' };
+  return null;
+}
+
+/* بلاغ واحد في مكان واحد — نفس جدول الطلبات اللي الإدارة بتقراه */
+async function velorReportRow(toast, t, db, payload) {
+  if (!sb || !db || !db.profile) { toast(t.loginFirst); return false; }
+  const r = await sb.from('requests').insert({
+    user_id: db.profile.id,
+    requester: (db.profile.first_name || '') + ' ' + (db.profile.last_name || '') + ' — ' + (db.profile.phone || ''),
+    kind: 'report',
+    payload: payload,
+    status: 'new'
+  });
+  if (r.error) { toast(t.reqFail); return false; }
+  toast(t.reported);
+  return true;
+}
+
+function SafeLine({ ok, txt }) {
+  return _h('div', { style: { display: 'flex', gap: 8, padding: '5px 0', fontSize: 12.5, lineHeight: 1.8 } },
+    _h('span', { style: { color: ok ? 'var(--green)' : 'var(--orange)', fontWeight: 900, flexShrink: 0 } }, ok ? '✓' : '—'),
+    _h('span', { style: { flex: 1 } }, txt));
+}
+
+/* كارت أول دخول — بيتشال بعد ما المستخدم يدوس «تمام» */
+function SafeFirst({ t, onClose, go }) {
+  return _h('div', { className: 'bp-sec', style: { margin: '0 16px 12px', borderColor: 'rgba(30,158,90,.45)', background: 'rgba(30,158,90,.05)' } },
+    _h('div', { className: 'bp-sech' },
+      _h('b', { className: 'bp-sect' }, '🛡 ' + t.safeFirstT),
+      _h('span', { className: 'bp-badge green' }, t.secBadge)),
+    _h('div', { style: { marginTop: 4 } },
+      _h(SafeLine, { ok: true, txt: t.safeFirst1 }),
+      _h(SafeLine, { ok: true, txt: t.safeFirst2 }),
+      _h(SafeLine, { ok: true, txt: t.safeFirst3 })),
+    _h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
+      _h('button', { className: 'bp-cta', style: { flex: 1 }, onClick: onClose }, t.safeFirstOk),
+      _h('button', { className: 'bp-cta', style: { flex: 1, borderColor: 'var(--line)', color: 'var(--gray)', background: 'transparent' }, onClick: () => go('safety') }, t.safeFirstMore)));
+}
+
+/* شاشة الأمان والخصوصية — كل جملة فيها ليها سند في الكود */
+function SafetyCenter({ go, toast, t, db }) {
+  const ar = t === AR;
+  const back = db && db.profile ? 'control' : 'welcome';
+  const fear = (k, q, a) => _h('div', { key: k, className: 'bp-sec' },
+    _h('div', { className: 'bp-sech' }, _h('b', { className: 'bp-sect' }, q)),
+    _h('p', { className: 'bp-secsub', style: { fontSize: 12.5, color: 'var(--white)', opacity: .85 } }, a));
+  const sec = (k, title, badge, kids) => _h('div', { key: k, className: 'bp-sec' },
+    _h('div', { className: 'bp-sech' },
+      _h('b', { className: 'bp-sect' }, title),
+      badge ? _h('span', { className: 'bp-badge ' + badge[0] }, badge[1]) : null),
+    _h('div', { style: { marginTop: 6 } }, kids));
+  const list = (arr) => arr.map((x, i) => _h(SafeLine, { key: i, ok: true, txt: x }));
+  const listNo = (arr) => arr.map((x, i) => _h(SafeLine, { key: i, ok: false, txt: x }));
+  return _h('div', { className: 'vp-screen' },
+    _h('div', { className: 'vp-topbar' },
+      _h('div', { className: 'vp-icon-btn', onClick: () => go(back) }, '→'),
+      _h('b', { style: { fontSize: 17, flex: 1 } }, t.safeTitle),
+      _h('span', { style: { width: 42 } })),
+    _h('div', { className: 'vp-scroll', style: { padding: '10px 14px 26px', display: 'flex', flexDirection: 'column', gap: 10 } },
+      _h('div', { style: { textAlign: 'center', padding: '6px 0 2px' } },
+        _h('div', { style: { display: 'flex', justifyContent: 'center', color: 'var(--green)' } }, _h(Svg, { html: ICONS.shield, w: 40 })),
+        _h('p', { style: { fontSize: 12.5, color: 'var(--gray)', lineHeight: 1.85, margin: '8px 8px 0' } }, t.safeIntro)),
+      fear('f1', t.safeF1Q, t.safeF1A),
+      fear('f2', t.safeF2Q, t.safeF2A),
+      fear('f3', t.safeF3Q, t.safeF3A),
+      sec('do', t.safeDoT, ['green', t.safeDoOk],
+        list([t.safeDo1, t.safeDo2, t.safeDo3, t.safeDo4, t.safeDo5, t.safeDo6, t.safeDo7])),
+      sec('dont', t.safeDontT, ['orange', t.safeDontBad],
+        listNo([t.safeDont1, t.safeDont2, t.safeDont3, t.safeDont4, t.safeDont5])),
+      sec('data', t.safeDataT, ['gold', t.safeDataTag],
+        list([t.safeDataWhat, t.safeDataWhy, t.safeDataWho, t.safeDataPass, t.safeDataKeep])),
+      sec('gap', t.safeGapT, ['gray', t.safeGapTag], listNo([t.safeGap])),
+      sec('path', t.safePathT, ['green', t.safePathTag],
+        list([t.safePath1, t.safePath2, t.safePath3, t.safePath4])),
+      _h('div', { className: 'bp-insp', style: { textAlign: 'center' } },
+        _h('b', { style: { fontSize: 13 } }, '🛡 ' + t.safeRule)),
+      db && db.profile ? _h('button', { className: 'vp-btn vp-btn-gold', onClick: () => go('complaints') }, t.complaints) : null,
+      _h(SecLine, { t: t })));
+}
+
 function TopBar({
   t,
   go,
@@ -3833,6 +4060,7 @@ function PostCard({ p, toast, t, openChat, db, setDb, onOpen }) {
   const sig = bpSignals(p, t, null);
   const fc = bpFairChip(p, t);
   const tr = bpTrust(p, sig);
+  const vbadge = sellerBadge(p, ar);
 
   const toggleSave = async (e) => {
     e.stopPropagation();
@@ -3910,9 +4138,10 @@ function PostCard({ p, toast, t, openChat, db, setDb, onOpen }) {
         _h('div', { className: 'vp-avatar', style: { width: 30, height: 30, fontSize: 13, flexShrink: 0 } }, (p.seller || '—')[0]),
         _h('b', { style: { fontSize: 13.5 } }, p.seller),
         _h('span', { style: { fontSize: 10.5, color: p.sir ? 'var(--purple)' : 'var(--gray)', fontWeight: 700 } }, p.sir ? 'Sir' : p.kind == 'dealer' ? t.dealer : t.person),
+        vbadge ? _h('span', { className: 'bp-badge ' + vbadge.tone, title: t.safeSellerTip }, vbadge.txt) : null,
         _h('span', { style: { flex: 1 } }),
         _h('span', { className: 'vp-stars', style: { fontSize: 12 } }, '★ ' + p.rating),
-        _h('span', { style: { color: 'var(--gray)', cursor: 'pointer', fontSize: 13 }, onClick: report }, '⚑'))
+        _h('span', { style: { color: 'var(--gray)', cursor: 'pointer', fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap' }, onClick: report, title: t.safeReportAd }, '⚑ ' + t.report))
     )
   );
 }
@@ -3994,7 +4223,17 @@ function Welcome({
     onClick: () => go('signup')
   }, t.signUp),  /*#__PURE__*/React.createElement(SecLine, {
     t: t
-  }), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("p", {
+    style: {
+      textAlign: 'center',
+      marginTop: 12,
+      fontSize: 12.5,
+      color: 'var(--gray)',
+      cursor: 'pointer',
+      textDecoration: 'underline'
+    },
+    onClick: () => go('safety')
+  }, t.safeOpen), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 20,
       background: '#0E0E0F',
@@ -4583,6 +4822,28 @@ function SignUp({
       color: 'var(--gray)'
     }
   }, t.secSignupNote)), /*#__PURE__*/React.createElement("div", {
+    className: "bp-sec",
+    style: {
+      margin: '0 0 12px',
+      borderColor: 'rgba(30,158,90,.4)',
+      background: 'rgba(30,158,90,.05)'
+    }
+  }, /*#__PURE__*/React.createElement(SafeLine, {
+    ok: true,
+    txt: t.safeSignup
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "bp-cta",
+    style: {
+      flex: 1
+    },
+    onClick: () => go('safety')
+  }, '🛡 ' + t.safeOpen))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 10
@@ -6354,7 +6615,8 @@ function ForYou({
   setDb,
   openChat,
   openPost,
-  guard
+  guard,
+  isBlocked
 }) {
   useEffect(() => {
     (async () => {
@@ -6368,7 +6630,7 @@ function ForYou({
     })();
   }, []);
   const [chip, setChip] = useState('all');
-  const all = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => chip == 'all' || (chip == 'below' ? market(p) == 'below' : p.transmission == 'auto'));
+  const all = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => !(isBlocked && p.user_id && isBlocked(p.user_id))).filter(p => chip == 'all' || (chip == 'below' ? market(p) == 'below' : p.transmission == 'auto'));
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
   }, /*#__PURE__*/React.createElement(TopBar, {
@@ -6408,7 +6670,13 @@ function ForYou({
     onClick: () => setChip(id)
   }, l))), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, db.profile && !db.trustSeen ? /*#__PURE__*/React.createElement(SafeFirst, {
+    t: t,
+    go: go,
+    onClose: () => setDb({
+      trustSeen: true
+    })
+  }) : null, /*#__PURE__*/React.createElement("div", {
     className: "vp-feed-grid"
   }, all.map(p => /*#__PURE__*/React.createElement(PostCard, {
     key: p.id,
@@ -6437,7 +6705,8 @@ function Search({
   db,
   setDb,
   openChat,
-  openPost
+  openPost,
+  isBlocked
 }) {
   const [q, setQ] = useState('');
   const [fBrand, setFBrand] = useState('');
@@ -6457,7 +6726,7 @@ function Search({
     fontSize: 14,
     color: 'var(--white)'
   };
-  const res = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => !q || (p.brand + ' ' + p.model).includes(q)).filter(p => !fBrand || (p.brand + ' ' + p.model).includes(fBrand)).filter(p => !fGov || p.gov == fGov).filter(p => !fYear || p.year >= (parseInt(fYear) || 0)).filter(p => !fMax || numPrice(p.price) <= numPrice(fMax)).filter(p => !fMin || numPrice(p.price) >= numPrice(fMin)).filter(p => !fType || (fType == 'person' ? p.kind == 'person' : fType == 'dealer' ? p.kind == 'dealer' : !!p.sellerVip));
+  const res = [...db.posts, ...SEED].filter(p => p.kind != 'dealer').filter(p => !p.sold).filter(p => !(isBlocked && p.user_id && isBlocked(p.user_id))).filter(p => !q || (p.brand + ' ' + p.model).includes(q)).filter(p => !fBrand || (p.brand + ' ' + p.model).includes(fBrand)).filter(p => !fGov || p.gov == fGov).filter(p => !fYear || p.year >= (parseInt(fYear) || 0)).filter(p => !fMax || numPrice(p.price) <= numPrice(fMax)).filter(p => !fMin || numPrice(p.price) >= numPrice(fMin)).filter(p => !fType || (fType == 'person' ? p.kind == 'person' : fType == 'dealer' ? p.kind == 'dealer' : !!p.sellerVip));
   const hasF = !!(fBrand || fGov || fYear || fMax || fMin || fType);
   return /*#__PURE__*/React.createElement("div", {
     className: "vp-screen"
@@ -6594,7 +6863,7 @@ function Search({
   }, t.noRes)));
 }
 /* ---------- صفحة العربية ---------- */
-function CarDetails({ go, toast, t, db, setDb, openChat, p, back, openSeller, onInsp }) {
+function CarDetails({ go, toast, t, db, setDb, openChat, p, back, openSeller, onInsp, blockUser, unblockUser, isBlocked }) {
   const ar = t === AR;
   const X = bpX(t);
   const [insp, setInsp] = useState(null);
@@ -6619,6 +6888,8 @@ function CarDetails({ go, toast, t, db, setDb, openChat, p, back, openSeller, on
   const peers = db.posts.filter(x => x.brand == p.brand && x.id != p.id && !x.sold);
   const sig = bpSignals(p, t, insp);
   const tr = bpTrust(p, sig);
+  const vb = sellerBadge(p, ar);
+  const isB = !!(p.user_id && isBlocked && isBlocked(p.user_id));
   const fc = bpFairChip(p, t);
   const risks = bpRisk(p, sig, t);
   const rows = bpInspectRows(p, sig, insp, t);
@@ -6726,12 +6997,25 @@ function CarDetails({ go, toast, t, db, setDb, openChat, p, back, openSeller, on
           _h('div', { style: { marginTop: 8 } },
             _h('button', { className: 'bp-cta', onClick: askAll }, _h(Svg, { html: ICONS.chat, w: 16 }), _h('span', null, X.askBtn))),
           showQ ? _h('div', { className: 'bp-qs' }, bpQuestions(ar)) : null),
+        /* v26: بطاقة الأمان — قبل التواصل بأي شكل */
+        _h('div', { className: 'bp-sec' },
+          _h('div', { className: 'bp-sech' },
+            _h('b', { className: 'bp-sect' }, '🛡 ' + (ar ? 'الأمان في التعامل' : 'Safety when dealing')),
+            _h('span', { className: 'bp-badge green' }, ar ? 'قاعدة VELOR' : 'VELOR rule')),
+          _h('div', { style: { marginTop: 4 } },
+            _h(SafeLine, { ok: true, txt: t.safeChipPay }),
+            _h(SafeLine, { ok: true, txt: t.safeChipData }),
+            _h(SafeLine, { ok: false, txt: t.safeChipNo })),
+          _h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
+            _h('button', { className: 'bp-cta', style: { flex: '1 1 40%' }, onClick: () => velorReportRow(toast, t, db, 'post:' + p.id + ' — ' + p.seller + ' — ' + p.brand + ' ' + p.model) }, '⚑ ' + t.safeReportAd),
+            p.user_id && !mine ? _h('button', { className: 'bp-cta', style: { flex: '1 1 40%', borderColor: 'var(--red)', color: 'var(--red)', background: 'rgba(212,58,63,.06)' }, onClick: () => { if (isB) { unblockUser && unblockUser(p.user_id); } else { blockUser && blockUser(p.user_id, p.seller); } } }, '⊘ ' + (isB ? t.safeUnblock : t.safeBlockUser)) : null,
+            _h('button', { className: 'bp-cta', style: { flex: '1 1 100%', borderColor: 'var(--line)', color: 'var(--gray)', background: 'transparent' }, onClick: () => go('safety') }, '🛡 ' + t.safeOpen))),
         /* ٦) البائع والتواصل */
         p.user_id ? _h('div', { className: 'vp-ctrl-row', onClick: () => openSeller(p.user_id, p.seller) },
           _h('div', { className: 'vp-ci' }, _h(Svg, { html: ICONS.user, w: 22 })),
           _h('div', { style: { flex: 1 } },
             _h('b', null, t.viewSeller),
-            _h('p', { style: { margin: '4px 0 0', color: 'var(--gray)', fontSize: 12 } }, p.seller + ' • ' + (p.kind == 'dealer' ? t.dealer : t.person))),
+            _h('p', { style: { margin: '4px 0 0', color: 'var(--gray)', fontSize: 12 } }, p.seller + ' • ' + (p.kind == 'dealer' ? t.dealer : t.person) + (vb ? ' • ' + vb.txt : ''))),
           _h('span', { style: { color: 'var(--gray)' } }, '‹')) : null,
         _h('button', { className: 'vp-btn vp-btn-gold', onClick: () => openChatWith('') }, t.sirContactBtn),
         /* مرحلة الفحص: بعد ما الطرفين يتفقوا — مش صفة في الإعلان */
@@ -8810,7 +9094,8 @@ function Messages({
   t,
   db,
   openChat,
-  guard
+  guard,
+  isBlocked
 }) {
   const keys = Object.keys(db.threads).filter(k => !k.startsWith('user-'));
   const [live, setLive] = useState([]);
@@ -8874,7 +9159,7 @@ function Messages({
       color: 'var(--gray)',
       marginTop: 2
     }
-  }, th.last)))), keys.map(k => {
+  }, (isBlocked && isBlocked(th.id) ? '⊘ ' + t.safeBlockedShort + ' · ' : '') + th.last)))), keys.map(k => {
     const th = db.threads[k];
     const last = th.list[th.list.length - 1];
     return /*#__PURE__*/React.createElement("div", {
@@ -8897,7 +9182,7 @@ function Messages({
         color: 'var(--gray)',
         marginTop: 2
       }
-    }, last ? last.text : '')));
+    }, (isBlocked && isBlocked(String(k).indexOf('user-') == 0 ? String(k).slice(5) : '') ? '⊘ ' + t.safeBlockedShort + ' · ' : '') + (last ? last.text : ''))));
   })), /*#__PURE__*/React.createElement(TabBar, {
     t: t,
     tab: "messages",
@@ -8913,7 +9198,10 @@ function Chat({
   setDb,
   chatKey,
   chatName,
-  chatMeta
+  chatMeta,
+  blockUser,
+  unblockUser,
+  isBlocked
 }) {
   const me = db.profile ? db.profile.id : '';
   const real = !!(sb && chatMeta && chatMeta.recipient && me);
@@ -8954,6 +9242,14 @@ function Chat({
     const iv = setInterval(load, 4000);
     return () => clearInterval(iv);
   }, [chatKey]);
+  const otherId = (chatMeta && chatMeta.recipient) || (String(chatKey).indexOf('user-') == 0 ? String(chatKey).slice(5) : '');
+  const blocked = !!(otherId && isBlocked && isBlocked(otherId));
+  const doReport = () => { velorReportRow(toast, t, db, 'chat:' + (otherId || chatKey) + ' — ' + chatName); };
+  const doBlock = () => {
+    if (!otherId) { toast(t.loginFirst); return; }
+    if (blocked) { if (unblockUser) unblockUser(otherId); return; }
+    if (blockUser) blockUser(otherId, chatName);
+  };
   const send = async () => {
     const body = cleanText(text, SEC.MSG, true);
     if (!body) return;
@@ -9024,6 +9320,29 @@ function Chat({
       width: 42
     }
   })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 8,
+      padding: '0 14px 8px',
+      flexWrap: 'wrap'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "vp-chip",
+    style: {
+      fontSize: 12,
+      padding: '5px 12px'
+    },
+    onClick: doReport
+  }, '⚑ ' + t.report), /*#__PURE__*/React.createElement("span", {
+    className: "vp-chip",
+    style: {
+      fontSize: 12,
+      padding: '5px 12px',
+      borderColor: blocked ? 'rgba(212,58,63,.55)' : null,
+      color: blocked ? 'var(--red)' : null
+    },
+    onClick: doBlock
+  }, '⊘ ' + (blocked ? t.safeUnblock : t.safeBlockUser))), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll",
     style: {
       padding: '8px 16px',
@@ -9031,7 +9350,14 @@ function Chat({
       flexDirection: 'column',
       gap: 8
     }
-  }, th.list.map((m, i) => /*#__PURE__*/React.createElement("div", {
+  }, blocked ? /*#__PURE__*/React.createElement("div", {
+    className: "vp-note",
+    style: {
+      margin: '0 0 6px',
+      borderColor: 'rgba(212,58,63,.45)',
+      color: 'var(--red)'
+    }
+  }, '⊘ ' + t.safeBlockedNote) : null, th.list.map((m, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: "vp-bubble" + (m.me ? ' vp-me' : '')
   }, m.text, m.auto && /*#__PURE__*/React.createElement("span", {
@@ -9043,7 +9369,26 @@ function Chat({
     }
   }, "auto"))), /*#__PURE__*/React.createElement("div", {
     ref: endRef
-  })), /*#__PURE__*/React.createElement("div", {
+  })), blocked ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '14px',
+      background: '#ffffff',
+      borderTop: '1px solid #ece5d2',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("b", {
+    style: {
+      fontSize: 13.5
+    }
+  }, '⊘ ' + t.safeBlocked), /*#__PURE__*/React.createElement("button", {
+    className: "vp-btn vp-btn-dark",
+    style: {
+      marginTop: 8,
+      padding: 10,
+      fontSize: 14
+    },
+    onClick: doBlock
+  }, t.safeUnblock)) : /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 10,
@@ -11613,6 +11958,11 @@ function Control({
     sub: t.cSecuritySub,
     fn: () => go('changepass')
   }), /*#__PURE__*/React.createElement(Row, {
+    ico: ICONS.shield,
+    title: t.safeRow,
+    sub: t.safeRowSub,
+    fn: () => go('safety')
+  }), /*#__PURE__*/React.createElement(Row, {
     ico: ICONS.globe,
     title: t.cLang,
     sub: lang == 'ar' ? 'العربية' : 'English',
@@ -13139,6 +13489,18 @@ function App() {
     setToastMsg(null);
     setScreen(s);
   };
+  /* v26: الحظر على مستوى الحساب على الجهاز — بيخفي الرسايل والإعلانات */
+  const isBlocked = id => !!(id && db.blocked && db.blocked.indexOf(id) >= 0);
+  const blockUser = (id, name) => {
+    if (!id) return;
+    const cur = (db.blocked || []).slice();
+    if (cur.indexOf(id) < 0) cur.push(id);
+    setDb({ blocked: cur });
+    toast(t.safeBlockedDone);
+  };
+  const unblockUser = id => {
+    setDb({ blocked: (db.blocked || []).filter(x => x != id) });
+  };
   const ctx = {
     go,
     toast,
@@ -13149,7 +13511,10 @@ function App() {
     setDb,
     needAuth,
     openChat,
-    openPost
+    openPost,
+    isBlocked,
+    blockUser,
+    unblockUser
   };
   const [splash, setSplash] = useState(true);
   useEffect(() => {
@@ -13229,6 +13594,9 @@ function App() {
     p: selPost.p,
     back: selPost.back,
     openSeller: openSeller,
+    isBlocked: isBlocked,
+    blockUser: blockUser,
+    unblockUser: unblockUser,
     onInsp: p => {
       setInspP(p);
       go('inspreq');
@@ -13292,7 +13660,7 @@ function App() {
     go: go,
     t: t,
     r: repReq
-  }), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), screen == 'admininsp' && /*#__PURE__*/React.createElement(InspAdmin, {
+  }), screen == 'safety' && /*#__PURE__*/React.createElement(SafetyCenter, ctx), screen == 'centers' && /*#__PURE__*/React.createElement(Centers, ctx), screen == 'admininsp' && /*#__PURE__*/React.createElement(InspAdmin, {
     ...ctx,
     onReport: r => {
       setRepReq(r);
