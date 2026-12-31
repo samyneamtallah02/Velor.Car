@@ -9,6 +9,14 @@
 <title>VELOR Car</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F5F3EE">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="فيلور">
 <style>
 html,body{margin:0;padding:0;background:#000}
 :root{
@@ -258,7 +266,934 @@ html,body{margin:0;padding:0;background:#000}
 .bp-grid3 .bp-cell{padding:7px 7px}
 .bp-grid3 .bp-v{font-size:11.5px}
 
+/* ===== v29: شريط «مفيش نت» ===== */
+.vp-offbar{position:absolute;top:0;left:0;right:0;height:34px;z-index:7000;display:flex;align-items:center;gap:7px;padding:0 10px;background:#211d16;color:#f0e2c0;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:11.5px;font-weight:600;border-bottom:1px solid rgba(201,162,79,.4)}
+.vp-offdot{width:7px;height:7px;border-radius:50%;background:#d98206;flex:0 0 auto;box-shadow:0 0 0 3px rgba(217,130,6,.18)}
+.vp-offtxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp-offtxt b{color:#E7C36A;font-weight:800}
+.vp-offretry{flex:0 0 auto;background:rgba(201,162,79,.14);border:1px solid rgba(201,162,79,.45);color:#E7C36A;border-radius:8px;padding:4px 9px;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.vp-phone.vp-off .vp-screen{top:34px}
+.vp-note-off{background:rgba(217,130,6,.10);border:1px solid rgba(217,130,6,.30);color:#8a5a06}
 </style>
+<script>
+/* VELOR AI-signs checker — self-contained, no dependencies. المصدر: Wikipedia:Signs of AI writing */
+(function (root) {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  var SEV = { high: { k: 'عالية', w: 10 }, mid: { k: 'متوسطة', w: 5 }, low: { k: 'منخفضة', w: 2 } };
+
+  function lower(s) { return s.toLowerCase(); }
+
+  var LATIN_BAD = /[A-Za-z0-9'\u2019\-_]/;
+
+  function latinBoundaryOk(text, i, len) {
+    var before = i > 0 ? text.charAt(i - 1) : '';
+    var after = i + len < text.length ? text.charAt(i + len) : '';
+    return !LATIN_BAD.test(before) && !LATIN_BAD.test(after);
+  }
+
+  function scanLatin(text, phrase) {
+    var out = [], hay = lower(text), needle = lower(phrase), from = 0, idx;
+    var needBoundary = /^[A-Za-z]/.test(phrase);
+    while ((idx = hay.indexOf(needle, from)) !== -1) {
+      if (!needBoundary || latinBoundaryOk(text, idx, needle.length)) {
+        out.push({ index: idx, text: text.substr(idx, needle.length) });
+      }
+      from = idx + needle.length;
+      if (out.length > 100) break;
+    }
+    return out;
+  }
+
+  function scanArabic(text, phrase) {
+    var out = [], from = 0, idx;
+    while ((idx = text.indexOf(phrase, from)) !== -1) {
+      out.push({ index: idx, text: text.substr(idx, phrase.length) });
+      from = idx + phrase.length;
+      if (out.length > 100) break;
+    }
+    return out;
+  }
+
+  function scanRe(text, source, flags) {
+    var re, m, out = [];
+    try { re = new RegExp(source, flags || 'gu'); } catch (e) { return out; }
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      out.push({ index: m.index, text: m[0] });
+      if (out.length > 100) break;
+    }
+    return out;
+  }
+
+  function wordCount(t) {
+    var m = String(t).match(/[^\s]+/g);
+    return m ? m.length : 0;
+  }
+
+  var CATALOG = [];
+  function sign(id, ar, en, cat, sev, spec, note, fix) {
+    CATALOG.push({
+      id: id, ar: ar, en: en, cat: cat, sev: sev,
+      spec: spec || null, note: note, fix: fix,
+      detectable: !!(spec && !spec.undetectable)
+    });
+  }
+
+  /* ==================== ١) أنماط المحتوى ==================== */
+  var CAT_CONTENT = 'محتوى';
+
+  sign('content-significance',
+    'المبالغة في الأهمية والإرث',
+    'Undue emphasis on significance, legacy, and broader trends',
+    CAT_CONTENT, 'high',
+    { en: ['stands as', 'serves as a testament', 'a testament to', 'pivotal moment', 'key turning point',
+           'indelible mark', 'deeply rooted', 'evolving landscape', 'focal point', 'setting the stage for',
+           'contributing to the', 'reflects broader', 'symbolizing its', 'underscores the importance',
+           'underscore the importance', 'highlighting its importance', 'marks a shift', 'played a crucial role',
+           'part of a broader', 'cemented its status', 'solidified its role'],
+      ar: ['لحظة فارقة', 'نقطة تحول', 'علامة فارقة', 'أثر لا يُمحى', 'جزء من حركة أوسع', 'يعكس تحولاً أوسع',
+           'يلعب دوراً محورياً', 'تلعب دوراً محورياً', 'يسلط الضوء على أهمية', 'يؤكد على أهمية', 'يشكل علامة على',
+           'يجسد أهمية', 'يُجسّد أهمية', 'في إطار أوسع', 'أصبحت مركزاً', 'رسّخ مكانته'] },
+    'النص بينفخ أهمية الموضوع بدل ما يقول المعلومة على طول.',
+    'احذف الجملة الفارغة واكتب المعلومة نفسها: الرقم، السنة، المكان.');
+
+  sign('content-influence',
+    'ادعاء إن الموضوع أثّر في نقاشات',
+    'Claims that a topic has influenced discussions about related topics',
+    CAT_CONTENT, 'mid',
+    { en: ['has shaped conversations', 'have shaped conversations', 'sparked debate', 'sparked discussion',
+           'has been the subject of debate', 'influenced discussions', 'contributed to the debate'],
+      ar: ['أثار جدلاً واسعاً', 'أثار جدلاً', 'شكّل النقاش', 'أثر في النقاش العام', 'لا يزال محور جدل',
+           'أشعل الجدل', 'أثر بشكل مباشر في النقاش'] },
+    'بيحط الموضوع وسط «نقاش» و«جدل» من غير دليل.',
+    'قول مين ناقش إيه، أو امحي الجملة.');
+
+  sign('content-notability',
+    'المبالغة في الشهرة والتغطية الإعلامية',
+    'Undue emphasis on notability, attribution, and media coverage',
+    CAT_CONTENT, 'mid',
+    { en: ['independent coverage', 'trade publications', 'regional media outlets', 'local media outlets',
+           'national media outlets', 'featured in', 'profiled in', 'cited in'],
+      ar: ['حظي بتغطية واسعة', 'غطته وسائل الإعلام', 'نشرت عنه الصحف', 'ورد في تقارير', 'اهتمت به وسائل الإعلام',
+           'تناولته الصحافة'] },
+    'بيعدّد أنواع الصحافة اللي كتبت عنه عشان يثبت إنه مشهور، بدل ما يقول المعلومة.',
+    'اذكر مصدر واحد باسمه ولينكه، أو احذف التعداد.');
+
+  sign('content-primary',
+    'المبالغة في ذكر المصادر الأولية والثالثية',
+    'Undue emphasis on identification by primary or tertiary sources',
+    CAT_CONTENT, 'mid',
+    { en: ['is listed in', 'identified as', 'professional profile lists', 'according to the database',
+           'records identify'],
+      ar: ['تُصنّفه قاعدة البيانات', 'يُدرج في', 'وفقاً للسجلات', 'وفقاً لقاعدة البيانات', 'يُعرّفه ملفه المهني'] },
+    'بيقول «قاعدة البيانات بتصنّفه كـ…» بدل ما يقول المعلومة نفسها.',
+    'اكتب المعلومة مباشرة، والمصدر في آخر الجملة.');
+
+  sign('content-online',
+    'المبالغة في «الحضور على السوشيال ميديا»',
+    'Undue emphasis on online presence',
+    CAT_CONTENT, 'mid',
+    { en: ['active social media presence', 'strong digital presence', 'maintains an active presence',
+           'active presence on social media'],
+      ar: ['حضور قوي على السوشيال ميديا', 'حضور رقمي قوي', 'نشط على منصات التواصل', 'له حضور واسع على السوشيال'] },
+    'جملة «عنده حضور قوي على السوشيال ميديا» بتتكرر بشكل مميز جداً في نصوص الموديلات.',
+    'قول المنصة وعدد المتابعين لو الرقم مهم، وإلا احذف الجملة.');
+
+  sign('content-superficial',
+    'تحليلات سطحية في آخر الجملة',
+    'Superficial analyses',
+    CAT_CONTENT, 'high',
+    { re: [['[,،]\\s*(highlighting|underscoring|emphasizing|ensuring|reflecting|symbolizing|contributing to|cultivating|fostering|encompassing|enhancing|showcasing|reinforcing|demonstrating|solidifying|positioning)\\b', 'gi']],
+      ar: ['مما يعكس', 'مما يؤكد', 'مما يبرز', 'مما يسهم في', 'الأمر الذي يعكس', 'الأمر الذي يؤكد',
+           'مما يجعله', 'مما يجعلها', 'مما يعزز'] },
+    'جملة زيادة في آخر الكلام (بتبدأ بـ -ing) بتضيف إحساس بالمعنى من غير أي معلومة.',
+    'اقطع الجملة عند النقطة، أو حوّل الـ -ing لمعلومة حقيقية.');
+
+  sign('content-vague-connection',
+    'ربط غامض بين حاجتين',
+    'Vague expression of connection or association',
+    CAT_CONTENT, 'mid',
+    { en: ['in connection with', 'connected with', 'in association with', 'associated with', 'linked to'],
+      ar: ['على صلة بـ', 'له صلة بـ', 'في ارتباط بـ', 'مرتبط ارتباطاً', 'يرتبط بـ'] },
+    'بدل ما يقول العلاقة صريحة (مين عمل إيه وامتى)، يقول «فيه ارتباط».',
+    'اكتب العلاقة بصريح: «كان مدير… من ٢٠١٧ لـ٢٠٢٠».');
+
+  sign('content-vague-attribution',
+    'نسب الكلام لجهة مبهمة وتضخيم الآراء',
+    'Vague attributions and overgeneralization of opinions',
+    CAT_CONTENT, 'high',
+    { en: ['experts argue', 'experts say', 'observers have', 'some critics argue', 'industry reports',
+           'analysts say', 'it is believed', 'many believe', 'widely regarded', 'several sources'],
+      ar: ['يرى الخبراء', 'يقول الخبراء', 'تشير التقارير', 'يرى البعض', 'من المعروف أن', 'يُعتبر على نطاق واسع',
+           'أجمع الخبراء', 'تشير الدراسات إلى'] },
+    'بيربط رأي لجهة من غير اسم، وكمان بيضخّم عدد المصادر.',
+    'اسمّي الجهة: «قال X في تقرير Y»، أو احذف.');
+
+  sign('content-challenges',
+    'خاتمة «التحديات والمستقبل»',
+    'Outline-like conclusions about challenges and future prospects',
+    CAT_CONTENT, 'mid',
+    { en: ['faces several challenges', 'despite these challenges', 'future outlook', 'challenges and legacy',
+           'faces challenges'],
+      ar: ['رغم التحديات', 'يواجه تحديات', 'تواجه تحديات', 'مستقبل واعد', 'آفاق المستقبل', 'التحديات والفرص',
+           'رغم هذه التحديات'] },
+    'قسم «التحديات» يبدأ بـ«رغم نجاحه… بيواجه تحديات» وينتهي بكلام إيجابي مبهم عن المستقبل.',
+    'احذف القسم، أو اكتب تحدٍّ محدد برقم وحل.');
+
+  sign('content-awards',
+    'قسم «الجوائز والتقدير»',
+    '“Awards and recognition” section',
+    CAT_CONTENT, 'low',
+    { en: ['awards and recognition', 'recognition and awards', 'honors and awards'],
+      ar: ['الجوائز والتقدير', 'التكريم والجوائز'] },
+    'قسم جوايز بيتحط تلقائي حتى لو مفيش جوايز حقيقية.',
+    'سيبه بس لو فيه جوايز حقيقية بأسماء وسنين.');
+
+  /* ==================== ٢) اللغة والقواعد ==================== */
+  var CAT_LANG = 'لغة وقواعد';
+
+  sign('lang-vocab',
+    'كثافة كلمات الذكاء الاصطناعي',
+    'High density of “AI vocabulary” words',
+    CAT_LANG, 'high',
+    { en: ['additionally', 'align with', 'boasts', 'bolstered', 'crucial', 'deep dive', 'delve', 'emphasizing',
+           'enduring', 'enhance', 'fostering', 'garner', 'highlight', 'interplay', 'intricate', 'intricacies',
+           'landscape', 'meticulous', 'meticulously', 'pivotal', 'robust', 'showcase', 'showcasing', 'tapestry',
+           'testament', 'underscore', 'underscores', 'valuable', 'vibrant'],
+      ar: ['يسلط الضوء', 'الغوص في', 'نسيج', 'رحلة', 'في عالم', 'بشكل كبير', 'لا يقتصر على', 'محوري', 'حيوي',
+           'متكامل', 'شامل', 'دقيق', 'بشكل ملحوظ', 'ثري', 'نابض بالحياة'],
+      per100: 2, minDistinct: 3 },
+    'الكثافة هي العلامة مش الكلمة: ٣ كلمات مختلفة من القايمة في نص قصير = النص شكله آلي.',
+    'بدّل كل كلمة بكلمة عادية: «يسلط الضوء» ← «بيوضح»، «محوري» ← «مهم»، «نسيج» ← «خليط».');
+
+  sign('lang-copula',
+    'تجنّب is / are واستخدام بدائل متكلّفة',
+    'Avoidance of basic copulatives (“is”/“are” phrases)',
+    CAT_LANG, 'mid',
+    { en: ['serves as', 'stands as', 'functions as', 'operates as', 'represents a', 'refers to'],
+      ar: ['يمثل', 'يشكل', 'يُعد', 'تُعد', 'يتميز بـ'] },
+    'بدل «هو كذا» بيستعمل serves as / stands as / represents.',
+    'ارجع للفعل البسيط: «هي»، «عنده»، «بتبيع».');
+
+  sign('lang-negnotjust',
+    '«مش بس X، لكن كذا»',
+    'Not just X, but also Y',
+    CAT_LANG, 'high',
+    { re: [['\\bnot (just|only|merely)\\b[^.!?،؛]{1,60}\\bbut (also )?', 'gi']],
+      ar: ['ليس فقط', 'ليست فقط', 'لا يقتصر', 'لا تقتصر', 'مش بس'] },
+    'أشهر صيغة: «مش بس عربية، دي قطعة فنية».',
+    'قول المعلومة على طول من غير المقارنة.');
+
+  sign('lang-negnotx',
+    '«مش X، لكن Y»',
+    'Not X, but Y',
+    CAT_LANG, 'mid',
+    { re: [['\\b(is|are|was|were) not\\b[^.!?،؛]{1,50},?\\s*but\\b', 'gi']],
+      ar: ['ليس مجرد', 'ليست مجرد', 'ليس مجرداً'] },
+    'بيقول إن الحاجة مش كذا خالص، وبعدين يحدد هي إيه.',
+    'اكتب الوصف الإيجابي مرة واحدة.');
+
+  sign('lang-negrather',
+    '«Y بدل X»',
+    'Y rather than X',
+    CAT_LANG, 'mid',
+    { en: ['rather than'], ar: ['بدلاً من أن', 'بدلا من أن', 'أكثر من كونها', 'أكثر من كونه'] },
+    'نفس فكرة النفي المتوازي بالعكس، منتشرة جداً في النصوص الحديثة.',
+    'شيل المقارنة وسيب الوصف المباشر.');
+
+  sign('lang-ruleofthree',
+    'قاعدة الثلاثة',
+    'Rule of three',
+    CAT_LANG, 'mid',
+    { custom: 'ruleOfThree', min: 2 },
+    'تلات صفات أو تلات عبارات ورا بعض كل مرة، بيدّي إحساس إن التحليل أعمق مما هو.',
+    'سيب صفتين أو واحدة. التلاتة المتكررة بتبان مصنوعة.');
+
+  sign('lang-listproper',
+    'تحويل عنوان قائمة لاسم علم',
+    'Leads treating Wikipedia lists or broad article titles as proper nouns',
+    CAT_LANG, 'low', { undetectable: true },
+    'خاص بأول سطر في مقالات ويكيبيديا اللي عنوانها قائمة.',
+    'مش منطبق على كوبي التطبيق — متعبهاش.');
+
+  /* ==================== ٣) الأسلوب والتنسيق ==================== */
+  var CAT_STYLE = 'أسلوب وتنسيق';
+
+  sign('style-titlecase',
+    'عناوين بحرف كبير لكل كلمة',
+    'Style: Title Case instead of sentence case',
+    CAT_STYLE, 'low',
+    { re: [['^(#{1,6}\\s+|\\*\\*)?((?:[A-Z][a-z]+\\s+){2,}[A-Z][a-z]+)\\s*:?\\s*$', 'gm']] },
+    'عنوان بحرف كابيتال لكل كلمة، وده مش أسلوب عربي أصلاً.',
+    'في العربي مفيش Title Case. في الإنجليزي استخدم sentence case.');
+
+  sign('style-bold',
+    'بولد زيادة في النص',
+    'Style: overuse of boldface',
+    CAT_STYLE, 'low',
+    { custom: 'boldOveruse', min: 3 },
+    'بولد كتير في نص عادي — ولو بالأسترِسك يبقى ماركداون كمان.',
+    'خلي البولد للكلمة المفتاحية الواحدة في الفقرة، أو شيله.');
+
+  sign('style-inlineheader',
+    'قوائم بعنوان في أول السطر',
+    'Style: inline-header vertical lists',
+    CAT_STYLE, 'low',
+    { re: [['^\\s*(?:[-*•]\\s*)?\\*\\*[^*\\n]{2,40}\\*\\*\\s*:', 'gm']], min: 2 },
+    'قايمة عمودية كل سطر فيها عنوان صغير جوه بولد.',
+    'حوّلها لكلام عادي، أو خليها قايمة قصيرة من غير عناوين.');
+
+  sign('style-emoji',
+    'إيموجي في أول العنوان',
+    'Style: emoji in section titles or list entries',
+    CAT_STYLE, 'low',
+    { re: [['(^|\\n)\\s*(?:[-*•#]+\\s*)?([\\u{1F300}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{2B00}-\\u{2BFF}])', 'gmu']] },
+    'إيموجي في أول العنوان أو عنصر القايمة.',
+    'شيل الإيموجي من النص الرسمي.');
+
+  sign('style-curlyquotes',
+    'علامات تنصيص منحنية',
+    'Style: curly quotation marks and apostrophes',
+    CAT_STYLE, 'low',
+    { re: [['[\\u2018\\u2019\\u201C\\u201D]', 'gu']], min: 2 },
+    'علامات تنصيص منحنية (“ ” ’) بدل المستقيمة — علامة مشهورة للنصوص المولّدة.',
+    'استبدلها بـ " و \' المستقيمة.');
+
+  /* ==================== ٤) كلام موجّه للقارئ ==================== */
+  var CAT_COMM = 'كلام موجّه للقارئ';
+
+  sign('comm-chatleak',
+    'كلام شات بوت مسرّب في المحتوى',
+    'Collaborative communication',
+    CAT_COMM, 'high',
+    { en: ['i hope this helps', 'i hope you find this', 'let me know if you', 'of course!', 'certainly!',
+           'would you like', 'is there anything else', 'here is a', "you're absolutely right", 'feel free to',
+           'as an ai language model', 'more detailed breakdown'],
+      ar: ['أتمنى أن يكون هذا مفيداً', 'أتمنى أن يكون مفيداً', 'لا تتردد في', 'هل تريد أن', 'بكل سرور',
+           'بالطبع!', 'هل هناك أي شيء آخر', 'أخبرني إذا', 'يسعدني مساعدتك', 'يمكنني مساعدتك في'] },
+    'نص الشات بوت اللي كان موجّه لصاحب الطلب اتلزق في المحتوى.',
+    'احذف الجملة كلها — القارئ مش بيكلمك، هو بيقرأ إعلان.');
+
+  sign('comm-hedge-modern',
+    'تحفظات حديثة: «اتعامل معاها كـ… مش كـ…»',
+    'Hedging disclaimers: mid-2026–present',
+    CAT_COMM, 'mid',
+    { en: ['should be treated as', 'should be presented as', 'based on available information',
+           'does not establish', "does not by itself establish", 'should not be confused with'],
+      ar: ['لا يمكن الجزم', 'وفقاً للمعلومات المتاحة', 'لا يُثبت بحد ذاته', 'يجب عدم الخلط بين',
+           'لا ينبغي الخلط بين'] },
+    'تصحيح جاهز جوه النص نفسه: إن المصدر رأي مش حقيقة، وإن المعلومات مش بتثبت النتيجة.',
+    'لو المعلومة مش متأكد منها، شيلها. لو متأكد، اكتبها بثقة.');
+
+  sign('comm-hedge-2024',
+    'تحفظات ٢٠٢٤–٢٠٢٥: «مش متاح للعامة»',
+    'Hedging disclaimers: 2024–2025',
+    CAT_COMM, 'mid',
+    { en: ['not widely documented', 'not publicly available', 'limited in the provided',
+           'are limited in the provided search results', 'maintains a low profile', 'keeps personal details private',
+           'not extensively documented'],
+      ar: ['غير موثقة على نطاق واسع', 'لا تتوفر معلومات', 'يحافظ على خصوصيته', 'بعيداً عن الأضواء',
+           'غير متاح للعامة', 'معلومات محدودة'] },
+    'قوالب بتقول إن المعلومة «مش موثقة» وبعدها تخمين إن إيه اللي «غالباً» بيحصل.',
+    'امسح التحفظ والتخمين، وسيب المعلومة المؤكدة بس.');
+
+  sign('comm-hedge-2023',
+    'تحفظات ٢٠٢٣: «مهم نلاحظ إن…»',
+    'Hedging disclaimers: 2023–2024',
+    CAT_COMM, 'mid',
+    { en: ['it is important to note', "it's important to note", 'it is important to remember',
+           "it's important to remember", 'it is crucial to differentiate', 'to prevent confusion'],
+      ar: ['من المهم ملاحظة', 'من المهم أن نلاحظ', 'تجدر الإشارة', 'لا بد من التنويه', 'من الجدير بالذكر',
+           'مهم نلاحظ'] },
+    'نصايح تحذيرية موجّهة لقارئ متخيّل، من موديلات ٢٠٢٣.',
+    'شيل الجملة. القارئ مش محتاج تنبيه إنك هتقول معلومة.');
+
+  sign('comm-placeholder',
+    'قوالب فيها فراغات',
+    'Phrasal templates and placeholder text',
+    CAT_COMM, 'high',
+    { re: [['\\[(?:اسم|الاسم|التاريخ|السعر|المدينة|الشركة|الماركة|الموديل|رقم|your name|name|date|city|company|price|insert)[^\\]\\n]{0,25}\\]', 'giu'],
+           ['\\bTBD\\b|\\bTODO\\b|\\bLorem ipsum\\b', 'gi']] },
+    'قوالب زي لعبة «املا الفراغ» وأحياناً حد ينسى يملاها.',
+    'املا الفراغ أو احذف القالب.');
+
+  sign('comm-dateplaceholder',
+    'تواريخ ناقصة 20XX-XX-XX',
+    'Date placeholders',
+    CAT_COMM, 'mid',
+    { re: [['\\b(?:19|20)\\d\\d-(?:XX|xx)-(?:XX|xx)\\b', 'g'], ['\\b(?:XX|xx)-(?:XX|xx)-(?:19|20)\\d\\d\\b', 'g']] },
+    'تاريخ شكله ٢٠٢٦-XX-XX في حقول المراجع.',
+    'املا التاريخ الصح أو احذفه.');
+
+  sign('comm-urlplaceholder',
+    'لينكات ناقصة أو وهمية',
+    'URL placeholders',
+    CAT_COMM, 'high',
+    { re: [['INSERT_[A-Z_]*URL[A-Z_]*', 'g'], ['INSERT_(?:SOURCE|WEBSITE|LINK)_[A-Z_]*', 'g'],
+           ['https?://(?:www\\.)?example\\.com[^\\s)"\\]]*', 'gi']] },
+    'نصوص زي INSERT_SOURCE_URL_## أو example.com مكان اللينك الحقيقي.',
+    'حط اللينك الحقيقي أو شيله.');
+
+  sign('comm-htmlcomment',
+    'تعليمات مخفية في تعليقات HTML',
+    'Editing instructions/annotations in HTML comments',
+    CAT_COMM, 'mid',
+    { re: [['<!--[\\s\\S]{0,400}?-->', 'g']], min: 1 },
+    'تعليمات مخفية في تعليقات HTML بتطلب تحقق أو إضافة مصدر — بتوصل للمستخدم في كود الصفحة.',
+    'احذف التعليقات من نص الإنتاج قبل النشر.');
+
+  /* ==================== ٥) الماركب ==================== */
+  var CAT_MARKUP = 'ماركب';
+
+  sign('markup-markdown',
+    'ماركداون باين في نص عادي',
+    'Markup irregularities: use of Markdown',
+    CAT_MARKUP, 'high',
+    { re: [['\\*\\*[^*\\n]{1,60}\\*\\*', 'g'], ['^\\s*#{1,6}\\s+\\S', 'gm'], ['^\\s*(?:---+|====+|\\*\\*\\*+)\\s*$', 'gm'],
+           ['\\[[^\\]\\n]{1,40}\\]\\([^)\\s]{3,}\\)', 'g'], ['```', 'g']], min: 2 },
+    'الموديل بيكتب ماركداون جوه نص عادي: نجمتين للبولد، ## للعناوين، شرطات كفاصل.',
+    'شيل الماركداون أو حوّله لتنسيق حقيقي في الصفحة.');
+
+  sign('markup-dataleak',
+    'تسريب شكل بيانات داخلي',
+    'Markup irregularities: exposed internal data structures',
+    CAT_MARKUP, 'high',
+    { re: [['contentReference\\[oaicite:\\d+\\]', 'g'], ['\\u3010[^\\u3011]{1,20}\\u3011', 'g'],
+           ['\\b(?:turn\\d+search\\d+|citeturn\\d+)\\b', 'g'], ['\\[cite:\\s*\\d+\\]', 'g']] },
+    'أوضح دليل: كود داخلي بتاع الموديل بيتطبع في النص.',
+    'احذف الأثر ده كله وأعد كتابة الجملة.');
+
+  /* ==================== ٦) المراجع ==================== */
+  var CAT_CITE = 'مراجع';
+
+  sign('cite-utm',
+    'باراميترز utm_source في اللينكات',
+    'Citations: utm_source=',
+    CAT_CITE, 'high',
+    { re: [['[?&]utm_source=(?:openai|chatgpt\\.com|chatgpt|copilot\\.com)', 'gi'],
+           ['[?&]referrer=grok\\.com', 'gi']] },
+    'أدوات الذكاء الاصطناعي بتحط باراميتر على روابط المصادر بتاعتها.',
+    'شيل الباراميتر من اللينك (من ?utm_source لحد آخر اللينك).');
+
+  sign('cite-isbn',
+    'ISBN أو DOI غلط',
+    'Citations: invalid DOI and ISBNs',
+    CAT_CITE, 'mid',
+    { custom: 'isbnDoi' },
+    'ISBN مش عدّاد صحته، أو DOI شكله غلط — غالباً مرجع مخترع.',
+    'شيل المرجع أو هات ISBN/DOI صح من المصدر الأصلي.');
+
+  sign('cite-broken',
+    'لينكات مكسورة',
+    'Citations: broken external links',
+    CAT_CITE, 'mid', { undetectable: true },
+    'لينكات ميتة (404) — محتاج فحص شبكة، مش فحص نص.',
+    'افحص اللينكات بأداة خارجية قبل النشر.');
+
+  sign('cite-complete-incomplete',
+    'استشهاد كامل بلينك ناقص',
+    'Citations: complete citations with incomplete links',
+    CAT_CITE, 'low', { undetectable: true },
+    'اللينك بيوصل للصفحة الرئيسية للموقع مش للمقال — محتاج فتح اللينك.',
+    'افتح اللينك وتأكد إنه بيوصل للصفحة نفسها.');
+
+  sign('cite-doi-unrelated',
+    'DOI بيوصل لمقال تاني',
+    'Citations: DOIs that lead to unrelated articles',
+    CAT_CITE, 'low', { undetectable: true },
+    'محتاج فتح الـ DOI ومقارنة العنوان.',
+    'افتح الـ DOI؛ لو المقال مختلف، المرجع مخترع.');
+
+  sign('cite-book-nopages',
+    'مراجع كتب من غير صفحات',
+    'Citations: book citations without page numbers or URLs',
+    CAT_CITE, 'low', { undetectable: true },
+    'مرجع كتاب من غير رقم صفحة — محتاج قراءة المرجع نفسه.',
+    'حط رقم الصفحة أو اللينك.');
+
+  sign('cite-unconventional',
+    'استخدام غير معتاد للمراجع',
+    'Citations: incorrect or unconventional use of references',
+    CAT_CITE, 'low', { undetectable: true },
+    'أخطاء في شكل المراجع نفسها.',
+    'راجع شكل المرجع يدوياً.');
+
+  sign('cite-named-unused',
+    'مراجع مسمّاة مش مستخدمة',
+    'Citations: named references declared but unused',
+    CAT_CITE, 'low', { undetectable: true },
+    'مصدر معرّف باسم في قايمة المراجع ومش مستخدم في النص.',
+    'امسح المصادر اللي مش مستخدمة.');
+
+  /* ==================== ٧) التعليقات وملخصات التعديل ==================== */
+  var CAT_EDIT = 'تعليقات وملخصات';
+
+  sign('edit-canned',
+    'طمأنة جاهزة عن الالتزام بالسياسات',
+    'Edit summaries: canned assurance of adherence to policies and guidelines',
+    CAT_EDIT, 'mid',
+    { en: ['ensured that', 'adheres to', 'in compliance with', 'complies with', 'streamlined', 'enhanced readability',
+           'improved clarity', 'neutral tone', 'encyclopedic tone', 'verifiability'],
+      ar: ['التزم بالمعايير', 'حسّن الوضوح', 'أعاد صياغة', 'بما يتوافق مع', 'نبرة محايدة'] },
+    'ملخص تعديل بيطمّن زيادة عن اللزوم إن الشغل ملتزم بالسياسات.',
+    'اكتب اللي اتغيّر بس: «عدّلت السعر في ٣ إعلانات».');
+
+  sign('edit-preserved',
+    'كلام عن «حافظت» و«تجنّبت»',
+    'Edit summaries: mentions of preserved/retained information and avoided mistakes',
+    CAT_EDIT, 'mid',
+    { en: ['preserved', 'retained', 'avoided changing', 'without altering', 'ensured that'],
+      ar: ['مع الحفاظ على', 'دون المساس بـ', 'تم تجنب', 'مع الاحتفاظ بـ'] },
+    'ملخص بيتكلم عن حاجات مالمسهاش — البشر مش بيكتبوا كده عادةً.',
+    'اذكر اللي عدّلته، مش اللي سيبته.');
+
+  sign('edit-cites',
+    'مبالغة في ذكر وجود المصادر',
+    'Edit summaries: overemphasis on presence/reliability of citations',
+    CAT_EDIT, 'low',
+    { en: ['with sourced', 'added verified', 'independent reliable sources', 'with reliable sources'],
+      ar: ['بمعلومات موثقة', 'بمصادر موثوقة', 'بمعلومات موثّقة'] },
+    'كلام عن وجود التغطية بدل التغطية نفسها.',
+    'اذكر المصدر نفسه، مش إنه «موثّق».');
+
+  sign('edit-params',
+    'ذكر أسماء الباراميترز والقوالب',
+    'Edit summaries: overemphasis on parameter/template names',
+    CAT_EDIT, 'low',
+    { en: ['infobox', 'parameter', 'template'], ar: ['القالب', 'الباراميتر'] },
+    'بيعدّد أسماء باراميترز وقوالب بالماركب بتاعها.',
+    'وصف التغيير بالمعنى مش بأسماء الحقول.');
+
+  sign('edit-afc',
+    'إشارة لمراجعة AfC',
+    'Edit summaries: reference to AfC review',
+    CAT_EDIT, 'low', { undetectable: true },
+    'خاص بويكيبيديا (مسودات AfC).',
+    'مش منطبق على التطبيق.');
+
+  sign('comments-indicators',
+    'سلوكيات في التعليقات',
+    'Comment-specific indicators',
+    CAT_EDIT, 'low', { undetectable: true },
+    'اقتباس سياسات مش موجودة، تعليق طويل بأقسام، تقليل دور الموديل، وطلب إثبات من المنتقدين.',
+    'علامات على مستوى السلوك مش النص — تتراجع يدوياً.');
+
+  /* ==================== ٨) متفرقات ==================== */
+  var CAT_MISC = 'متفرقات';
+
+  sign('misc-shift',
+    'تغيّر مفاجئ في أسلوب الكتابة',
+    'Pronounced shift in writing style',
+    CAT_MISC, 'low', { undetectable: true },
+    'قفزة مفاجئة في جودة الكتابة في نفس الحساب.',
+    'محتاج مقارنة بنصوص قديمة لنفس الكاتب — مش فحص نص واحد.');
+
+  sign('misc-submission',
+    '«Submission statements» في المسودات',
+    '“Submission statements” in AfC drafts',
+    CAT_MISC, 'low', { undetectable: true },
+    'بيان للمراجع ليه الموضوع يستحق مقال — خاص بويكيبيديا.',
+    'مش منطبق على التطبيق.');
+
+  sign('misc-preplaced',
+    'قوالب صيانة محطوطة مقدماً',
+    'Pre-placed maintenance templates',
+    CAT_MISC, 'low', { undetectable: true },
+    'مسودة جديدة فيها قالب رفض مراجعة محطوط مقدماً.',
+    'خاص بويكيبيديا.');
+
+  sign('misc-userpage',
+    'صفحات مستخدم جاهزة',
+    'Canned user pages',
+    CAT_MISC, 'low',
+    { en: ['welcome to my user page', 'about me', "let's connect", 'my contributions', 'my interests',
+           'happy editing'],
+      ar: ['مرحباً بك في صفحتي', 'نبذة عني', 'تواصل معي', 'مساهماتي', 'اهتماماتي'] },
+    'تنسيق ثابت بعناوين جاهزة وإيموجي وبولد.',
+    'اكتب صفحة بسيطة بكلامك.');
+
+  sign('misc-permissions',
+    'Permissions gaming',
+    'Permissions gaming',
+    CAT_MISC, 'low', { undetectable: true },
+    'تعديلات كتير شكلها بريء الهدف منها رفع صلاحيات الحساب.',
+    'سلوك حساب مش نص.');
+
+  sign('misc-differences',
+    'فروق بين الموديلات',
+    'Differences between LLMs',
+    CAT_MISC, 'low', { undetectable: true },
+    'كل موديل ليه بصمة؛ اللي طبيعي في GPT-5 مش طبيعي في Gemini.',
+    'للمعلومة بس — مش قاعدة فحص.');
+
+  sign('misc-biases',
+    'تحيّزات في المحتوى',
+    'Biases in content',
+    CAT_MISC, 'low', { undetectable: true },
+    'تحيّز جاي من بيانات التدريب: تركيز على دول ومناطق معينة.',
+    'مراجعة بشرية، مش قاعدة نص.');
+
+  /* ==================== ٩) علامات بتدل على كتابة بشرية ==================== */
+  var CAT_HUMAN = 'علامات بشرية';
+
+  sign('human-age',
+    'تاريخ النص قبل ٣٠ نوفمبر ٢٠٢٢',
+    'Signs of human writing: age of text relative to ChatGPT launch',
+    CAT_HUMAN, 'low', { undetectable: true },
+    'أي نص قبل ٣٠ نوفمبر ٢٠٢٢ مش مكتوب بالموديلات دي.',
+    'علامة بشرية — مش خطأ، متعلمهاش.');
+
+  sign('human-explain',
+    'القدرة على شرح قرار التحرير',
+    'Signs of human writing: ability to explain one’s own editorial choices',
+    CAT_HUMAN, 'low', { undetectable: true },
+    'لو حد يقدر يشرح منين جاب المعلومة، دي علامة بشرية.',
+    'اسأل قبل ما تتهم.');
+
+  sign('human-syntax',
+    'تراكيب لغوية بشرية',
+    'Signs of human writing: syntax',
+    CAT_HUMAN, 'low', { undetectable: true },
+    'جمل بسيطة بـ is/has، كلمات عادية (wrote مش authored)، مؤكدات زي very/perhaps، وتراكيب زي as a result of.',
+    'دي علامة بشرية — استخدمها بدل المتكلّف.');
+
+  /* ==================== ١٠) علامات مش فعّالة ==================== */
+  sign('ineffective',
+    'علامات مش فعّالة (ما تعتمدهاش لوحدها)',
+    'Ineffective indicators',
+    'علامات مش فعّالة', 'low', { undetectable: true },
+    'قواعد سليمة، خلط عامي ورسمي، نص «روبوتي»، لغة فخمة، أدوات ربط لوحدها، محتوى من غير مصادر، wikitext سليم — كل دي مش دليل.',
+    'لو الملف بيرصد حاجة منها كخطأ، اطفيها. الاتهام الغلط بيضر.');
+
+  /* ==================== ١١) علامات قديمة ==================== */
+  var CAT_OLD = 'علامات قديمة';
+
+  sign('old-promotional',
+    'لغة إعلانية (٢٠٢٣–٢٠٢٥)',
+    'Historical: promotional and advertisement-like language (2023–2025)',
+    CAT_OLD, 'mid',
+    { en: ['boasts a', 'nestled', 'in the heart of', 'natural beauty', 'groundbreaking', 'renowned',
+           'rich history', 'commitment to', 'exemplifies', 'diverse array', 'a must-visit', 'breathtaking'],
+      ar: ['يقع في قلب', 'تاريخ عريق', 'شهرة واسعة', 'التزام راسخ', 'تنوع فريد', 'سحر خاص', 'جوهرة',
+           'تحفة معمارية', 'لا تفوّت', 'تجربة فريدة'] },
+    'أسلوب بروشور أو دليل سياحي بدل نبرة محايدة — منتشر في الموديلات القديمة.',
+    'استبدله بوصف ملموس: الموديل، السنة، الكيلومترات، السعر.');
+
+  sign('old-cutoff',
+    'كلام عن «آخر تحديث معرفتي»',
+    'Historical: statements about knowledge cutoffs (2022–2023)',
+    CAT_OLD, 'mid',
+    { en: ['as of my last knowledge update', 'up to my last training update', 'my knowledge cutoff',
+           'as of my last training'],
+      ar: ['حتى آخر تحديث معرفتي', 'حتى تاريخ تدريبي', 'آخر تحديث لمعلوماتي'] },
+    'جملة عن حدود معرفة الموديل اتلزقت في المحتوى.',
+    'احذفها — القارئ مش عايز يعرف حدود الموديل.');
+
+  sign('old-summary',
+    'ملخصات الأقسام (In conclusion)',
+    'Historical: section summaries',
+    CAT_OLD, 'mid',
+    { en: ['in conclusion', 'in summary', 'to sum up', 'overall,'],
+      ar: ['في الختام', 'خلاصة القول', 'بشكل عام،', 'في النهاية،', 'وخلاصة'] },
+    'قسم خاتمة وكل فقرة بتخلص بتلخيص الفكرة اللي قالها.',
+    'اشطب الخاتمة. الإعلان مش مقال.');
+
+  sign('old-refusal',
+    'رفض البرومبت مسرّب',
+    'Historical: prompt refusal',
+    CAT_OLD, 'mid',
+    { en: ['as an ai language model', 'as a large language model', 'i cannot provide', "i'm sorry, but i can"],
+      ar: ['بصفتي نموذج ذكاء اصطناعي', 'بصفتي نموذجاً لغوياً', 'لا أستطيع تقديم', 'أعتذر، لكن'] },
+    'اعتذار ورفض الطلب، وبعدين اقتراح بديل — النص ده بيلزق في المحتوى.',
+    'احذف الرفض والاعتذار بالكامل.');
+
+  sign('old-emdash',
+    'الإفراط في الشرطة الطويلة',
+    'Historical: overuse of em dashes (2022–September 2026)',
+    CAT_OLD, 'mid',
+    { custom: 'emDash' },
+    'شرطة طويلة (—) في مكان المفروض فاصلة أو نقطتين — الصفحة بتقول الاستخدام بدأ يقل من سبتمبر ٢٠٢٦.',
+    'حوّلها لفاصلة أو نقطة، أو اقسم الجملة.');
+
+  sign('old-abrupt',
+    'قطع مفاجئ للنص',
+    'Historical: abrupt cut offs',
+    CAT_OLD, 'mid',
+    { custom: 'abrupt' },
+    'النص بيقف فجأة في نص جملة.',
+    'كمّل الجملة أو احذف الجزء المقطوع.');
+
+  sign('old-accessdate',
+    'تاريخ أرشيف قديم',
+    'Historical: outdated access-date parameters',
+    CAT_OLD, 'low',
+    { custom: 'accessDate' },
+    'تاريخ access-date قديم بشكل غريب مقارنة بتاريخ النشر.',
+    'حدّث التاريخ أو احذفه.');
+
+  sign('old-lexical',
+    'تنويع اللفظ الزائد',
+    'Historical: lexical diversity / elegant variation',
+    CAT_OLD, 'low', { undetectable: true },
+    'بيحاول ما يكررش نفس الكلمة فيستبدلها بمرادفات غريبة في نفس الفقرة.',
+    'كرّر الكلمة العادية — التكرار أوضح من المرادف الغريب.');
+
+  /* ==================== الكاشفات الخاصة ==================== */
+  var CUSTOM = {
+    ruleOfThree: function (text) {
+      var out = [], bounds = [], re = /[.!?؟\n]\s*/g, m;
+      bounds.push(0);
+      while ((m = re.exec(text)) !== null) bounds.push(m.index + m[0].length);
+      for (var b = 0; b < bounds.length; b++) {
+        var start = bounds[b], end = b + 1 < bounds.length ? bounds[b + 1] : text.length;
+        var sent = text.slice(start, end);
+        var hit = sent.match(/([^،,؛:.\n]{2,28})[،,]\s*([^،,؛:.\n]{2,28})[،,]\s*(?:و\s*|and\s+)?([^،,؛:.\n]{2,28})/);
+        if (hit) {
+          var words = hit[0].split(/\s+/).length;
+          if (words >= 3 && words <= 14) out.push({ index: start + hit.index, text: hit[0] });
+        }
+      }
+      return out;
+    },
+    boldOveruse: function (text) {
+      var ms = scanRe(text, '\\*\\*[^*\\n]{1,60}\\*\\*', 'g');
+      return ms.length >= 3 ? ms : [];
+    },
+    isbnDoi: function (text) {
+      var out = [], i;
+      var isbns = scanRe(text, '\\b(?:97[89][- ]?)?(?:\\d[- ]?){9}[\\dXx]\\b', 'g');
+      for (i = 0; i < isbns.length; i++) {
+        var digits = isbns[i].text.replace(/[^0-9Xx]/g, '');
+        if (digits.length === 13) {
+          var sum = 0;
+          for (var k = 0; k < 13; k++) sum += (+digits.charAt(k)) * (k % 2 ? 3 : 1);
+          if (sum % 10 !== 0) out.push(isbns[i]);
+        } else if (digits.length === 10) {
+          var t = 0;
+          for (var j = 0; j < 10; j++) {
+            var c = digits.charAt(j);
+            t += (c === 'X' || c === 'x' ? 10 : +c) * (10 - j);
+          }
+          if (t % 11 !== 0) out.push(isbns[i]);
+        }
+      }
+      var dois = scanRe(text, '\\b10\\.\\d{4,9}\\/[^\\s"\'<>]{2,}', 'g');
+      for (i = 0; i < dois.length; i++) {
+        if (!/^10\.\d{4,9}\/[-._;()\/:A-Za-z0-9]+$/.test(dois[i].text)) out.push(dois[i]);
+      }
+      return out;
+    },
+    emDash: function (text) {
+      var ms = scanRe(text, '\\u2014', 'g');
+      var w = wordCount(text);
+      var allowed = Math.max(2, Math.round(w / 80));
+      if (ms.length <= allowed) return [];
+      return ms.slice(0, 12);
+    },
+    abrupt: function (text) {
+      var t = String(text).replace(/\s+$/, '');
+      if (t.length < 60) return [];
+      var last = t.charAt(t.length - 1);
+      if (/[.!?؟…:؛,،)"'\]]/.test(last)) return [];
+      if (!/[\u0600-\u06FFA-Za-z0-9]/.test(last)) return [];
+      return [{ index: Math.max(0, t.length - 40), text: t.slice(-40) }];
+    },
+    accessDate: function (text) {
+      var out = [], m;
+      var re = /access-?date\s*[=:]\s*([0-9]{1,2}\s+)?([A-Za-z\u0600-\u06FF]+\s+)?((?:19|20)\d\d)/gi;
+      while ((m = re.exec(text)) !== null) {
+        var y = +m[3];
+        if (y < 2025) out.push({ index: m.index, text: m[0] });
+      }
+      return out;
+    }
+  };
+
+  /* ==================== المحرّك ==================== */
+  function collect(entry, text) {
+    var spec = entry.spec, found = [], i;
+    if (!spec) return found;
+    if (spec.en) for (i = 0; i < spec.en.length; i++) found = found.concat(scanLatin(text, spec.en[i]));
+    if (spec.ar) for (i = 0; i < spec.ar.length; i++) found = found.concat(scanArabic(text, spec.ar[i]));
+    if (spec.re) for (i = 0; i < spec.re.length; i++) found = found.concat(scanRe(text, spec.re[i][0], spec.re[i][1]));
+    if (spec.custom && CUSTOM[spec.custom]) found = found.concat(CUSTOM[spec.custom](text));
+    found.sort(function (a, b) { return a.index - b.index; });
+    var seen = {}, uniq = [];
+    for (i = 0; i < found.length; i++) {
+      var key = found[i].index + '|' + found[i].text;
+      if (!seen[key]) { seen[key] = 1; uniq.push(found[i]); }
+    }
+    return uniq;
+  }
+
+  function excerpt(text, index, len) {
+    var from = Math.max(0, index - 35), to = Math.min(text.length, index + len + 35);
+    var s = text.slice(from, to).replace(/\s+/g, ' ');
+    return (from > 0 ? '…' : '') + s + (to < text.length ? '…' : '');
+  }
+
+  function analyze(input, options) {
+    var opts = options || {};
+    var text = typeof input === 'string' ? input : String(input == null ? '' : input);
+    var max = opts.maxLength || 200000;
+    var body = text.length > max ? text.slice(0, max) : text;
+    var words = wordCount(body);
+    var hits = [], i;
+
+    for (i = 0; i < CATALOG.length; i++) {
+      var entry = CATALOG[i];
+      if (!entry.detectable) continue;
+      var found = collect(entry, body);
+      if (!found.length) continue;
+
+      if (entry.spec.per100) {
+        var distinct = {};
+        for (var f = 0; f < found.length; f++) distinct[lower(found[f].text)] = 1;
+        var nDistinct = Object.keys(distinct).length;
+        var density = words ? (found.length * 100) / words : found.length * 10;
+        if (nDistinct < (entry.spec.minDistinct || 3) || density < entry.spec.per100) continue;
+      } else if (entry.spec.min && found.length < entry.spec.min) {
+        continue;
+      }
+
+      var matches = found.slice(0, 8).map(function (m) {
+        return { text: m.text, index: m.index, excerpt: excerpt(body, m.index, m.text.length) };
+      });
+
+      hits.push({
+        id: entry.id,
+        ar: entry.ar,
+        en: entry.en,
+        category: entry.cat,
+        severity: entry.sev,
+        severityLabel: SEV[entry.sev].k,
+        count: found.length,
+        note: entry.note,
+        fix: entry.fix,
+        matches: matches
+      });
+    }
+
+    hits.sort(function (a, b) {
+      var d = SEV[b.severity].w - SEV[a.severity].w;
+      if (d !== 0) return d;
+      return b.count - a.count;
+    });
+
+    var score = 0;
+    for (i = 0; i < hits.length; i++) {
+      var w = SEV[hits[i].severity].w;
+      score += w + (Math.min(hits[i].count, 4) - 1) * Math.round(w / 3);
+    }
+    score = Math.min(100, score);
+
+    var level, levelKey;
+    if (score < 10) { level = 'نظيف'; levelKey = 'clean'; }
+    else if (score < 30) { level = 'خفيف'; levelKey = 'light'; }
+    else if (score < 55) { level = 'متوسط'; levelKey = 'medium'; }
+    else { level = 'عالي'; levelKey = 'high'; }
+
+    var bySev = { high: 0, mid: 0, low: 0 };
+    var byCat = {};
+    for (i = 0; i < hits.length; i++) {
+      bySev[hits[i].severity]++;
+      byCat[hits[i].category] = (byCat[hits[i].category] || 0) + 1;
+    }
+
+    var notDetectable = [];
+    for (i = 0; i < CATALOG.length; i++) {
+      if (!CATALOG[i].detectable) notDetectable.push({ id: CATALOG[i].id, ar: CATALOG[i].ar, en: CATALOG[i].en });
+    }
+
+    return {
+      version: VERSION,
+      score: score,
+      level: level,
+      levelKey: levelKey,
+      wordCount: words,
+      charCount: text.length,
+      hitCount: hits.length,
+      bySeverity: bySev,
+      byCategory: byCat,
+      hits: hits,
+      catalogSize: CATALOG.length,
+      ruleCount: CATALOG.filter(function (e) { return e.detectable; }).length,
+      notDetectable: notDetectable,
+      truncated: text.length > max
+    };
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function highlight(input, result) {
+    var text = typeof input === 'string' ? input : String(input == null ? '' : input);
+    var hits = (result && result.hits) || analyze(text).hits;
+    var ranges = [];
+    for (var i = 0; i < hits.length; i++) {
+      for (var j = 0; j < hits[i].matches.length; j++) {
+        var m = hits[i].matches[j];
+        ranges.push({ start: m.index, end: m.index + m.text.length, sev: hits[i].severity, ar: hits[i].ar });
+      }
+    }
+    ranges.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
+    var merged = [], cur = null;
+    for (i = 0; i < ranges.length; i++) {
+      if (cur && ranges[i].start <= cur.end) { cur.end = Math.max(cur.end, ranges[i].end); }
+      else { if (cur) merged.push(cur); cur = { start: ranges[i].start, end: ranges[i].end, sev: ranges[i].sev, ar: ranges[i].ar }; }
+    }
+    if (cur) merged.push(cur);
+
+    var out = '', pos = 0;
+    for (i = 0; i < merged.length; i++) {
+      var r = merged[i];
+      if (r.start < pos) continue;
+      out += escapeHtml(text.slice(pos, r.start));
+      out += '<mark class="vas-hit vas-' + r.sev + '" title="' + escapeHtml(r.ar) + '">' +
+        escapeHtml(text.slice(r.start, r.end)) + '</mark>';
+      pos = r.end;
+    }
+    out += escapeHtml(text.slice(pos));
+    return out;
+  }
+
+  var API = {
+    version: VERSION,
+    analyze: analyze,
+    highlight: highlight,
+    catalog: CATALOG,
+    severity: SEV
+  };
+
+  root.VELOR_AI_SIGNS = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* ---- VELOR: فاحص أنماط الكتابة الآلية (Wikipedia:Signs of AI writing) ---- */
+window.velorAiCheck = function (text) {
+  try { return window.VELOR_AI_SIGNS.analyze(text); }
+  catch (e) { return { score: 0, level: '—', hits: [], error: String((e && e.message) || e) }; }
+};
+window.velorAiScanDict = function (dict, label) {
+  try {
+    var out = [], k, r;
+    for (k in dict) {
+      if (typeof dict[k] !== 'string') continue;
+      r = window.VELOR_AI_SIGNS.analyze(dict[k]);
+      if (r.hitCount) out.push({ key: k, score: r.score, ids: r.hits.map(function (h) { return h.id; }), text: dict[k] });
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    if (window.console && console.log) console.log('[VELOR ai-check] ' + (label || '') + ': ' + out.length + ' نص محتاج مراجعة', out);
+    return out;
+  } catch (e) { return []; }
+};
+
+</script>
 <script src="https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js'"></script>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js'"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js'"></script>
@@ -284,7 +1219,7 @@ html,body{margin:0;padding:0;background:#000}
   iv=setInterval(function(){
     var r=document.getElementById('root');
     if(r&&r.children.length>0){ clearInterval(iv); done(); return; }
-    if(Date.now()-t0>20000){ clearInterval(iv); show('الموقع مفتحش. المتصفح: '+navigator.userAgent, true); }
+    if(Date.now()-t0>20000){ clearInterval(iv); show(navigator.onLine===false ? 'مفيش نت، ولسه مفيش نسخة محفوظة على الجهاز. افتح الموقع مرة واحدة والنت شغال، وبعد كده هيفتح من غير نت.' : 'الموقع مفتحش. المتصفح: '+navigator.userAgent, true); }
   },500);
 })();
 </script>
@@ -298,6 +1233,92 @@ html,body{margin:0;padding:0;background:#000}
   } catch (e) {
     document.documentElement.style.display = 'none';
   }
+})();
+</script>
+<script>
+/* ==================== VELOR v29 — من غير نت ====================
+   آخر عربيات نزلت بتتحفظ على الجهاز، والتطبيق بيفتح بيها لو النت قطع.
+   اللي محتاج سيرفر (عربيات جديدة، أسعار جديدة، رسايل، دخول) بيقول «محتاج نت»
+   ومش بيعرض بيانات قديمة على إنها جديدة.
+================================================================= */
+var VOFF = (function () {
+  var KEY = 'velor_offline_v1';
+  var MAX = 80;
+  var st = { offline: !navigator.onLine, listeners: [] };
+
+  function read() {
+    try { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function emit() {
+    for (var i = 0; i < st.listeners.length; i++) { try { st.listeners[i](st); } catch (e) {} }
+  }
+  function slim(p) {
+    if (!p || p.id == null) return null;
+    return {
+      id: p.id, brand: p.brand, model: p.model, year: p.year, price: p.price, km: p.km,
+      desc: p.desc, seller: p.seller, kind: p.kind, rating: p.rating, colors: p.colors,
+      photos: p.photos, inspected: p.inspected, showroom_id: p.showroom_id,
+      user_id: p.user_id, gov: p.gov, sir: p.sir, transmission: p.transmission,
+      sellerVip: p.sellerVip, sold: p.sold, mine: p.mine
+    };
+  }
+  /* آخر قايمة جت من السيرفر: هي اللي بتتحفظ (بترتيبها) ومعاها أي عربية قديمة محفوظة */
+  function savePosts(list) {
+    var o = read() || { ts: 0, posts: [] };
+    var keep = [], seen = {};
+    (list || []).forEach(function (p) {
+      var s = slim(p);
+      if (s && !seen[s.id]) { seen[s.id] = 1; keep.push(s); }
+    });
+    (o.posts || []).forEach(function (p) {
+      if (p && p.id != null && !seen[p.id]) { seen[p.id] = 1; keep.push(p); }
+    });
+    if (keep.length > MAX) keep = keep.slice(0, MAX);
+    write({ ts: Date.now(), posts: keep });
+    emit();
+  }
+  /* صفحة عربية المستخدم فتحها بتتحفظ لوحدها كمان */
+  function savePost(p) {
+    var s = slim(p);
+    if (!s) return;
+    var o = read() || { ts: 0, posts: [] };
+    var keep = [s];
+    (o.posts || []).forEach(function (x) { if (x && x.id != s.id) keep.push(x); });
+    if (keep.length > MAX) keep = keep.slice(0, MAX);
+    write({ ts: o.ts || Date.now(), posts: keep });
+  }
+  function posts() { var o = read(); return (o && o.posts) || []; }
+  function savedAt() { var o = read(); return (o && o.ts) || 0; }
+  function isOffline() { return !!st.offline; }
+  function setOffline(v) { v = !!v; if (st.offline === v) return; st.offline = v; emit(); }
+  function onChange(fn) {
+    if (typeof fn != 'function') return function () {};
+    st.listeners.push(fn);
+    return function () { st.listeners = st.listeners.filter(function (x) { return x !== fn; }); };
+  }
+  function fmtTs(ts, ar) {
+    if (!ts) return '';
+    try {
+      var d = new Date(ts), loc = ar ? 'ar-EG' : 'en-GB';
+      var time = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+      if (d.toDateString() == new Date().toDateString()) return time;
+      return d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + ' ' + time;
+    } catch (e) { return ''; }
+  }
+  window.addEventListener('online', function () { setOffline(false); });
+  window.addEventListener('offline', function () { setOffline(true); });
+
+  /* v29: يتثبت على الموبايل ويفتح من غير نت (PWA) */
+  var swOk = location.protocol == 'https:' || location.hostname == 'localhost' || location.hostname == '127.0.0.1';
+  if ('serviceWorker' in navigator && swOk) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  return { isOffline: isOffline, setOffline: setOffline, posts: posts, savedAt: savedAt,
+           savePosts: savePosts, savePost: savePost, onChange: onChange, fmtTs: fmtTs };
 })();
 </script>
 <script>
@@ -802,7 +1823,7 @@ const FP_TXT = {
   ar: {
     title: 'السعر العادل',
     noData: 'مفيش بيانات كافية للتقييم',
-    noDataSub: 'الموديل ده لسه مش في جدول أسعارنا. مش بنخترع رقم — السعر العادل هيظهر أول ما يبقى عندنا إعلانات كفاية للموديل والسنة دي.',
+    noDataSub: 'الموديل ده لسه مش في جدول أسعارنا. مش بنخترع رقم. السعر العادل هيظهر أول ما يبقى عندنا إعلانات كفاية للموديل والسنة دي.',
     low: 'أقل متوقع', high: 'أعلى متوقع', ask: 'السعر المطلوب',
     avg: 'متوسط السوق', avgSub: 'وسيط أسعار نفس الموديل والسنة',
     conf: 'الثقة', cHigh: 'ثقة عالية', cMed: 'ثقة متوسطة', cLow: 'ثقة منخفضة',
@@ -815,7 +1836,7 @@ const FP_TXT = {
     admTitle: 'سوق الأسعار',
     admRows: 'أسعار مخزنة', admModels: 'موديل', admAds: 'إعلان', admLast: 'آخر تحديث',
     admFromDb: 'الأرقام من قاعدة البيانات (Supabase)',
-    admFromEngine: 'قاعدة البيانات لسه مش متفعّلة — الأرقام من محرك التسعير المدمج',
+    admFromEngine: 'قاعدة البيانات لسه مش متفعّلة، فالأرقام من محرك التسعير المدمج',
     admIndex: 'مؤشر السوق الشهري',
     admMonth: 'الشهر', admCat: 'الفئة', admSince: 'من فبراير', admMoM: 'آخر شهر',
     admUp: 'أكتر ١٠ موديلات مرتفعة', admDown: 'أكتر ١٠ موديلات منخفضة', admLeast: 'أقل ١٠ موديلات في الارتفاع',
@@ -933,7 +1954,7 @@ function fpWhy(info, ar) {
     const ownTxt = b.ownAds > 0 ? (ar ? ' منهم ' + fpN(b.ownAds) + ' من إعلانات VELOR' : ' including ' + fpN(b.ownAds) + ' listed on VELOR') : '';
     out.push(ar ? 'السعر مبني على ' + fpN(b.sampleSize) + ' إعلان حقيقي في قاعدة الأسعار لـ' + b.model + ' ' + b.year + ownTxt + (b.latest ? ' (آخر تحديث ' + b.latest + ')' : '') + '.'
                 : 'Based on ' + fpN(b.sampleSize) + ' real listings in the price database for ' + b.model + ' ' + b.year + ownTxt + (b.latest ? ' (last update ' + b.latest + ')' : '') + '.');
-    out.push(ar ? 'النطاق محسوب من أسعار الإعلانات نفسها — كل إعلان جديد بيحرّك الرقم.'
+    out.push(ar ? 'النطاق محسوب من أسعار الإعلانات نفسها، وكل إعلان جديد بيحرّك الرقم.'
                 : 'The range comes from the listings themselves — every new listing moves the number.');
     if (b.kmFactor > 1.005 || b.kmFactor < 0.995) {
       const refTxt = ar ? 'المعتاد لسنة ' + b.year : 'the norm for ' + b.year;
@@ -954,7 +1975,7 @@ function fpWhy(info, ar) {
       out.push(ar ? 'السعر مبني على ' + fpN(b.sampleSize) + ' إعلان حقيقي لـ' + info.model + ' ' + b.year + '.'
                   : 'Based on ' + fpN(b.sampleSize) + ' real listings for ' + info.model + ' ' + b.year + '.');
     } else {
-      out.push(ar ? 'مفيش إعلانات كفاية لسنة ' + b.year + ' عندنا، فالسعر تقديري من نفس الموديل في سنين قريبة — دقته أقل.'
+      out.push(ar ? 'مفيش إعلانات كفاية لسنة ' + b.year + ' عندنا، فالسعر تقديري من نفس الموديل في سنين قريبة، ودقته أقل.'
                   : 'Not enough listings for ' + b.year + '; the price is estimated from nearby years of the same model — lower accuracy.');
     }
   } else if (b.basis === 'instadriv_table') {
@@ -1335,7 +2356,7 @@ function VelorExplainBlock({ p, t }) {
     open ? _h('div', { style: { marginTop: 8, borderTop: '1px solid var(--line)', paddingTop: 8 } },
       st.state === 'loading' ? _h('div', { style: { fontSize: 11.5, color: 'var(--gray)' } }, 'بيجيب الشرح…') : null,
       (st.state === 'done' && !d) ? _h('div', { style: { fontSize: 11.5, color: 'var(--gray)' } },
-        'الشرح مش متاح دلوقتي — الأرقام فوق من محرك السوق زي ما هي.') : null,
+        'الشرح مش متاح دلوقتي، والأرقام فوق من محرك السوق زي ما هي.') : null,
       (d && d.headline) ? _h('div', { style: { fontSize: 12.5, fontWeight: 800, lineHeight: 1.8, marginBottom: 6 } }, d.headline) : null,
       (d && d.sentences.length) ? d.sentences.slice(0, 6).map(line) : null,
       (d && d.questions.length) ? _h('div', { style: { marginTop: 8 } },
@@ -1367,21 +2388,21 @@ const BPX = {
     fairNone: 'مفيش بيانات كافية لسه',
     fairOk: 'قريب من السعر العادل', fairAbove: 'أعلى من العادل', fairBelow: 'أقل من العادل',
     fairTitle: 'السعر العادل',
-    fairNoData: 'مفيش بيانات كافية لسه. الموديل ده مش في جدول أسعارنا، ومش بنحط رقم من غير مقارنات حقيقية. السعر العادل يظهر أول ما يبقى عندنا ٣ عربيات قريبة على الأقل.',
+    fairNoData: 'مفيش بيانات كافية لسه. الموديل ده مش في جدول أسعارنا، ومش بنحط رقم من غير مقارنات حقيقية. السعر العادل بيظهر أول ما يبقى عندنا ٣ عربيات قريبة على الأقل.',
     fairLow: 'أقل متوقع', fairMid: 'الوسيط', fairHigh: 'أعلى متوقع', fairAsk: 'المطلوب',
     fairWhere: 'فين العربية دي من النطاق', fairWhy: 'ليه السعر ده؟',
     confHigh: 'ثقة عالية', confMed: 'ثقة متوسطة', confLow: 'ثقة منخفضة', confNone: 'بدون تقييم',
     confHighSub: 'الرقم ده من {n} إعلان حقيقي لنفس الموديل والسنة.',
-    confMedSub: 'عندنا {n} إعلانات قريبة — الرقم تقريبي والنطاق أوسع.',
-    confLowSub: 'البيانات قليلة — بنعرض نطاق واسع بس، مش رقم قاطع.',
+    confMedSub: 'عندنا {n} إعلانات قريبة، فالرقم تقريبي والنطاق أوسع.',
+    confLowSub: 'البيانات قليلة، فبنعرض نطاق واسع بس مش رقم قاطع.',
     trust: 'ثقة الإعلان', tLow: 'إعلان ناقص البيانات', tHigh: 'إعلان موثوق', tMid: 'إعلان متوسط',
     risks: 'علامات خطر',
-    noRisks: 'الإعلان مش بيذكر أي علامة خطر (رش دواخل، لحام، حظر بيع). ده مش فحص — التأكد بيجي من الفحص.',
+    noRisks: 'الإعلان مش بيذكر أي علامة خطر (رش دواخل، لحام، حظر بيع). ده مش فحص. التأكد بيجي من الفحص.',
     missing: 'ناقص في الإعلان',
     order: 'فحص المشتري بالترتيب', orderSub: 'ده الترتيب اللي المشتري بيفحص بيه فعلاً: الحالة الأول، والسعر آخر حاجة.',
     covered: 'متغطي بالفحص', askRow: 'اسأل',
     adText: 'كلام البائع', adSub: 'زي ما هو مكتوب، من غير تعديل.',
-    hype: 'كلام من غير تفاصيل — مش دليل حالة',
+    hype: 'كلام من غير تفاصيل: مش دليل حالة',
     questions: '١٢ سؤال للبائع',
     askBtn: 'ابعت الأسئلة دي للبائع',
     photosFew: 'صور قليلة', photosNone: 'مفيش صور',
@@ -1390,12 +2411,12 @@ const BPX = {
     noPrice: 'السعر مش مكتوب',
     soldLbl: 'مبيعة',
     trustWhy: 'الدرجة دي بتتحسب من حاجات نقدر نتأكد منها بس: عدد الصور، كمال البيانات، الورق، شارة الفحص، توثيق المعرض، والاعتراف بعيب.',
-    riskInner: 'رش دواخل — أقوى مؤشر حادثة في السوق المصري.',
-    riskWeld: 'لحام أو استعدال في القوايم/الشاسيه — أمان وسعر.',
-    riskBlock: 'حظر بيع مذكور — ممنوع نقل الملكية.',
-    riskViol: 'مخالفات مذكورة — بتتخصم بقيمتها من السعر.',
+    riskInner: 'رش الدواخل أقوى مؤشر حادثة في السوق المصري.',
+    riskWeld: 'لحام أو استعدال في القوايم أو الشاسيه: أمان وسعر.',
+    riskBlock: 'حظر بيع مذكور: ممنوع نقل الملكية.',
+    riskViol: 'مخالفات مذكورة، وبتتخصم بقيمتها من السعر.',
     riskHigh: 'السعر أعلى من السوق بـ{n}% من غير سبب مكتوب.',
-    riskNoDefect: 'الإعلان مش بيذكر أي عيب. ٣٥% من إعلانات السوق بتقول «حالة ممتازة» — والكلمة دي مش دليل.',
+    riskNoDefect: 'الإعلان مش بيذكر أي عيب. ٣٥% من إعلانات السوق بتقول «حالة ممتازة»، والكلمة دي مش دليل.',
     specPaper: 'الورق',
     askHint: 'تقدر تبعت الأسئلة للبائع بضغطة، وتعدّلها قبل ما تتبعت.'
   },
@@ -1607,15 +2628,15 @@ function bpInspectRows(p, sig, insp, t) {
   const rows = [];
   rows.push(mk(ar ? 'الدهان' : 'Paint', sig.paint.state,
     cov ? (ar ? 'الفحص بيقاس سماكة الدهان لكل جزء' : 'Inspection measures paint thickness per panel')
-        : r.paint == 'unknown' ? (ar ? 'الإعلان مش بيقول — اطلب صور الحوض والقوايم' : 'Not stated — ask for bay and pillar photos')
+        : r.paint == 'unknown' ? (ar ? 'الإعلان مش بيقول، اطلب صور الحوض والقوايم' : 'Not stated — ask for bay and pillar photos')
         : (ar ? 'مكتوب في الإعلان: ' : 'Written in the ad: ') + sig.paint.v));
   rows.push(mk(ar ? 'فواصل الأبواب والكبوت' : 'Panel gaps', cov ? 'good' : 'none',
     cov ? (ar ? 'الفواصل والسمكرة متغطية بالفحص' : 'Gaps and bodywork covered') : (ar ? 'بص عليها بعينك قبل أي كلام عن السعر' : 'Look at them before any price talk')));
   rows.push(mk(ar ? 'الدواخل: حوض، قوايم، داير الباب' : 'Inner: bay, pillars, door frames', r.paint == 'inner' ? 'bad' : cov ? 'good' : 'none',
-    r.paint == 'inner' ? (ar ? 'البائع ذكر رش دواخل — أقوى مؤشر حادثة' : 'Seller admitted inner paint')
+    r.paint == 'inner' ? (ar ? 'البائع ذكر رش دواخل: أقوى مؤشر حادثة' : 'Seller admitted inner paint')
                        : cov ? (ar ? 'الحوض والقوايم متغطيين بالفحص' : 'Bay and pillars covered') : (ar ? 'اطلب صور للحوض والقوايم' : 'Ask for bay and pillar photos')));
   rows.push(mk(ar ? 'الشاسيه واللحامات' : 'Chassis and welds', sig.acc.state == 'bad' ? 'bad' : cov ? 'good' : 'none',
-    sig.acc.state == 'bad' ? (ar ? 'لحام أو استعدال — خطر أمان وسعر' : 'Welding or straightening — safety and price risk')
+    sig.acc.state == 'bad' ? (ar ? 'لحام أو استعدال: خطر أمان وسعر' : 'Welding or straightening — safety and price risk')
     : cov ? (ar ? 'اللحامات متغطية بالفحص' : 'Welds covered') : (ar ? 'اسأل: فيها لحام في القوايم؟' : 'Ask: any welding in the pillars?')));
   rows.push(mk(ar ? 'العداد مقابل التآكل' : 'Mileage vs wear', p.km ? (cov ? 'good' : 'claim') : 'none',
     p.km ? (cov ? (ar ? 'الفحص بيقرأ كمبيوتر العربية' : 'Inspection reads the car computer')
@@ -1687,7 +2708,7 @@ function VelorFairCard({ p, t }) {
       diffTxt ? _h('div', { style: { fontSize: 11.5, color: diffCol, fontWeight: 800, marginTop: 2 } }, diffTxt) : null),
     _h('div', { style: { fontSize: 11, color: 'var(--gray)', marginTop: 8, lineHeight: 1.7 } }, confSub),
     fellBack ? _h('div', { style: { fontSize: 10.5, color: 'var(--orange)', marginTop: 6, lineHeight: 1.7 } },
-      ar ? 'محرك السوق لسه مش لاقي مقارنات كفاية للموديل ده — الرقم اللي فوق من حساب التطبيق.' 
+      ar ? 'محرك السوق لسه مش لاقي مقارنات كفاية للموديل ده، والرقم اللي فوق من حساب التطبيق.' 
          : 'The market engine has no comparables for this model yet — the number above comes from the app calculation.') : null,
     _h('div', { style: { display: 'flex', gap: 8, marginTop: 11, borderTop: '1px solid var(--line)', paddingTop: 10 } },
       _h('div', { style: { flex: 1 } },
@@ -1798,9 +2819,9 @@ function VelorAdminMarket({ t }) {
     _h('div', { className: 'vp-note', style: { fontSize: 11.5, marginTop: 8, borderColor: (eng.state === 'done' && eng.data && eng.data.ok) ? 'rgba(30,158,90,.45)' : undefined } },
       eng.state === 'checking' ? (ar ? 'بنختبر محرك السعر…' : 'Checking the price engine…')
         : (eng.data && eng.data.ok)
-          ? (ar ? 'محرك السعر شغال ✓ — ' + fpN(eng.data.comparables) + ' مقارنة حقيقية لكورولا ٢٠٢٢'
+          ? (ar ? 'محرك السعر شغال ✓ ' + fpN(eng.data.comparables) + ' مقارنة حقيقية لكورولا ٢٠٢٢'
                 : 'Price engine live ✓ — ' + fpN(eng.data.comparables) + ' real comparables for Corolla 2022')
-          : (ar ? 'محرك السعر مش رادّ — التطبيق بيحسب لوحده دلوقتي'
+          : (ar ? 'محرك السعر مش رادّ، فالتطبيق بيحسب لوحده دلوقتي'
                 : 'Price engine not answering — the app is calculating on its own')
             + ((eng.data && eng.data.error) ? ' · ' + String(eng.data.error).slice(0, 80) : '')),
     _h('div', { style: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, padding: '11px 12px', marginTop: 10 } },
@@ -1834,7 +2855,7 @@ const IMP_T = {
     impTitle: 'استيراد ملف أسعار',
     impHint: 'ملف CSV أو Excel. الأعمدة: ماركة، موديل، سنة، سعر، كيلومترات، محافظة، مصدر، لينك، تاريخ. أول ٤ أعمدة إلزامية، والباقي اختياري.',
     tmpl: 'نزّل نموذج CSV',
-    tmplNote: 'النموذج فيه صفين أمثلة — امسحهم قبل ما تستورد ملفك.',
+    tmplNote: 'النموذج فيه صفين أمثلة، امسحهم قبل ما تستورد ملفك.',
     pick: 'اختار ملف',
     picked: 'الملف',
     parsing: 'بيقرا الملف…',
@@ -1844,7 +2865,7 @@ const IMP_T = {
     running: 'بيستورد…',
     done: 'خلص الاستيراد',
     added: 'اتضاف', dups: 'مكرر', rej: 'اترفض',
-    noRows: 'مفيش صفوف صح في الملف — مفيش حاجة اتضافت.',
+    noRows: 'مفيش صفوف صح في الملف، فمفيش حاجة اتضافت.',
     badFile: 'مش قادر أقرا الملف. جرّب تحوّله CSV من الإكسل (Save as → CSV).',
     needSql: 'شغّل ملف SQL بتاع المرحلة ٢ الأول في Supabase، وبعدها جرّب تاني.',
     mapFail: 'مش لاقي أعمدة معروفة في أول سطر. لازم يكون فيه على الأقل: ماركة، موديل، سنة، سعر.',
@@ -1861,14 +2882,14 @@ const IMP_T = {
     fetchBusy: 'بيجيب الصفحة…',
     ownBtn: 'احسب المؤشر من إعلانات VELOR',
     ownBusy: 'بيحسب…',
-    netOff: 'الامتداد مش متاح على مشروعك، فالتحديث التلقائي مش شغال. استخدم الزرار التاني — بيحسب المؤشر من إعلانات VELOR نفسها من غير أي امتداد.',
+    netOff: 'الامتداد مش متاح على مشروعك، فالتحديث التلقائي مش شغال. استخدم الزرار التاني، بيحسب المؤشر من إعلانات VELOR نفسها من غير أي امتداد.',
     cronOff: 'الجدولة الشهرية مش متاحة. تحديث إنستادرايف بيشتغل بزرار بس.',
     resCells: 'خلية', resCats: 'فئة', resMonth: 'شهر',
-    firstRead: 'أول قراءة اتحفظت كأساس — مفيش تغيير في المؤشر لسه.',
+    firstRead: 'أول قراءة اتحفظت كأساس، ومفيش تغيير في المؤشر لسه.',
     needMonths: 'محتاج شهرين بيانات على الأقل عشان يحسب التغيير. لسه عندنا شهر واحد.',
     needCells: 'محتاج ٣ موديلات على الأقل موجودة في الشهرين.',
     httpErr: 'الصفحة مردّتش بشكل سليم',
-    noResp: 'مفيش رد من الصفحة لسه — جرّب تاني بعد شوية.',
+    noResp: 'مفيش رد من الصفحة لسه، جرّب تاني بعد شوية.',
     doneIdx: 'تم تحديث المؤشر',
     srcNote: 'مصدر المؤشر',
     rules: 'الملف بيترفض صفه لو: السنة مش بين ١٩٩٠ و٢٠٣٠، السعر مش بين ٢٠ ألف و١٠٠ مليون، الكيلومترات أكتر من ٢ مليون، التاريخ في المستقبل أو قبل ٢٠٢٠، أو اللينك مش بيبدأ بـ http.',
@@ -2660,16 +3681,27 @@ const rowToPost = r => ({
   sold: !!r.sold
 });
 async function fetchServerPosts(uid) {
-  if (!sb) return [];
-  const {
-    data
-  } = await sb.from('posts').select('*').order('created_at', {
-    ascending: false
-  }).limit(50);
-  return (data || []).map(r => ({
-    ...rowToPost(r),
-    mine: !!uid && r.user_id == uid
-  }));
+  /* v29: لو الشبكة قطعت، بنرجّع آخر حاجة محفوظة على الجهاز ونقول إننا offline */
+  if (!sb) {
+    VOFF.setOffline(true);
+    return VOFF.posts();
+  }
+  try {
+    const res = await sb.from('posts').select('*').order('created_at', {
+      ascending: false
+    }).limit(50);
+    if (res.error) throw new Error(String(res.error.message || 'fetch_failed'));
+    const out = (res.data || []).map(r => ({
+      ...rowToPost(r),
+      mine: !!uid && r.user_id == uid
+    }));
+    VOFF.savePosts(out);
+    VOFF.setOffline(false);
+    return out;
+  } catch (e) {
+    VOFF.setOffline(true);
+    return VOFF.posts();
+  }
 }
 const SIR_MIN = 1000000; // حد سيارات Sir بالجنيه — عدّل الرقم ده لو التعريف اتأكد بقيمة مختلفة
 const GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'مطروح', 'شمال سيناء', 'جنوب سيناء', 'الوادي الجديد'];
@@ -2727,7 +3759,7 @@ const canP = (p, k) => !!p && (p.role == 'owner' || p.role == 'admin' && (!p.per
 const RPT_SECS = ['المحرك', 'ناقل الحركة', 'العفشة والفرامل', 'الدهان والهيكل', 'الشاسيه والأمان', 'الكهرباء', 'الوسائد الهوائية'];
 const RPT_OPTS = ['سليم', 'يحتاج انتباه', 'جزء مرشوش', 'لم يُختبر'];
 const AR = {
-  tagline: 'بيع وشراء السيارات بثقة',
+  tagline: 'بيع واشتري عربيتك، والسعر قبل أي كلام',
   signIn: 'تسجيل الدخول',
   signUp: 'إنشاء حساب',
   guest: 'تصفح كضيف',
@@ -2743,23 +3775,23 @@ const AR = {
   noAcc: 'ليس لديك حساب؟',
   haveAcc: 'لديك حساب بالفعل؟',
   needAcc: 'سجل حسابًا أولًا لاستخدام هذه الميزة',
-  splashTag: 'سوق سيارات أكثر وضوحًا وثقة',
+  splashTag: 'سوق عربيات واضح، من غير لف ودوران',
   needMail: 'اكتب بريدًا إلكترونيًا أو رقم موبايل صحيح',
   errPhone: 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015',
   errNid: 'الرقم القومي لازم يكون 14 رقم بالظبط',
-  errMail: 'اكتب الإيميل بالشكل الصحيح — مثال: name@mail.com',
+  errMail: 'اكتب الإيميل بالشكل الصحيح، مثال: name@mail.com',
   phoneOrMail: 'البريد الإلكتروني أو رقم الموبايل',
   legacyPhone: 'حسابك مسجل برقم هاتف قبل التحديث؟ اكتب الرقم بدل الإيميل',
   otpSentWa: 'أرسلنا رمز التحقق على واتساب',
   otpSentMail: 'أرسلنا رمز التحقق إلى بريدك',
   resent: 'أعدنا إرسال الرمز إلى بريدك',
-  resendFail: 'تعذر إرسال الرمز — حاول بعد قليل',
+  resendFail: 'مش قادر أبعت الرمز، جرّب بعد شوية.',
   resetBtn: 'نسيت كلمة المرور؟',
   resetSent: 'أرسلنا رابط استعادة كلمة المرور إلى بريدك',
   deletedMsg: 'تم حذف الإعلان',
   grantVip: 'منح VIP',
   revokeVip: 'إلغاء VIP',
-  pubPrivFail: 'اتنشر إعلانك، لكن البيانات الخاصة (الشاسيه/الرخصة) لم تُحفظ — يمكنك إعادة إدخالها لاحقًا',
+  pubPrivFail: 'اتنشر إعلانك، بس البيانات الخاصة (الشاسيه/الرخصة) متحفظتش. تقدر تدخلها تاني بعدين.',
   first: 'الاسم الأول',
   middle: 'الاسم الأوسط',
   last: 'الاسم الأخير',
@@ -2776,9 +3808,9 @@ const AR = {
   captureBtn: 'التقاط',
   usePhoto: 'استخدام الصورة',
   retake: 'إعادة التصوير',
-  camFail: 'المتصفح مش قادر يفتح الكاميرا — ارفع صور البطاقة من المعرض',
+  camFail: 'المتصفح مش قادر يفتح الكاميرا، ارفع صور البطاقة من المعرض',
   idBoth: '✓ الوش والظهر',
-  waDoneNextMail: 'رقمك اتأكد ✓ — باقي خطوة أخيرة: اكتب الكود اللي اتبعت على بريدك',
+  waDoneNextMail: 'رقمك اتأكد ✓ باقي خطوة أخيرة: اكتب الكود اللي اتبعت على بريدك',
   testOnlyTitle: 'وضع تجريبي فقط',
   testOnlyMsg: 'اتسجل حساب تجريبي، لكن تأكيد الهوية لسه مش متفعّل على السيرفر. عشان أمانك، صورة بطاقتك مش هتتخزن في الوضع ده. استنى لحد ما التفعيل يجهز وسجّل تاني.',
   otpTitle: 'أدخل رمز التحقق',
@@ -2789,7 +3821,7 @@ const AR = {
   resend: 'إعادة الإرسال بعد',
   sec: 'ثانية',
   pending: 'حسابك قيد المراجعة',
-  pendingSub: 'الإدارة بتراجع حسابك الجديد. ارجع بعد فترة ودوس دخول التطبيق — لو اتقبل هيدخلك على طول.',
+  pendingSub: 'الإدارة بتراجع حسابك الجديد. ارجع بعد شوية ودوس دخول التطبيق، ولو اتقبل هيدخلك على طول.',
   enter: 'دخول التطبيق',
   stillPending: 'حسابك لسه قيد المراجعة',
   signFail: 'تعذر إنشاء الحساب. هل رقم الهاتف مسجل من قبل؟',
@@ -2802,13 +3834,13 @@ const AR = {
   noPending: 'لا توجد طلبات جديدة',
   checking: 'جارٍ التحقق…',
   ocrBusy: 'جاري قراءة بيانات البطاقة…',
-  ocrFound: 'تمت قراءة البطاقة — راجع البيانات وعدّلها لو فيها خطأ',
-  ocrMiss: 'تعذرت القراءة الآلية — اكتب البيانات يدويًا',
+  ocrFound: 'البطاقة اتقرت. راجع البيانات وعدّلها لو فيها خطأ.',
+  ocrMiss: 'القراءة الآلية مش شغالة، اكتب البيانات بإيدك.',
   ocrData: 'بيانات البطاقة المقروءة',
   viewId: 'عرض البطاقة (الوش)',
   viewIdBack: 'عرض البطاقة (الظهر)',
   allAccounts: 'كل الحسابات',
-  idSaveFail: 'اتسجل حسابك، بس صورة البطاقة متخزنتش — الأدمن ممكن يطلبها منك لاحقًا',
+  idSaveFail: 'اتسجل حسابك، بس صورة البطاقة متخزنتش. الأدمن ممكن يطلبها منك بعدين.',
   forYou: 'لك',
   showrooms: 'المعارض',
   addPost: 'إضافة منشور',
@@ -2880,7 +3912,7 @@ const AR = {
   perm_sir: 'SIR',
   perm_stats: 'الإحصائيات',
   stNone: 'لا يوجد موظفون بعد',
-  stFail: 'تعذر إنشاء الحساب — تأكد من الإيميل وكلمة السر',
+  stFail: 'الحساب ماتعملش. راجع الإيميل وكلمة السر.',
   forgotNote: 'نسيت كلمة السر؟ تواصل مع الإدارة وهي تعيّنلك كلمة سر مؤقتة',
   resetPass: '🔑 كلمة سر',
   rpPh: 'كلمة سر مؤقتة (8 أحرف على الأقل)',
@@ -2896,7 +3928,7 @@ const AR = {
   docsChassis: 'رقم الشاسيه محفوظ ✓',
   fairAvg: 'متوسط أسعار نفس الماركة المعروضة على المنصة',
   fairAds: 'إعلان',
-  fairNote: 'تقدير مبدئي من إعلانات المنصة الحالية — مش تقييم رسمي',
+  fairNote: 'تقدير مبدئي من إعلانات المنصة الحالية، مش تقييم رسمي',
   fairDev: 'مؤشر السعر العادل الكامل قيد التطوير',
   inspWarranty: 'الكشف في مراكزنا المتعاقدة عليه ضمان من المركز على نتيجة الكشف ✓',
   inspWarrantyShort: 'ضمان من المركز على نتيجة الكشف',
@@ -2905,7 +3937,7 @@ const AR = {
   inspPick: 'اختار مركز الفحص المتعاقد مع VELOR',
   inspSend: 'إرسال الطلب',
   inspSent: 'اتبعت طلب الفحص ✓',
-  inspNone: 'لسه مفيش مراكز فحص متعاقدة — الإدارة بتحهزها',
+  inspNone: 'لسه مفيش مراكز فحص متعاقدة. الإدارة بتجهزها.',
   inspMine: 'طلبات الفحص اللي طلبتها',
   inspIncoming: 'طلبات فحص على إعلاناتي',
   inspCenterJobs: 'طلبات واردة لمركزي',
@@ -2930,9 +3962,9 @@ const AR = {
   centerPhone: 'هاتف المركز',
   centerOwnerPh: 'رقم هاتف حساب المركز (اختياري)',
   centerAdded: 'تمت إضافة المركز ✓',
-  centersEmpty: 'لسه مفيش مراكز فحص متعاقدة — الإدارة بتضيفها من هنا',
-  sirCars: 'سيارات معارض Sir الفارهة',
-  sirMin: 'قسم Sir للسيارات فوق مليون جنيه من معارض Sir المعتمدة',
+  centersEmpty: 'لسه مفيش مراكز فحص متعاقدة. الإدارة بتضيفها من هنا.',
+  sirCars: 'عربيات معارض Sir الفاخرة',
+  sirMin: 'قسم Sir للعربيات فوق مليون جنيه، من معارض Sir المعتمدة',
   sirNoCars: 'لا توجد سيارات Sir معروضة حاليًا',
   grantSir: 'منح Sir',
   revokeSir: 'إلغاء Sir',
@@ -2955,7 +3987,7 @@ const AR = {
   call: 'اتصال',
   available: 'السيارات المتاحة',
   drafts: 'المشاريع (Drafts)',
-  draftsNote: 'حفظ المسودات ومسح الصور بالذكاء الاصطناعي AI Scan ميزة قيد التطوير — ستتاح لمعارض VIP والتجار الذين تخطت مبيعاتهم مليوني جنيه.',
+  draftsNote: 'حفظ المسودات وAI Scan لسه قيد التطوير. هتتاح لمعارض VIP والتجار اللي مبيعاتهم عدّت مليوني جنيه.',
   step1: 'الصور',
   step2: 'بيانات السيارة',
   step3: 'بيانات خاصة (لا تظهر)',
@@ -2977,7 +4009,7 @@ const AR = {
   appNotes: 'ملاحظات للبرنامج',
   price: 'السعر المطلوب',
   suggested: 'السعر المقترح من VELOR',
-  priceDemo: 'سعر استرشادي من محرك VELOR المبني على إعلانات حقيقية من السوق المصري — مش تقييم رسمي.',
+  priceDemo: 'سعر استرشادي من محرك VELOR المبني على إعلانات حقيقية من السوق المصري، مش تقييم رسمي.',
   capNote: 'لا يمكن تجاوز السعر المقترح بأكثر من 30,000 جنيه.',
   warnPrice: 'لا تضيف سعرًا مبالغًا فيه حتى لا يتجاهل المشتري المنشور. التجاوز المتكرر للسعر العادل يعرّض الحساب للمراجعة من الإدارة وقد يصل للحظر وفق سياسة VELOR.',
   next: 'التالي',
@@ -2986,7 +4018,7 @@ const AR = {
   published: 'تم نشر إعلانك بنجاح',
   needPhotos: 'أضف 4 صور على الأقل',
   needData: 'أكمل بيانات السيارة أولًا',
-  msgsNote: 'محادثات الحسابات الحقيقية محفوظة وتصل للطرفين — محادثات البيانات التجريبية للمعاينة فقط.',
+  msgsNote: 'محادثات الحسابات الحقيقية محفوظة وتوصل للطرفين. محادثات البيانات التجريبية للمعاينة بس.',
   support: 'خدمة عملاء VELOR',
   chatPh: 'اكتب رسالتك…',
   autoReply: 'شكرًا لتواصلك، سنرد عليك قريبًا. (رد تلقائي تجريبي)',
@@ -2994,15 +4026,15 @@ const AR = {
   commission: 'عمولة VELOR 2.25% مقسومة: يدفع البائع',
   andBuyer: 'ويدفع المشتري',
   cRooms: 'إضافة معرض',
-  cRoomsSub: 'سجّل معرضًا واربطه بحساب التاجر برقم هاتفه — منشورات المعرض تظهر في صفحته فقط',
+  cRoomsSub: 'سجّل معرض واربطه بحساب التاجر برقم هاتفه. منشورات المعرض بتظهر في صفحته بس.',
   roomName: 'اسم المعرض',
   roomGov: 'المحافظة',
   ownerPhone: 'رقم هاتف صاحب المعرض',
   addRoomBtn: 'إضافة المعرض',
-  ownerNotFound: 'لا يوجد حساب بهذا الرقم — التاجر يسجّل حسابه أولًا',
+  ownerNotFound: 'مفيش حساب بالرقم ده. التاجر يسجّل حسابه الأول.',
   roomAdded: 'تمت إضافة المعرض وربطه بالحساب',
   roomsList: 'المعارض المسجلة',
-  roomDelDone: 'تم حذف المعرض — منشوراته تبقى كمنشورات شخصية',
+  roomDelDone: 'المعرض اتحذف. منشوراته بقت منشورات شخصية.',
   needRoomData: 'اكتب اسم المعرض ورقم هاتف المالك',
   savedCars: 'السيارات المحفوظة',
   noSaved: 'لا توجد سيارات محفوظة بعد',
@@ -3013,7 +4045,7 @@ const AR = {
   bookBtn: 'حجز معاينة',
   booked: 'تم إرسال طلب المعاينة للبائع',
   bookings: 'الحجوزات',
-  bookingsSub: 'طلبات معاينة بدون دفع — نظام العربون والمدفوعات لم يُفعّل بعد',
+  bookingsSub: 'طلبات معاينة من غير دفع، لأن العربون والمدفوعات لسه مش مفعّلين.',
   noBookings: 'لا توجد حجوزات',
   inBookings: 'طلبات واردة على إعلاناتي',
   myBookings: 'طلباتي',
@@ -3037,7 +4069,7 @@ const AR = {
   admLastMonth: 'الشهر الماضي',
   admTotal: 'الإجمالي',
   admPotential: 'عمولة محتملة (غير محصلة)',
-  admNoPay: 'المدفوعات غير مفعّلة — لا إيرادات فعلية بعد. الأرقام أدناه استرشادة من أسعار الإعلانات والحجوزات المؤكدة.',
+  admNoPay: 'المدفوعات مش مفعّلة، فمفيش إيرادات فعلية لسه. الأرقام تحت تقديرية من أسعار الإعلانات والحجوزات المؤكدة.',
   admGmv: 'إجمالي أسعار الإعلانات المعروضة',
   admConfirmed: 'حجوزات مؤكدة',
   suspend: 'إيقاف الحساب',
@@ -3045,7 +4077,7 @@ const AR = {
   suspended: 'موقوف',
   suspendedMsg: 'تم إيقاف الحساب',
   reactivatedMsg: 'تمت إعادة تفعيل الحساب',
-  accSuspended: 'تم إيقاف حسابك من الإدارة — تواصل مع خدمة العملاء',
+  accSuspended: 'الإدارة وقفت حسابك. كلم خدمة العملاء.',
   cProfile: 'إعدادات الملف الشخصي',
   cProfileSub: 'قيد التطوير: تغيير الصورة والكنية ورقم الهاتف والإيميل',
   cLang: 'إعدادات اللغة',
@@ -3071,12 +4103,12 @@ const AR = {
   localNote: 'حسابك ومنشوراتك محفوظة على قاعدة بيانات مشروعك في Supabase.',
   sirTitle: 'VELOR Sir',
   sirSub: 'لبيع وشراء السيارات الفارهة التي تتخطى 1,000,000 جنيه',
-  sirFee: 'رسوم التقديم تُحدد عند الإطلاق، والحساب يُراجع قبل القبول.',
-  sirInspect: 'الكشف في مراكز VELOR فقط، مع إمكانية إرسال فريق VELOR لمكان السيارة واستلام التقرير بالبريد.',
+  sirFee: 'رسوم التقديم هتتحدد وقت الإطلاق، والحساب بيتراجع قبل القبول.',
+  sirInspect: 'الفحص في مراكز VELOR بس، وفريقنا يروح للعربية والتقرير يوصلك على البريد.',
   sirApply: 'تقديم طلب انضمام',
   sirSent: 'تم استلام طلبك وسيُراجع',
-  welSub: 'بيع وشراء السيارات بثقة',
-  welSirSub: 'تجربة السيارات الفاخرة',
+  welSub: 'بيع واشتري عربيتك، والسعر قبل أي كلام',
+  welSirSub: 'عربيات فاخرة، بعضوية خاصة',
   chipAll: 'الكل',
   chipBelow: 'أقل من السوق',
   chipInsp: 'مفحوصة',
@@ -3098,7 +4130,7 @@ const AR = {
   bkCanceledT: 'الملغاة',
   bkNone: 'لا توجد حجوزات في هذه الحالة',
   payTitle: 'الدفع',
-  payDev: 'الدفع الإلكتروني قيد التطوير — لن يُخصم أي مبلغ الآن',
+  payDev: 'الدفع الإلكتروني قيد التطوير، ومش هيتخصم أي مبلغ دلوقتي.',
   payCard: 'بطاقة بنكية',
   payWallet: 'محفظة إلكترونية',
   payContinue: 'تأكيد الطلب بدون دفع الآن',
@@ -3117,14 +4149,14 @@ const AR = {
   sirFeeLbl: 'رسوم العضوية',
   sirSendPay: 'إرسال الطلب والدفع',
   sirPayTitle: 'دفع رسوم العضوية',
-  sirPayNote: 'الدفع لا يعني القبول — الطلب يُراجع من الإدارة',
+  sirPayNote: 'الدفع مش معناه القبول. الطلب بيتراجع من الإدارة.',
   sirSubmit: 'تأكيد إرسال الطلب',
   sirStatusTitle: 'حالة الطلب',
   sirUnderReview: 'قيد المراجعة',
   sirStep1: 'استلام الطلب',
   sirStep2: 'المراجعة',
   sirStep3: 'القبول',
-  sirRejectedT: 'مرفوض — يمكنك التقديم مرة أخرى',
+  sirRejectedT: 'مرفوض. تقدر تقدّم تاني.',
   sirReapply: 'إعادة التقديم',
   sirHome: 'الرئيسية',
   sirCarsT: 'السيارات',
@@ -3160,13 +4192,13 @@ const AR = {
   sirTomorrow: 'غدًا',
   sirDayAfter: 'بعد غدًا',
   live: 'بدء بث مباشر',
-  liveOff: 'البث المباشر الحقيقي غير مفعّل بعد — الشاشة دي معاينة للشكل.',
+  liveOff: 'البث المباشر لسه مش مفعّل. الشاشة دي معاينة للشكل بس.',
   liveNow: 'بثوث مباشرة الآن',
   noLive: 'لا يوجد بث مباشر حاليًا',
   startLive: 'ابدأ بث مباشر',
   endLive: 'إنهاء البث',
   watchLive: 'مشاهدة',
-  liveGuest: 'البث المباشر لأعضاء VELOR المسجلين — سجّل دخولك للمشاهدة',
+  liveGuest: 'البث المباشر لأعضاء VELOR المسجلين. سجّل دخولك عشان تشوف.',
   liveVipOnly: 'بدء البث متاح لحسابات VIP المعتمدة من الإدارة',
   liveFail: 'تعذر الاتصال بالبث، حاول مرة أخرى',
   liveConnecting: 'جاري الاتصال بالبث…',
@@ -3174,7 +4206,7 @@ const AR = {
   liveDemo: 'عرض تجريبي لواجهة البث. البث الحقيقي يعمل في مرحلة الإنتاج عبر خدمة بث سحابية.',
   liveStart: 'يفتح بعد 5 ثوانٍ من الضغط',
   capture: 'التقاط 5 صور',
-  captured: 'عرض تجريبي — التقاط الصور وحفظ المسودة يعمل في النسخة المفعّلة',
+  captured: 'عرض تجريبي: التقاط الصور وحفظ المسودة شغالين في النسخة المفعّلة.',
   expired: 'انتهى البث، EXPIRED بعد 24 ساعة',
   carMake: 'الماركة',
   carModel: 'الموديل',
@@ -3195,7 +4227,7 @@ const AR = {
   inspVelor: 'مكشوفة بمركز متعاقد مع VELOR',
   inspNone: 'غير مكشوفة',
   inspZero: 'زيرو، لا تحتاج كشف',
-  badgeVelor: 'أفاد البائع: مكشوفة بمركز متعاقد مع VELOR — التأكيد بمستند الكشف',
+  badgeVelor: 'البائع قال إنها مكشوفة في مركز متعاقد مع VELOR، والتأكيد بمستند الكشف.',
   badgeNone: 'لم تُكشف بمراكز VELOR',
   badgeZero: 'زيرو، معفاة من الكشف',
   cCenters: 'مراكز الكشف المتعاقدة',
@@ -3203,14 +4235,14 @@ const AR = {
   centersNote: 'الكشف في المراكز المتعاقدة مع VELOR يلزم VELOR بالتعويض عن أي خطأ فني أو مشكلة لم تُكتب في الكشف، بضمان 6 شهور. الكشف في غير مراكز VELOR يعفي VELOR من أي مسؤولية.',
   report: 'إبلاغ',
   reported: 'تم استلام البلاغ وسيُراجع من الإدارة',
-  comingSoon: 'هذه الميزة قيد التطوير — ستتوفر في تحديث قريب',
+  comingSoon: 'الميزة دي قيد التطوير وهتيجي في تحديث قريب.',
   adminReq: 'الطلبات والبلاغات',
   reqVip: 'طلب انضمام VIP',
   reqSir: 'طلب انضمام VELOR Sir',
   reqReport: 'بلاغ عن محتوى',
   markDone: 'تمت المراجعة',
   noReq: 'لا توجد طلبات أو بلاغات',
-  reqFail: 'تعذر إرسال الطلب — تأكد من تحديث قاعدة البيانات أو حاول لاحقًا',
+  reqFail: 'الطلب مابعتش. تأكد إن قاعدة البيانات متحدثة، أو جرّب بعد شوية.',
   cMyCars: 'سياراتي',
   cSavedRow: 'المفضلة',
   cDocsRow: 'المستندات',
@@ -3250,15 +4282,15 @@ const AR = {
   ovSir: 'طلبات SIR جديدة',
   ovAlerts: 'تنبيهات تحتاج تدخل',
   ovNoAlerts: 'لا توجد تنبيهات حاليًا',
-  ovWeek: 'إعلانات جديدة — آخر ٧ أيام',
+  ovWeek: 'إعلانات جديدة آخر ٧ أيام',
   ovPend: 'حسابات بانتظار المراجعة',
   sirStNew: 'طلبات جديدة',
   sirStMembers: 'أعضاء حاليون',
   sirStFees: 'رسوم محصلة',
   feesDev: 'تُفعّل مع الدفع',
-  listingsNote: 'الإعلانات تُنشر فورًا بدون مراجعة مسبقة — مراجعة قبول/رفض/طلب تعديل قبل النشر قيد التطوير',
+  listingsNote: 'الإعلانات بتتنشر فورًا من غير مراجعة. مراجعة القبول والرفض قبل النشر لسه قيد التطوير.',
   pricesNote: 'محرك السعر العادل الكامل وإصدارات النموذج قيد التطوير — يحتاج بيانات سوق أكثر. المؤشر الحالي تقدير مبدئي من إعلانات المنصة',
-  dealsNote: 'الصفقات هي الحجوزات المؤكدة والمكتملة — تحصيل العمولة يُفعّل مع الدفع',
+  dealsNote: 'الصفقات هي الحجوزات المؤكدة والمكتملة، وتحصيل العمولة بيبدأ مع الدفع.',
   icDash: 'لوحة مركز الفحص',
   icNew: 'طلبات جديدة',
   icDoing: 'قيد التنفيذ',
@@ -3279,25 +4311,25 @@ const AR = {
   reportNotesPh: 'ملاحظات إضافية (اختياري)…',
   reportFormTitle: 'بنود الفحص',
   sirDocsReq: 'مطلوب مستندات',
-  sirDocsReqMsg: 'الإدارة طلبت مستندات إضافية لطلبك — ارفع المستند وأعد الإرسال',
+  sirDocsReqMsg: 'الإدارة طلبت مستندات زيادة لطلبك. ارفع المستند وابعته تاني.',
   sirResend: 'إعادة إرسال المستند',
   sirDocsAsked: 'تم طلب المستندات من العميل ✓',
   sirAskDoc: 'طلب مستند',
   sirResent2: 'تم إعادة إرسال الطلب للمراجعة ✓',
   secBadge: 'محمي',
   secSignupNote: 'بياناتك بتتنقل مشفّرة (HTTPS)، ورقمك وصورك مش ظاهرة لأي مستخدم تاني.',
-  secLoginNote: 'الدخول محمي — بعد 5 محاولات غلط بيتقفل دقيقة.',
+  secLoginNote: 'الدخول محمي: بعد ٥ محاولات غلط بيتقفل دقيقة.',
   secFooter: 'اتصال مشفّر · بياناتك مش ظاهرة لباقي المستخدمين',
   secPrivacy: 'صورك وبياناتك محفوظة في حسابك، ومحدش يقدر يشوفها غيرك وغير الإدارة. بنستخدمها لتأكيد الهوية والتواصل بين البائع والمشتري بس.',
-  secImgBig: 'الصورة كبيرة أوي (الحد 8 ميجا) — اختار صورة أصغر',
-  secImgHuge: 'أبعاد الصورة كبيرة جدًا — صغّرها وجرب تاني',
-  secImgSmall: 'الصورة صغيرة جدًا — اختار صورة أوضح',
-  secImgType: 'الملف ده مش صورة حقيقية — المسموح JPG أو PNG أو WebP',
-  secImgBad: 'مش عرفنا نقرا الصورة — جرّب صورة تانية',
+  secImgBig: 'الصورة كبيرة أوي (الحد ٨ ميجا). اختار صورة أصغر.',
+  secImgHuge: 'أبعاد الصورة كبيرة أوي، صغّرها وجرب تاني.',
+  secImgSmall: 'الصورة صغيرة أوي. اختار صورة أوضح.',
+  secImgType: 'الملف ده مش صورة حقيقية. المسموح JPG أو PNG أو WebP.',
+  secImgBad: 'مش عرفنا نقرا الصورة، جرّب صورة تانية.',
   secImgSkip: 'صورة اتشالت لأنها مش صورة صالحة',
-  secLock: 'محاولات دخول كتير غلط — استنى {n} ثانية وجرّب تاني',
-  secNum: 'فيه رقم غير صحيح — راجع الحقول',
-  secDesc: 'الوصف طويل أوي — اختصره شوية',
+  secLock: 'محاولات دخول كتير غلط. استنى {n} ثانية وجرّب تاني.',
+  secNum: 'فيه رقم غلط في الفورم، راجع الحقول.',
+  secDesc: 'الوصف طويل أوي، اختصره شوية.',
   secPassShort: 'كلمة المرور لازم 8 حروف أو أرقام على الأقل',
   v7Q: 'تحب تفحص العربية قبل ما تشتري؟',
   v7QSub: 'فحص في مركز معتمد من VELOR، وتقرير مكتوب، وضمان ٦ شهور على الفحص.',
@@ -3306,7 +4338,7 @@ const AR = {
   v7InspNo: 'تمام، هتكمل من غير فحص. تقدر تطلب فحص في أي وقت من صفحة العربية.',
   v7LocSearch: 'بحدد موقعك...',
   v7LocOk: 'تم تحديد موقعك ✓',
-  v7LocFail: 'مش قادر أحدد موقعك — اختار المحافظة',
+  v7LocFail: 'مش قادر أحدد موقعك، اختار المحافظة.',
   v7UseLoc: 'استخدم موقعي',
   v7AllGov: 'كل المحافظات',
   v7SlotsN: 'موعد متاح',
@@ -3329,7 +4361,7 @@ const AR = {
   v7GoBookings: 'حجوزاتي',
   v7BackCar: 'رجوع للعربية',
   v7Warranty: 'الضمان ٦ شهور بيبدأ من تاريخ تقرير الفحص المعتمد.',
-  v7SlotTaken: 'الموعد ده محجوز — اختار موعد تاني',
+  v7SlotTaken: 'الموعد ده محجوز، اختار موعد تاني.',
   v7NoRating: 'لسه مفيش تقييم',
   v7Approved: 'معتمد',
   v7CenterPending: 'قيد الاعتماد',
@@ -3388,7 +4420,7 @@ const AR = {
   v7RateTitle: 'قيّم المركز',
   v7RateBtn: 'إرسال التقييم',
   v7RateThanks: 'شكراً لتقييمك',
-  v7SectionsTitle: 'تقرير فحص موحد — ١٢ بند',
+  v7SectionsTitle: 'تقرير فحص موحد بـ١٢ بند',
   v7History: 'سجل التعديلات',
   v7RepLocked: 'مفيش تقرير لسه',
   v7Car: 'العربية',
@@ -3400,18 +4432,18 @@ const AR = {
   v7FilterAll: 'الكل',
   /* v26 — طبقة الأمان والثقة */
   safeRow: 'الأمان والخصوصية',
-  safeRowSub: 'إيه اللي بنعمله ببياناتك — وإيه اللي مش بنعمله',
+  safeRowSub: 'إيه اللي بنعمله ببياناتك، وإيه اللي مش بنعمله',
   safeTitle: 'الأمان والخصوصية',
   safeIntro: 'الكلام ده مكتوب من اللي التطبيق بيعمله فعلاً، مش وعود.',
   safeF1Q: 'بتتكلم مع حد مش عارفه؟',
-  safeF1A: 'كل حساب بيتفتح بعد مراجعة الإدارة، والاسم والرقم بيتسجلوا وقت التسجيل — والاسم اللي بتشوفه هو اللي اتسجل.',
+  safeF1A: 'كل حساب بيتفتح بعد مراجعة الإدارة، والاسم والرقم بيتسجلوا وقت التسجيل، والاسم اللي بتشوفه هو اللي اتسجل.',
   safeF2Q: 'خايف العربية تطلع مش زي الإعلان؟',
   safeF2A: 'كل معلومة في الإعلان مكتوب جنبها مصدرها: «كلام البائع» أو «متحقق بالفحص». التأكد بيجي من فحص في مركز، مش من كلام.',
   safeF3Q: 'خايف حد ياخد عربون ويختفي؟',
   safeF3A: 'التطبيق مبيطلبش منك فلوس ولا عربون، ومفيش دفع إلكتروني جواه. ومتديش عربون قبل الفحص.',
   safeDoT: 'إيه اللي التطبيق بيعمله',
   safeDoOk: 'موجود فعلاً',
-  safeDo1: 'حسابك محفوظ في قاعدة بيانات مشروعك في Supabase، والدخول بكلمة سر — وكلمة السر مش بتتحفظ على جهازك.',
+  safeDo1: 'حسابك محفوظ في قاعدة بيانات مشروعك في Supabase، والدخول بكلمة سر، وكلمة السر مش بتتحفظ على جهازك.',
   safeDo2: 'رقم موبايلك مش ظاهر لأي مستخدم تاني، وصور البطاقة (لو رفعتها) في مكان خاص الإدارة بس بتفتحه للمراجعة.',
   safeDo3: 'الرسايل بين حسابين بس: اللي بيكلمك واللي بتكلمه.',
   safeDo4: 'أي إعلان أو حساب تقدر تبلّغ عنه، والبلاغ بيتسجل عند الإدارة وبيمشي على حالة.',
@@ -3420,22 +4452,22 @@ const AR = {
   safeDo7: 'بعد ٥ محاولات دخول غلط الحساب بيتقفل دقيقة.',
   safeDontT: 'إيه اللي التطبيق مش بيعمله',
   safeDontBad: 'مش موجود',
-  safeDont1: 'مش بياخد فلوس ولا عربون ولا بيانات كارت — الدفع والعربون لسه مش مفعّلين.',
+  safeDont1: 'مش بياخد فلوس ولا عربون ولا بيانات كارت، لأن الدفع والعربون لسه مش مفعّلين.',
   safeDont2: 'مش بيضمن إن العربية سليمة. الفحص بيحصل بعد ما تتفقوا، في مركز متعاقد، والنتيجة بتتسجل على العربية.',
   safeDont3: 'مش بيقول «حالة ممتازة». الإعلان بيقول كلام البائع، والفحص هو اللي بيأكد.',
-  safeDont4: 'مش بيمنع حد إنه يكلمك بره التطبيق. لو حد طلب تحويل أو عربون قبل الفحص، ده مش من التطبيق — متحوّلش وبلّغ.',
+  safeDont4: 'مش بيمنع حد إنه يكلمك بره التطبيق. لو حد طلب تحويل أو عربون قبل الفحص، ده مش من التطبيق. متحوّلش وبلّغ.',
   safeDont5: 'الحظر بيتحفظ على جهازك. لو عايز حظر كامل على السيرفر، ابعت شكوى للإدارة.',
-  safeDataT: 'بياناتك — بالتفصيل',
+  safeDataT: 'بياناتك بالتفصيل',
   safeDataTag: 'بيان الخصوصية',
   safeDataWhat: 'بنجمع: الاسم، رقم الموبايل، الإيميل لو كتبته، صورة البطاقة لو رفعتها، وإعلاناتك وصورها ورسايلك.',
   safeDataWhy: 'عشان نتأكد إنك شخص حقيقي، ونخلي البائع والمشتري يتكلموا، ونراجع البلاغات.',
-  safeDataWho: 'اللي بيشوفها: إنت، والإدارة للمراجعة والبلاغات. مفيش جهة تانية — التطبيق مش بيبعت بياناتك لأي مكان غير قاعدة بياناته.',
+  safeDataWho: 'اللي بيشوفها: إنت، والإدارة للمراجعة والبلاغات. مفيش جهة تانية. التطبيق مش بيبعت بياناتك لأي مكان غير قاعدة بياناته.',
   safeDataPass: 'كلمة السر مش بتتحفظ على جهازك، وبتتشال من أي نسخة محلية.',
-  safeDataKeep: 'البيانات بتفضل طول ما حسابك موجود. حذف الحساب من جوه التطبيق لسه مش موجود — اطلبه من الإدارة من الشكاوى.',
+  safeDataKeep: 'البيانات بتفضل طول ما حسابك موجود. حذف الحساب من جوه التطبيق لسه مش موجود، اطلبه من الإدارة من الشكاوى.',
   safeGapT: 'اللي لسه ناقص',
   safeGapTag: 'بصراحة',
-  safeGap: 'تأكيد الموبايل بكود، وحذف الحساب من جوه التطبيق، والحظر الدائم على السيرفر — دول لسه مش مبنيين.',
-  safePathT: 'لو حصلت مشكلة — تعمل إيه',
+  safeGap: 'تأكيد الموبايل بكود، وحذف الحساب من جوه التطبيق، والحظر الدائم على السيرفر: دول لسه مش مبنيين.',
+  safePathT: 'لو حصلت مشكلة، تعمل إيه',
   safePathTag: 'خطوات',
   safePath1: 'حد ضايقك في الشات؟ اضغط ⊘ حظر، وبعدها ⚑ إبلاغ من نفس الشاشة.',
   safePath2: 'الإعلان فيه حاجة غلط؟ من صفحة العربية اضغط «إبلاغ عن الإعلان».',
@@ -3444,11 +4476,11 @@ const AR = {
   safeRule: 'قاعدة VELOR: مفيش دفع قبل الفحص.',
   safeOpen: 'اقرا بيان الأمان كامل',
   safeChipData: 'بياناتك مش ظاهرة للآخرين.',
-  safeChipPay: 'مفيش دفع قبل الفحص — والتطبيق مبيطلبش منك أي فلوس جواه.',
+  safeChipPay: 'مفيش دفع قبل الفحص، والتطبيق مبيطلبش منك أي فلوس جواه.',
   safeChipNo: 'لو حد طلب تحويل أو عربون قبل الفحص: متحوّلش وبلّغ.',
   safeSignup: 'قبل ما تكمل: كل حساب بيتراجع قبل ما يشتغل، ورقمك وصورك مش ظاهرة لباقي المستخدمين، والتطبيق مبيطلبش منك أي دفع.',
   safeFirstT: 'أول حاجة: إنت في أمان هنا',
-  safeFirst1: 'كل حساب بيتفتح بعد مراجعة الإدارة — مش أي حد يقدر يبيع.',
+  safeFirst1: 'كل حساب بيتفتح بعد مراجعة الإدارة، مش أي حد يقدر يبيع.',
   safeFirst2: 'مفيش دفع ولا عربون جوه التطبيق، ومتديش عربون قبل الفحص.',
   safeFirst3: 'أي إعلان أو حساب فيه مشكلة: إبلاغ وحظر من نفس الشاشة.',
   safeFirstOk: 'تمام، فهمت',
@@ -3458,16 +4490,26 @@ const AR = {
   safeSellerTip: 'الحساب ده اتقبل من إدارة VELOR. ده توثيق للحساب، مش فحص للعربية.',
   safeReportAd: 'إبلاغ عن الإعلان',
   safeBlockUser: 'حظر البائع',
-  safeBlockedDone: 'تم الحظر — مش هتشوف رسايله ولا إعلاناته',
+  safeBlockedDone: 'اتحظر. مش هتشوف رسايله ولا إعلاناته.',
   safeBlocked: 'إنت حاظر الحساب ده',
   safeBlockedShort: 'محظور',
   safeUnblock: 'إلغاء الحظر',
   safeBlockedNote: 'الرسايل مش ظاهرة، ومش هتقدر تبعت لحد ما تلغي الحظر.',
   safeReportChat: 'إبلاغ عن المحادثة',
-  safeSafetyRowSub2: 'إبلاغ وحظر وخطوات لو حصلت مشكلة'
+  safeSafetyRowSub2: 'إبلاغ وحظر وخطوات لو حصلت مشكلة',
+  offTitle: 'مفيش نت',
+  offTitle2: 'الشبكة مش شغالة',
+  offSince: 'آخر تحديث',
+  offRetry: 'جرّب تاني',
+  offStill: 'لسه مفيش نت. جرّب لما الشبكة ترجع.',
+  offLogin: 'الدخول محتاج نت. جرّب لما الشبكة ترجع.',
+  offMsg: 'الرسايل محتاجة نت عشان تتبعت.',
+  offMsgs: 'الرسايل اللي تحت دي آخر حاجة محفوظة على جهازك، ومش هتتحدث غير لما النت يرجع.',
+  offAdd: 'نشر عربية محتاج نت.',
+  offAct: 'الحاجة دي محتاجة نت.'
 };
 const EN = {
-  tagline: 'Buy and sell cars with trust',
+  tagline: 'Buy and sell cars, price first',
   signIn: 'Sign in',
   signUp: 'Sign up',
   guest: 'Browse as guest',
@@ -3483,7 +4525,7 @@ const EN = {
   noAcc: 'No account?',
   haveAcc: 'Have an account?',
   needAcc: 'Create an account first to use this',
-  splashTag: 'A clearer, more confident car market',
+  splashTag: 'A car market with the price up front',
   needMail: 'Enter a valid email or mobile number',
   errPhone: 'Mobile number must be 11 digits starting with 010, 011, 012 or 015',
   errNid: 'National ID must be exactly 14 digits',
@@ -3812,11 +4854,11 @@ const EN = {
   sirTitle: 'VELOR Sir',
   sirSub: 'For luxury cars over 1,000,000 EGP',
   sirFee: 'Application fee set at launch; accounts are reviewed before approval.',
-  sirInspect: 'Inspection only at VELOR centers, with a VELOR team sent to the car and the report delivered by mail.',
+  sirInspect: 'Inspection at VELOR centres only. We can send a team to the car and mail you the report.',
   sirApply: 'Apply for membership',
   sirSent: 'Application received and under review',
-  welSub: 'A trusted, transparent used-car market',
-  welSirSub: 'The world of luxury cars - private membership',
+  welSub: 'Used cars, prices up front',
+  welSirSub: 'Luxury cars, private membership',
   chipAll: 'All',
   chipBelow: 'Below market',
   chipInsp: 'Inspected',
@@ -4205,7 +5247,17 @@ const EN = {
   safeUnblock: 'Unblock',
   safeBlockedNote: 'Messages are hidden, and you cannot send until you unblock.',
   safeReportChat: 'Report this chat',
-  safeSafetyRowSub2: 'Report, block, and what to do if something goes wrong'
+  safeSafetyRowSub2: 'Report, block, and what to do if something goes wrong',
+  offTitle: 'No connection',
+  offTitle2: "Can't reach the server",
+  offSince: 'last updated',
+  offRetry: 'Try again',
+  offStill: 'Still offline. Try when the network is back.',
+  offLogin: 'Signing in needs a connection. Try when the network is back.',
+  offMsg: 'Messages need a connection to send.',
+  offMsgs: 'The messages below are the last saved on your device. They will not update until the network is back.',
+  offAdd: 'Publishing a car needs a connection.',
+  offAct: 'This needs a connection.'
 };
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>',
@@ -4445,6 +5497,10 @@ function PostCard({ p, toast, t, openChat, db, setDb, onOpen }) {
 
   const toggleSave = async (e) => {
     e.stopPropagation();
+    if (VOFF.isOffline()) {
+      toast(t.offAct, true);
+      return;
+    }
     if (!sb || !db || !db.profile || !setDb) { toast(t.loginFirst); return; }
     if (saved) {
       const r = await sb.from('saved_cars').delete().eq('user_id', db.profile.id).eq('post_id', p.id);
@@ -4652,6 +5708,10 @@ function Login({
   const [busy, setBusy] = useState(false);
   const enter = async () => {
     if (busy) return;
+    if (VOFF.isOffline()) {
+      toast(t.offLogin, true);
+      return;
+    }
     const wait = secLockLeft();
     if (wait > 0) {
       toast(String(t.secLock).replace('{n}', wait), true);
@@ -5016,6 +6076,10 @@ function SignUp({
   const [camFail, setCamFail] = useState(false);
   const [busy, setBusy] = useState(false);
   const submit = async () => {
+    if (VOFF.isOffline()) {
+      toast(t.offLogin, true);
+      return;
+    }
     if (!f.first || !f.phone || !f.pass) {
       toast(t.needData);
       return;
@@ -7410,7 +8474,7 @@ function CarDetails({ go, toast, t, db, setDb, openChat, p, back, openSeller, on
             : 'The inspection does not happen before you agree on the car. You agree, book an inspection at a VELOR centre, and the result is recorded against the car and stays with it.'),
           _h('div', { style: { marginTop: 8 } },
             [ar ? 'تتفقوا على العربية والسعر' : 'You agree on the car and the price',
-             ar ? 'تحجز فحص في مركز VELOR — المشتري بيختار المركز' : 'Book an inspection at a VELOR centre — the buyer picks the centre',
+             ar ? 'تحجز فحص في مركز VELOR، والمشتري هو اللي بيختار المركز' : 'Book an inspection at a VELOR centre — the buyer picks the centre',
              ar ? 'النتيجة تتسجل على العربية، وأي حد يشوفها بعد كده' : 'The result is recorded on the car, and anyone can see it after that'
             ].map((st, i) => _h('div', { key: i, style: { display: 'flex', gap: 8, fontSize: 12, lineHeight: 1.7, padding: '3px 0' } },
               _h('span', { className: 'bp-num' }, String(i + 1)),
@@ -8917,6 +9981,10 @@ function AddPost({
       return;
     }
     if (pubBusy) return;
+    if (VOFF.isOffline()) {
+      toast(t.offAdd, true);
+      return;
+    }
     const finalAsked = asked || suggested;
     if (finalAsked < 1000 || finalAsked > 100000000) {
       toast(t.secNum, true);
@@ -9481,13 +10549,14 @@ function Messages({
   db,
   openChat,
   guard,
-  isBlocked
+  isBlocked,
+  offline
 }) {
   const keys = Object.keys(db.threads).filter(k => !k.startsWith('user-'));
   const [live, setLive] = useState([]);
   useEffect(() => {
     (async () => {
-      if (!sb || !db.profile) return;
+      if (!sb || !db.profile || VOFF.isOffline()) return;
       const me = db.profile.id;
       const a = await sb.from('messages').select('*').eq('sender_id', me);
       const b = await sb.from('messages').select('*').eq('recipient_id', me);
@@ -9514,8 +10583,8 @@ function Messages({
     go: go,
     toast: toast
   }), /*#__PURE__*/React.createElement("div", {
-    className: "vp-note"
-  }, t.msgsNote), /*#__PURE__*/React.createElement("div", {
+    className: "vp-note" + (offline ? " vp-note-off" : "")
+  }, offline ? t.offMsgs : t.msgsNote), /*#__PURE__*/React.createElement("div", {
     className: "vp-scroll"
   }, keys.length == 0 && live.length == 0 && /*#__PURE__*/React.createElement("p", {
     style: {
@@ -9603,6 +10672,7 @@ function Chat({
   const myName = db.profile ? ((db.profile.title ? db.profile.title + ' ' : '') + db.profile.first_name + ' ' + db.profile.last_name).trim() : '';
   const load = async () => {
     if (!real) return;
+    if (VOFF.isOffline()) return;
     const other = chatMeta.recipient;
     const a = await sb.from('messages').select('*').eq('sender_id', me).eq('recipient_id', other);
     const b = await sb.from('messages').select('*').eq('sender_id', other).eq('recipient_id', me);
@@ -9639,6 +10709,10 @@ function Chat({
   const send = async () => {
     const body = cleanText(text, SEC.MSG, true);
     if (!body) return;
+    if (VOFF.isOffline()) {
+      toast(t.offMsg, true);
+      return;
+    }
     setText('');
     if (real) {
       const r = await sb.from('messages').insert({
@@ -13748,6 +14822,30 @@ function InspAdmin({ go, toast, t, db, onReport }) {
       }));
 }
 
+/* ---------- v29: شريط «مفيش نت» ---------- */
+function OfflineBar({
+  t,
+  savedAt,
+  onRetry
+}) {
+  const ar = t === AR;
+  const when = VOFF.fmtTs(savedAt, ar);
+  const noNet = navigator.onLine === false;
+  return _h('div', {
+    className: 'vp-offbar',
+    dir: ar ? 'rtl' : 'ltr',
+    role: 'status'
+  }, _h('span', {
+    className: 'vp-offdot'
+  }), _h('span', {
+    className: 'vp-offtxt'
+  }, _h('b', null, noNet ? t.offTitle : t.offTitle2), when ? ' · ' + t.offSince + ' ' + when : ''), _h('button', {
+    type: 'button',
+    className: 'vp-offretry',
+    onClick: onRetry
+  }, t.offRetry));
+}
+
 /* ---------- root ---------- */
 function App() {
   const [screen, setScreen] = useState(() => {
@@ -13760,54 +14858,106 @@ function App() {
   const [inspP, setInspP] = useState(null);
   const [db, setDbState] = useState(() => memDB || loadDB());
   const [booting, setBooting] = useState(!!sb);
+  const [net, setNet] = useState(() => ({
+    offline: VOFF.isOffline(),
+    ts: VOFF.savedAt()
+  }));
+  useEffect(() => VOFF.onChange(function (s) {
+    setNet({
+      offline: s.offline,
+      ts: VOFF.savedAt()
+    });
+  }), []);
+  /* v29: أول ما الشبكة ترجع، بنجيب الجديد بدل ما نفضل على المحفوظ */
+  const prevOff = useRef(net.offline);
+  useEffect(() => {
+    if (prevOff.current && !net.offline) {
+      (async () => {
+        const uid = db && db.profile ? db.profile.id : undefined;
+        const fresh = await fetchServerPosts(uid);
+        if (fresh && fresh.length) setDb({
+          posts: fresh
+        });
+      })();
+    }
+    prevOff.current = net.offline;
+  }, [net.offline]);
   const [, setLiveTick] = useState(0);
   useEffect(() => velorLiveSubscribe(() => setLiveTick(v => v + 1)), []);
   useEffect(() => {
-    (async () => {
-      if (!sb) return;
-      velorLoadLiveIndex();
-      velorLoadLivePrices();
-      const {
-        data: {
-          session
-        }
-      } = await sb.auth.getSession();
-      if (session) {
-        const {
-          data: prof
-        } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
-        if (prof) {
-          const posts = await fetchServerPosts(session.user.id);
-          if (prof.status == 'approved') {
-            setDbState(prev => ({
-              ...prev,
-              profile: prof,
-              account: profileToAccount(prof),
-              authed: true,
-              posts
-            }));
-            setScreen('foryou');
-          } else {
-            setDbState(prev => ({
-              ...prev,
-              profile: prof,
-              account: profileToAccount(prof),
-              authed: false,
-              posts
-            }));
-            setScreen(prof.status == 'pending' ? 'pending' : 'login');
-          }
-          setBooting(false);
-          return;
-        }
-      }
-      const posts = await fetchServerPosts();
+    /* v29: من غير نت التطبيق بيفتح بآخر حاجة محفوظة، ومش بيقعد على شاشة التحميل */
+    const startAuthed = !!(memDB || loadDB()).authed;
+    const cached = VOFF.posts();
+    let done = false;
+    const settle = () => { if (!done) { done = true; setBooting(false); } };
+    const fallback = () => {
       setDbState(prev => ({
         ...prev,
-        posts
+        posts: (cached && cached.length) ? cached : prev.posts
       }));
-      setScreen('welcome');
-      setBooting(false);
+      VOFF.setOffline(true);
+      settle();
+    };
+    const timer = setTimeout(fallback, 7000);
+    (async () => {
+      try {
+        if (!sb || !navigator.onLine) {
+          fallback();
+          return;
+        }
+        velorLoadLiveIndex();
+        velorLoadLivePrices();
+        const {
+          data: {
+            session
+          }
+        } = await sb.auth.getSession();
+        if (session) {
+          const {
+            data: prof,
+            error: perr
+          } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+          if (prof) {
+            const posts = await fetchServerPosts(session.user.id);
+            if (prof.status == 'approved') {
+              setDbState(prev => ({
+                ...prev,
+                profile: prof,
+                account: profileToAccount(prof),
+                authed: true,
+                posts
+              }));
+              setScreen('foryou');
+            } else {
+              setDbState(prev => ({
+                ...prev,
+                profile: prof,
+                account: profileToAccount(prof),
+                authed: false,
+                posts
+              }));
+              setScreen(prof.status == 'pending' ? 'pending' : 'login');
+            }
+            return;
+          }
+          /* فيه حساب على الجهاز بس السيرفر مش رادّ: نفضل على آخر حاجة محفوظة */
+          if (perr && startAuthed) {
+            fallback();
+            return;
+          }
+        }
+        const posts = await fetchServerPosts();
+        setDbState(prev => ({
+          ...prev,
+          posts
+        }));
+        setScreen('welcome');
+      } catch (e) {
+        fallback();
+      } finally {
+        clearTimeout(timer);
+        settle();
+      }
     })();
   }, []);
   const [otpCode, setOtpCode] = useState('');
@@ -13818,6 +14968,7 @@ function App() {
   const [selPost, setSelPost] = useState(null);
   const [selSeller, setSelSeller] = useState(null);
   const openPost = (p, back) => {
+    if (p && p.id) VOFF.savePost(p);
     setSelPost({
       p,
       back: back || 'foryou'
@@ -13849,6 +15000,7 @@ function App() {
       ...p
     };
     saveDB(n);
+    if (p && p.posts) VOFF.savePosts(p.posts);
     return n;
   });
   const t = lang == 'ar' ? AR : EN;
@@ -13860,6 +15012,10 @@ function App() {
   };
   const guard = s => {
     if ((s == 'add' || s == 'messages') && needAuth()) return;
+    if (s == 'add' && VOFF.isOffline()) {
+      toast(t.offAdd, true);
+      return;
+    }
     setScreen(s);
   };
   const openChat = (key, name, meta) => {
@@ -13900,7 +15056,8 @@ function App() {
     openPost,
     isBlocked,
     blockUser,
-    unblockUser
+    unblockUser,
+    offline: net.offline
   };
   const [splash, setSplash] = useState(true);
   useEffect(() => {
@@ -13942,12 +15099,24 @@ function App() {
     done: true,
     arTag: t.splashTag
   }))));
+  const netOff = net.offline;
+  const retryNet = () => {
+    if (navigator.onLine) {
+      location.reload();
+    } else {
+      toast(t.offStill, true);
+    }
+  };
   return /*#__PURE__*/React.createElement("div", {
     dir: lang == 'ar' ? 'rtl' : 'ltr',
     className: "vp-outer"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "vp-phone"
-  }, screen == 'welcome' && /*#__PURE__*/React.createElement(Welcome, {
+    className: "vp-phone" + (netOff ? " vp-off" : "")
+  }, netOff ? /*#__PURE__*/React.createElement(OfflineBar, {
+    t: t,
+    savedAt: net.ts || VOFF.savedAt(),
+    onRetry: retryNet
+  }) : null, screen == 'welcome' && /*#__PURE__*/React.createElement(Welcome, {
     go: go,
     t: t
   }), screen == 'login' && /*#__PURE__*/React.createElement(Login, ctx), screen == 'changepass' && /*#__PURE__*/React.createElement(ChangePass, ctx), screen == 'signup' && /*#__PURE__*/React.createElement(SignUp, {
