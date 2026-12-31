@@ -1,8 +1,8 @@
-/* VELOR CAR — service worker (v29)
+/* VELOR CAR — service worker (v30)
    بيخزّن هيكل التطبيق والخطوط والصور اللي اتفتحت قبل كده، عشان التطبيق يفتح من غير نت.
    طلبات السيرفر (supabase) مش بتتخزن: لو النت مقطوع التطبيق لازم يعرف إنه مقطوع. */
 
-const V = 'velor-v29-1';
+const V = 'velor-v30-1';
 const SHELL = 'velor-shell-' + V;
 const IMG = 'velor-img-' + V;
 const BASE = new URL('./', self.location).href;

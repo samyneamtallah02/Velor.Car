@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://unpkg.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in; media-src 'self' data: blob: https://*.supabase.co; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in https://unpkg.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://*.livekit.cloud wss://*.livekit.cloud; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -102,20 +102,7 @@ html,body{margin:0;padding:0;background:#000}
 .vp-bubble{max-width:80%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--card2);font-size:14;line-height:1.7;align-self:flex-start}
 .vp-bubble.vp-me{align-self:flex-end;background:linear-gradient(135deg,rgba(212,175,55,.25),rgba(212,175,55,.12));border:1px solid rgba(212,175,55,.35);border-radius:16px 16px 4px 16px}
 
-/* ---------- responsive: fit every screen ---------- */
-.vp-outer{padding:0;min-height:100vh;min-height:100dvh}
-.vp-phone{max-width:430px;height:100vh;height:100dvh;border-radius:0;border:none}
-@media (min-width:600px){
-  .vp-phone{max-width:640px}
-  .vp-post-gal{height:320px}
-}
-@media (min-width:1024px){
-  .vp-phone{max-width:1180px}
-  .vp-feed-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start;padding:0 14px}
-  .vp-feed-grid .vp-post{margin-left:0;margin-right:0}
-  .vp-post-gal{height:280px}
-  .vp-scroll .vp-field,.vp-scroll .vp-btn{max-width:560px;margin-inline:auto}
-}
+/* ---------- v30: full-bleed (القواعد في آخر الـ style) ---------- */
 .vp-dot{display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--red)}
 
 .vp-sir{position:absolute;inset:0;background:#0E0E0F;color:#F5F3EE;display:flex;flex-direction:column;overflow:hidden;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
@@ -194,7 +181,7 @@ html,body{margin:0;padding:0;background:#000}
 .vi-ground{opacity:.22}
 }
 
-@media (max-width:480px){.vp-outer{padding:0}.vp-phone{max-width:100%;height:100vh;height:100dvh;border-radius:0;border:none}}
+/* v30: قاعدة الموبايل القديمة اتشالت، التطبيق full-bleed على كل المقاسات */
 /* ===== v24 — طبقة سلوك المشتري (تقرير ١٨ ديسمبر ٢٠٢٦) ===== */
 .bp-body{padding:12px 14px 13px}
 .bp-prow{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -267,12 +254,31 @@ html,body{margin:0;padding:0;background:#000}
 .bp-grid3 .bp-v{font-size:11.5px}
 
 /* ===== v29: شريط «مفيش نت» ===== */
-.vp-offbar{position:absolute;top:0;left:0;right:0;height:34px;z-index:7000;display:flex;align-items:center;gap:7px;padding:0 10px;background:#211d16;color:#f0e2c0;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:11.5px;font-weight:600;border-bottom:1px solid rgba(201,162,79,.4)}
+.vp-offbar{position:absolute;top:0;left:0;right:0;height:calc(34px + env(safe-area-inset-top,0px));z-index:7000;display:flex;align-items:center;gap:7px;padding:env(safe-area-inset-top,0px) calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px));background:#211d16;color:#f0e2c0;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-size:11.5px;font-weight:600;border-bottom:1px solid rgba(201,162,79,.4)}
 .vp-offdot{width:7px;height:7px;border-radius:50%;background:#d98206;flex:0 0 auto;box-shadow:0 0 0 3px rgba(217,130,6,.18)}
 .vp-offtxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vp-offtxt b{color:#E7C36A;font-weight:800}
 .vp-offretry{flex:0 0 auto;background:rgba(201,162,79,.14);border:1px solid rgba(201,162,79,.45);color:#E7C36A;border-radius:8px;padding:4px 9px;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
-.vp-phone.vp-off .vp-screen{top:34px}
+.vp-phone.vp-off .vp-screen{top:calc(34px + env(safe-area-inset-top,0px));padding-top:0}
+
+/* ===== v30: full-bleed على كل الأجهزة ===== */
+.vp-outer{background:var(--black);padding:0;display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
+.vp-phone{width:100%;max-width:100%;height:100vh;height:100dvh;margin:0;border:none;border-radius:0;box-shadow:none}
+/* الحواف الآمنة: مفيش حاجة تحت النوتش أو شريط الهوم، والتاب بار فوقهم */
+.vp-screen{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (min-width:600px){.vp-post-gal{height:320px}}
+@media (min-width:1024px){
+  .vp-feed-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start;padding:0 14px}
+  .vp-feed-grid .vp-post{margin-left:0;margin-right:0}
+  .vp-post-gal{height:280px}
+  .vp-scroll .vp-field,.vp-scroll .vp-btn{max-width:560px;margin-inline:auto}
+}
+/* شاشات عريضة: المحتوى يتوسّط بدل ما النص يتمدد من الحرف للحرف */
+@media (min-width:1000px){
+  .vp-topbar,.vp-scroll{width:100%;max-width:900px;margin-inline:auto}
+  .vp-tabbar,.vp-sir-tabbar{justify-content:center;gap:10px}
+  .vp-tabbar>*,.vp-sir-tabbar>*{flex:0 1 170px}
+}
 .vp-note-off{background:rgba(217,130,6,.10);border:1px solid rgba(217,130,6,.30);color:#8a5a06}
 </style>
 <script>
