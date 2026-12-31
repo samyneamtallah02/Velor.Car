@@ -15234,5 +15234,71 @@ function App() {
 }
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
 </script>
+<script>
+/* ===== v31: تسجيل جهاز الإشعارات =====
+   بيتنفذ جوه التطبيق بس (VELOR_PUSH موجود هناك). بيسجّل توكن FCM في جدول
+   device_tokens بعد ما المستخدم يسجّل دخول، وبيرجّع يسجّله لو اتغير.
+   لو اشتغل في المتصفح العادي، مفيش VELOR_PUSH فالبلوك بيقف فورًا. */
+(function () {
+  if (!window.VELOR_PUSH) return;
+
+  var last = '';
+
+  function sess() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('sb-') === 0 && k.indexOf('-auth-token') > 0) {
+          var v = JSON.parse(localStorage.getItem(k));
+          if (v && v.user && v.user.id && v.access_token) return v;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function reg() {
+    var t = '';
+    try { t = window.VELOR_PUSH.token() || ''; } catch (e) { return; }
+    if (!t) return;
+
+    var s = sess();
+    if (!s) return;
+
+    var key = t + '|' + s.user.id;
+    if (key === last) return;
+
+    fetch(SUPA_URL + '/rest/v1/device_tokens?on_conflict=user_id,token', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + s.access_token,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        user_id: s.user.id,
+        token: t,
+        platform: 'android',
+        last_seen: new Date().toISOString()
+      })
+    }).then(function (r) {
+      if (r.ok) last = key;
+    }).catch(function () {});
+  }
+
+  /* أول تحميل + متابعة دورية خفيفة (بترجع فورًا لو مفيش تغيير) */
+  window.addEventListener('load', function () { setTimeout(reg, 2000); });
+  setInterval(reg, 20000);
+
+  /* الضغط على الإشعار: التطبيق بينادي الدالة دي بالنوع (message / info / test) */
+  window.velorPushOpen = function (kind) {
+    try {
+      window.dispatchEvent(new CustomEvent('velor:push-open', { detail: { kind: kind } }));
+    } catch (e) {}
+  };
+})();
+
+</script>
 </body>
   </html>
